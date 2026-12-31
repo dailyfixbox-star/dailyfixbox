@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave, Working Days &amp; Retirement Date Calculator | DailyFixBox</title>
+  <meta name="description" content="Free online Leave, Working Days, and Retirement Date Calculator for office and government employees. Count net working days excluding Sundays &amp; 2nd/4th Saturdays, and find exact superannuation dates.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .group-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.55rem, 3.8vw, 2.2rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .progress-box {
+      margin-bottom: 18px;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 7px;
+      display: flex;
+    }
+
+    .progress-fill-work {
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill-off {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill-done {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .progress-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .rule-pill-note {
+      background: #eff6ff;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #1e3a8a;
+      margin-bottom: 16px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-pill.retired {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 660px) {
+      .tab-bar,
+      .input-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Leave, Working Days &amp; Retirement Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Leave, Working Days &amp; Retirement Date Calculator</h1>
+      <p style="margin-bottom:0;">Count exact office working or leave days (excluding Sundays &amp; 2nd/4th Saturdays), or calculate your official superannuation retirement date and remaining service.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabLeave">Leave &amp; Working Days</button>
+        <button type="button" class="tab-btn" id="tabRetire">Retirement Date &amp; Service</button>
+      </div>
+
+      <!-- TAB 1: LEAVE & WORKING DAYS CALCULATOR -->
+      <div id="leaveSection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Office Schedule Presets</label>
+        </div>
+        <div class="preset-group" id="leavePresets">
+          <button type="button" class="preset-btn active" data-week="2nd4th">Odisha Govt / Banks (Sun + 2nd &amp; 4th Sat Off)</button>
+          <button type="button" class="preset-btn" data-week="sat-sun">Central Govt / Corporate (All Sat &amp; Sun Off)</button>
+          <button type="button" class="preset-btn" data-week="sun-only">6-Day Office (Sundays Off Only)</button>
+          <button type="button" class="preset-btn" data-week="none">Calendar Leave (EL / ML — Count All Days)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">Leave / Date Range Details</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="leaveStart">From Date (Start)</label>
+              <input type="date" id="leaveStart">
+            </div>
+            <div class="field">
+              <label for="leaveEnd">To Date (End)</label>
+              <input type="date" id="leaveEnd">
+            </div>
+            <div class="field">
+              <label for="weekendRule">Weekly Off Rule</label>
+              <select id="weekendRule">
+                <option value="2nd4th" selected>Sundays + 2nd &amp; 4th Saturdays Off</option>
+                <option value="sat-sun">All Saturdays &amp; Sundays Off (5-Day Week)</option>
+                <option value="sun-only">Sundays Off Only (6-Day Week)</option>
+                <option value="none">No Weekly Offs (All Calendar Days)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pubHolidays">Extra Public Holidays (on Working Days)</label>
+              <input type="number" id="pubHolidays" value="0" min="0" max="365" step="1">
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="includeEndCheck" checked>
+            Include End Date (Standard for Leave Applications: "From X to Y inclusive")
+          </label>
+        </div>
+
+        <div id="leaveError" class="error-msg"></div>
+
+        <div id="leaveResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label" id="leaveBannerLabel">Net Working / Casual Leave Days</div>
+            <div class="highlight-value" id="netWorkDaysVal">0 Days</div>
+            <div class="highlight-sub" id="leaveSubText">Total Calendar Days: 0 • Next Working Day: –</div>
+          </div>
+
+          <div class="progress-box">
+            <div class="progress-track">
+              <div class="progress-fill-work" id="barWork" style="width:70%;"></div>
+              <div class="progress-fill-off" id="barOff" style="width:30%;"></div>
+            </div>
+            <div class="progress-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Working Days: <strong id="workPctText">0%</strong></span>
+              <span><span class="dot" style="background:#f59e0b;"></span>Weekly Offs &amp; Holidays: <strong id="offPctText">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="leaveResultGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RETIREMENT DATE & SERVICE CALCULATOR -->
+      <div id="retireSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Retirement Age Presets</label>
+        </div>
+        <div class="preset-group" id="retirePresets">
+          <button type="button" class="preset-btn active" data-age="60" data-rule="govt">60 Yrs (Odisha &amp; Central Govt)</button>
+          <button type="button" class="preset-btn" data-age="62" data-rule="govt">62 Yrs (University / PSU / Teaching)</button>
+          <button type="button" class="preset-btn" data-age="65" data-rule="govt">65 Yrs (Central Univ / Special)</button>
+          <button type="button" class="preset-btn" data-age="58" data-rule="exact">58 Yrs (Private / Exact Birthday)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">Employee Service Details</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="retDob">Date of Birth (As per Service Book)</label>
+              <input type="date" id="retDob" value="1995-05-15">
+            </div>
+            <div class="field">
+              <label for="retDoj">Date of Joining (Optional — for Service Length)</label>
+              <input type="date" id="retDoj">
+            </div>
+            <div class="field">
+              <label for="retAge">Retirement Age (Years)</label>
+              <input type="number" id="retAge" value="60" min="30" max="80" step="1">
+            </div>
+            <div class="field">
+              <label for="retRule">Superannuation Date Rule</label>
+              <select id="retRule">
+                <option value="govt" selected>Govt Rule (Month-End; 1st DOB &rarr; Prev Month-End)</option>
+                <option value="exact">Exact Birthday Date (Private Sector)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="retError" class="error-msg"></div>
+
+        <div id="retResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Official Date of Retirement (Superannuation)</div>
+            <div class="highlight-value" id="retDateVal">–</div>
+            <div class="highlight-sub" id="retDaySub">–</div>
+            <span class="status-pill" id="retStatusPill">Active Service</span>
+          </div>
+
+          <div class="rule-pill-note" id="retRuleNote"></div>
+
+          <div class="progress-box hidden" id="serviceProgressWrap">
+            <div class="progress-track">
+              <div class="progress-fill-done" id="barSvcDone" style="width:0%;"></div>
+              <div class="progress-fill-work" id="barSvcRem" style="width:100%;"></div>
+            </div>
+            <div class="progress-legend">
+              <span><span class="dot" style="background:#16a34a;"></span>Service Completed: <strong id="svcDonePct">0%</strong></span>
+              <span><span class="dot" style="background:var(--primary);"></span>Service Remaining: <strong id="svcRemPct">100%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="retResultGrid"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Office Leave &amp; Government Retirement Rules Explained</h2>
+      <ul>
+        <li><strong>Casual Leave (CL) vs. Earned Leave (EL):</strong> In most government and university offices, <strong>Sundays, 2nd &amp; 4th Saturdays, and Gazetted Holidays</strong> falling inside a Casual Leave period are typically excluded from the leave count. For Earned Leave (EL) or Medical Leave, select <strong>No Weekly Offs (All Calendar Days)</strong> to count the full inclusive calendar span.</li>
+        <li><strong>Government Superannuation Rule (Month-End Rule):</strong> Under standard Central Government (FR 56) and Odisha State Government (Odisha Service Code Rule 71) norms, an employee generally retires on the <strong>afternoon of the last day of the month</strong> in which they attain the prescribed retirement age (typically 60 or 62 years).</li>
+        <li><strong>The "1st of the Month" Exception:</strong> If an employee's recorded Date of Birth falls on the <strong>1st day of a month</strong> (for example, 1st April or 1st January), they generally retire on the <strong>afternoon of the last day of the preceding month</strong> (31st March or 31st December of the prior year).</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Official Verification Note:</strong> Retirement ages, prefix/suffix leave permissions, and local office holiday calendars vary across state departments, universities, autonomous institutions, and private organizations. Always confirm final leave balances and superannuation dates with your HR or Establishment section and Service Book records.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Why does someone born on 1st January retire on 31st December of the previous year?</summary>
+        <p>Under standard government service rules, a person born on 1st January legally completes their age milestone on the close of 31st December of the preceding year—so superannuation takes effect on the afternoon of 31st December.</p>
+      </details>
+      <details>
+        <summary>How does this calculator identify 2nd and 4th Saturdays?</summary>
+        <p>The calculator checks every day in your chosen range against the real calendar. Any Saturday falling between the 8th–14th of a month is counted as a 2nd Saturday, and between the 22nd–28th as a 4th Saturday. 1st, 3rd, and 5th Saturdays are treated as working days.</p>
+      </details>
+      <details>
+        <summary>Are my birth date or service details stored anywhere?</summary>
+        <p>No. All date and service calculations happen locally inside your web browser. Nothing is transmitted to or saved on any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // Tabs
+    const tabLeave = document.getElementById("tabLeave");
+    const tabRetire = document.getElementById("tabRetire");
+    const leaveSection = document.getElementById("leaveSection");
+    const retireSection = document.getElementById("retireSection");
+    let activeTab = "leave";
+
+    // Leave elements
+    const leavePresets = document.querySelectorAll("#leavePresets .preset-btn");
+    const leaveStart = document.getElementById("leaveStart");
+    const leaveEnd = document.getElementById("leaveEnd");
+    const weekendRule = document.getElementById("weekendRule");
+    const pubHolidays = document.getElementById("pubHolidays");
+    const includeEndCheck = document.getElementById("includeEndCheck");
+    const leaveError = document.getElementById("leaveError");
+    const leaveResultsWrap = document.getElementById("leaveResultsWrap");
+    const leaveBannerLabel = document.getElementById("leaveBannerLabel");
+    const netWorkDaysVal = document.getElementById("netWorkDaysVal");
+    const leaveSubText = document.getElementById("leaveSubText");
+    const barWork = document.getElementById("barWork");
+    const barOff = document.getElementById("barOff");
+    const workPctText = document.getElementById("workPctText");
+    const offPctText = document.getElementById("offPctText");
+    const leaveResultGrid = document.getElementById("leaveResultGrid");
+
+    // Retirement elements
+    const retirePresets = document.querySelectorAll("#retirePresets .preset-btn");
+    const retDob = document.getElementById("retDob");
+    const retDoj = document.getElementById("retDoj");
+    const retAge = document.getElementById("retAge");
+    const retRule = document.getElementById("retRule");
+    const retError = document.getElementById("retError");
+    const retResultsWrap = document.getElementById("retResultsWrap");
+    const retDateVal = document.getElementById("retDateVal");
+    const retDaySub = document.getElementById("retDaySub");
+    const retStatusPill = document.getElementById("retStatusPill");
+    const retRuleNote = document.getElementById("retRuleNote");
+    const serviceProgressWrap = document.getElementById("serviceProgressWrap");
+    const barSvcDone = document.getElementById("barSvcDone");
+    const barSvcRem = document.getElementById("barSvcRem");
+    const svcDonePct = document.getElementById("svcDonePct");
+    const svcRemPct = document.getElementById("svcRemPct");
+    const retResultGrid = document.getElementById("retResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function toISO(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISO(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return { y, m, d, date: dt, utc: Date.UTC(y, m - 1, d) };
+    }
+
+    function formatDateObj(dt) {
+      return `${String(dt.getDate()).padStart(2, "0")} ${MONTH_NAMES[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function plural(n, word) {
+      return `${n} ${word}${n === 1 ? "" : "s"}`;
+    }
+
+    function diffYMD(startDt, endDt) {
+      const sUTC = Date.UTC(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+      const eUTC = Date.UTC(endDt.getFullYear(), endDt.getMonth(), endDt.getDate());
+      if (sUTC > eUTC) return null;
+
+      let years = endDt.getFullYear() - startDt.getFullYear();
+      let months = endDt.getMonth() - startDt.getMonth();
+      let days = endDt.getDate() - startDt.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(endDt.getFullYear(), endDt.getMonth(), 0).getDate();
+        const effStart = Math.min(startDt.getDate(), prevMonthDays);
+        days = endDt.getDate() + (prevMonthDays - effStart);
+      }
+      if (months < 0) {
+        months += 12;
+        years -= 1;
+      }
+
+      const totalDays = Math.round((eUTC - sUTC) / 86400000);
+      return { years, months, days, totalDays };
+    }
+
+    function formatYMD(diff) {
+      if (!diff) return "0 Days";
+      return `${diff.years} Yr, ${diff.months} Mo, ${diff.days} Days`;
+    }
+
+    function isWeeklyOff(dt, rule) {
+      const dow = dt.getDay(); // 0 = Sun, 6 = Sat
+      if (rule === "none") return false;
+      if (dow === 0) return true; // Sunday
+      if (dow === 6) {
+        if (rule === "sat-sun") return true;
+        if (rule === "2nd4th") {
+          const nth = Math.ceil(dt.getDate() / 7);
+          return nth === 2 || nth === 4;
+        }
+      }
+      return false;
+    }
+
+    // Tab switching
+    tabLeave.addEventListener("click", () => {
+      activeTab = "leave";
+      tabLeave.classList.add("active");
+      tabRetire.classList.remove("active");
+      leaveSection.classList.remove("hidden");
+      retireSection.classList.add("hidden");
+      calculateLeave();
+    });
+
+    tabRetire.addEventListener("click", () => {
+      activeTab = "retire";
+      tabRetire.classList.add("active");
+      tabLeave.classList.remove("active");
+      retireSection.classList.remove("hidden");
+      leaveSection.classList.add("hidden");
+      calculateRetirement();
+    });
+
+    // ==================== TAB 1: LEAVE & WORKING DAYS ====================
+    function calculateLeave() {
+      const s = parseISO(leaveStart.value);
+      const e = parseISO(leaveEnd.value);
+      const rule = weekendRule.value;
+      const holidays = Math.max(0, parseInt(pubHolidays.value, 10) || 0);
+      const inclusive = includeEndCheck.checked;
+
+      if (!s || !e) {
+        leaveError.textContent = "Please select valid From and To dates.";
+        leaveError.style.display = "block";
+        leaveResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (s.utc > e.utc) {
+        leaveError.textContent = "To Date cannot be earlier than From Date.";
+        leaveError.style.display = "block";
+        leaveResultsWrap.style.display = "none";
+        return;
+      }
+
+      const rawSpan = Math.round((e.utc - s.utc) / 86400000) + (inclusive ? 1 : 0);
+      if (rawSpan > 18300) {
+        leaveError.textContent = "Please choose a date range within 50 years.";
+        leaveError.style.display = "block";
+        leaveResultsWrap.style.display = "none";
+        return;
+      }
+
+      leaveError.style.display = "none";
+      leaveResultsWrap.style.display = "block";
+
+      let sundays = 0;
+      let offSaturdays = 0;
+      let rawWorking = 0;
+
+      const cur = new Date(s.y, s.m - 1, s.d);
+      for (let i = 0; i < rawSpan; i++) {
+        const dow = cur.getDay();
+        const off = isWeeklyOff(cur, rule);
+        if (off) {
+          if (dow === 0) sundays++;
+          else if (dow === 6) offSaturdays++;
+        } else {
+          rawWorking++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const appliedHolidays = Math.min(holidays, rawWorking);
+      const netWorking = Math.max(0, rawWorking - appliedHolidays);
+      const totalNonWorking = rawSpan - netWorking;
+
+      // Compute Next Working / Joining Date (first non-off day strictly after the leave period)
+      const joinDt = new Date(e.y, e.m - 1, e.d);
+      if (inclusive) joinDt.setDate(joinDt.getDate() + 1);
+      let guard = 0;
+      while (isWeeklyOff(joinDt, rule) && guard < 14) {
+        joinDt.setDate(joinDt.getDate() + 1);
+        guard++;
+      }
+
+      const workPct = rawSpan > 0 ? (netWorking / rawSpan) * 100 : 0;
+      const offPct = 100 - workPct;
+
+      leaveBannerLabel.textContent = rule === "none"
+        ? "Total Inclusive Leave / Calendar Days"
+        : "Net Working / Leave Days";
+      netWorkDaysVal.textContent = plural(netWorking, "Day");
+      leaveSubText.textContent = `Total Calendar Span: ${plural(rawSpan, "Day")} • Return / Joining Day: ${formatDateObj(joinDt)} (${DAY_NAMES[joinDt.getDay()]})`;
+
+      barWork.style.width = `${workPct.toFixed(1)}%`;
+      barOff.style.width = `${offPct.toFixed(1)}%`;
+      workPctText.textContent = `${workPct.toFixed(1)}%`;
+      offPctText.textContent = `${offPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Total Calendar Days", value: plural(rawSpan, "Day") },
+        { label: "Net Working / Leave Days", value: plural(netWorking, "Day") },
+        { label: "Sundays Excluded", value: `${sundays}` },
+        { label: "Off Saturdays Excluded", value: `${offSaturdays}` },
+        { label: "Public Holidays Excluded", value: `${appliedHolidays}` },
+        { label: "Next Working / Joining Date", value: `${formatDateObj(joinDt)} (${DAY_NAMES[joinDt.getDay()].slice(0, 3)})` }
+      ];
+
+      leaveResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== TAB 2: RETIREMENT DATE & SERVICE ====================
+    function calculateRetirement() {
+      const dob = parseISO(retDob.value);
+      const ageYears = parseInt(retAge.value, 10);
+      const rule = retRule.value;
+      const dojStr = retDoj.value.trim();
+      const doj = dojStr ? parseISO(dojStr) : null;
+
+      if (!dob || isNaN(ageYears) || ageYears < 20 || ageYears > 90) {
+        retError.textContent = "Please enter a valid Date of Birth and a Retirement Age between 20 and 90 years.";
+        retError.style.display = "block";
+        retResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (dojStr && !doj) {
+        retError.textContent = "Please enter a valid Date of Joining (or leave it blank).";
+        retError.style.display = "block";
+        retResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (doj && doj.utc <= dob.utc) {
+        retError.textContent = "Date of Joining must be later than Date of Birth.";
+        retError.style.display = "block";
+        retResultsWrap.style.display = "none";
+        return;
+      }
+
+      // Compute retirement date
+      const targetYear = dob.y + ageYears;
+      let retireDt;
+      let ruleExplanation = "";
+
+      if (rule === "govt") {
+        if (dob.d === 1) {
+          // Born on 1st of month -> last day of preceding month
+          retireDt = new Date(targetYear, dob.m - 1, 0);
+          ruleExplanation = `1st-of-Month Rule Applied: Since DOB is the 1st of ${MONTH_NAMES[dob.m - 1]}, superannuation falls on the afternoon of the last day of the preceding month (${formatDateObj(retireDt)}).`;
+        } else {
+          // Last day of birth month
+          retireDt = new Date(targetYear, dob.m, 0);
+          ruleExplanation = `Standard Month-End Rule Applied: Superannuation falls on the afternoon of the last day of the month in which age ${ageYears} is attained (${formatDateObj(retireDt)}).`;
+        }
+      } else {
+        // Exact birthday (handle Feb 29 on non-leap year -> Feb 28)
+        const maxDayInMonth = new Date(targetYear, dob.m, 0).getDate();
+        retireDt = new Date(targetYear, dob.m - 1, Math.min(dob.d, maxDayInMonth));
+        ruleExplanation = `Exact Birthday Rule Applied: Retirement falls on the exact date age ${ageYears} is reached (${formatDateObj(retireDt)}).`;
+      }
+
+      if (doj && doj.utc > Date.UTC(retireDt.getFullYear(), retireDt.getMonth(), retireDt.getDate())) {
+        retError.textContent = "Date of Joining cannot be after the calculated Retirement Date.";
+        retError.style.display = "block";
+        retResultsWrap.style.display = "none";
+        return;
+      }
+
+      retError.style.display = "none";
+      retResultsWrap.style.display = "block";
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayUTC = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      const retireUTC = Date.UTC(retireDt.getFullYear(), retireDt.getMonth(), retireDt.getDate());
+
+      retDateVal.textContent = formatDateObj(retireDt);
+      retDaySub.textContent = `${DAY_NAMES[retireDt.getDay()]} (Afternoon) • At Age ${ageYears}`;
+      retRuleNote.textContent = ruleExplanation;
+
+      const curAgeDiff = dob.utc <= todayUTC ? diffYMD(dob.date, today) : null;
+      const isRetired = todayUTC >= retireUTC;
+
+      let remText = "";
+      let remDaysText = "";
+
+      if (isRetired) {
+        const sinceDiff = diffYMD(retireDt, today);
+        retStatusPill.textContent = "Already Superannuated / Retired";
+        retStatusPill.className = "status-pill retired";
+        remText = "0 Yr, 0 Mo, 0 Days";
+        remDaysText = `Retired ${sinceDiff.totalDays.toLocaleString("en-IN")} days ago`;
+      } else {
+        const remDiff = diffYMD(today, retireDt);
+        retStatusPill.textContent = "Active Service";
+        retStatusPill.className = "status-pill";
+        remText = formatYMD(remDiff);
+        remDaysText = `${remDiff.totalDays.toLocaleString("en-IN")} days left`;
+      }
+
+      const items = [
+        { label: "Current Age (Today)", value: curAgeDiff ? formatYMD(curAgeDiff) : "Not yet born" },
+        { label: "Remaining Service", value: remText },
+        { label: "Remaining Days / Status", value: remDaysText },
+        { label: "Retirement Year & Month", value: `${MONTH_NAMES[retireDt.getMonth()]} ${retireDt.getFullYear()}` }
+      ];
+
+      if (doj) {
+        const totalSvc = diffYMD(doj.date, retireDt);
+        const completedRef = isRetired ? retireDt : today;
+        const doneSvc = doj.utc <= Date.UTC(completedRef.getFullYear(), completedRef.getMonth(), completedRef.getDate())
+          ? diffYMD(doj.date, completedRef)
+          : { years: 0, months: 0, days: 0, totalDays: 0 };
+
+        items.push({ label: "Service Completed So Far", value: formatYMD(doneSvc) });
+        items.push({ label: "Total Service at Retirement", value: formatYMD(totalSvc) });
+
+        const pctDone = totalSvc.totalDays > 0
+          ? Math.min(100, Math.max(0, (doneSvc.totalDays / totalSvc.totalDays) * 100))
+          : 100;
+        serviceProgressWrap.classList.remove("hidden");
+        barSvcDone.style.width = `${pctDone.toFixed(1)}%`;
+        barSvcRem.style.width = `${(100 - pctDone).toFixed(1)}%`;
+        svcDonePct.textContent = `${pctDone.toFixed(1)}%`;
+        svcRemPct.textContent = `${(100 - pctDone).toFixed(1)}%`;
+      } else {
+        serviceProgressWrap.classList.add("hidden");
+      }
+
+      retResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Presets
+    leavePresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        leavePresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        weekendRule.value = btn.dataset.week;
+        calculateLeave();
+      });
+    });
+
+    retirePresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        retirePresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        retAge.value = btn.dataset.age;
+        retRule.value = btn.dataset.rule;
+        calculateRetirement();
+      });
+    });
+
+    // Live listeners
+    [leaveStart, leaveEnd, weekendRule, pubHolidays, includeEndCheck].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === weekendRule) leavePresets.forEach(b => b.classList.remove("active"));
+        calculateLeave();
+      });
+    });
+
+    [retDob, retDoj, retAge, retRule].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === retAge || el === retRule) retirePresets.forEach(b => b.classList.remove("active"));
+        calculateRetirement();
+      });
+    });
+
+    // Copy summary
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      if (activeTab === "leave") {
+        lines.push("DailyFixBox Leave & Working Days Summary:");
+        lines.push(`- Period: ${leaveStart.value} to ${leaveEnd.value}`);
+        lines.push(`- ${leaveBannerLabel.textContent}: ${netWorkDaysVal.textContent}`);
+        leaveResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      } else {
+        lines.push("DailyFixBox Retirement Date Summary:");
+        lines.push(`- Date of Birth: ${retDob.value}`);
+        lines.push(`- Retirement Date: ${retDateVal.textContent} (${retDaySub.textContent})`);
+        retResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Summary"), 1800);
+      });
+    });
+
+    // Defaults & Reset
+    function initLeaveDefaults() {
+      const start = new Date();
+      const end = new Date();
+      end.setDate(end.getDate() + 9);
+      leaveStart.value = toISO(start);
+      leaveEnd.value = toISO(end);
+      pubHolidays.value = "0";
+      includeEndCheck.checked = true;
+    }
+
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "leave") {
+        initLeaveDefaults();
+        leavePresets[0].click();
+      } else {
+        retDob.value = "1995-05-15";
+        retDoj.value = "";
+        retirePresets[0].click();
+      }
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    initLeaveDefaults();
+    calculateLeave();
+    calculateRetirement();
+  </script>
+
+</body>
+</html>

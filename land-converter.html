@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Land Area Converter – Acre, Decimal, Guntha & Sq Ft | DailyFixBox</title>
+  <meta name="description" content="Free online Land Area Converter. Convert Acre, Decimal (Dismil), Guntha (Odisha 4-Decimal & Standard 2.5-Decimal), Square Feet, Sq. Meter, and Hectare instantly.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Land Area Converter
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Land Area Converter</h1>
+      <p style="margin-bottom:0;">Instantly convert Acre, Decimal (Dismil), Guntha, Square Feet, Square Meter, Square Yard, and Hectare.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="input-row">
+        <div class="field">
+          <label for="areaValue">Enter Value</label>
+          <input type="number" id="areaValue" value="1" min="0" step="any" placeholder="Enter area number">
+        </div>
+        <div class="field">
+          <label for="areaUnit">Select Unit</label>
+          <select id="areaUnit">
+            <option value="decimal" selected>Decimal / Dismil (ଡିସିମିଲ୍)</option>
+            <option value="acre">Acre (ଏକର)</option>
+            <option value="sqft">Square Feet (Sq. Ft)</option>
+            <option value="guntha_odisha">Guntha – Odisha Traditional (4 Decimal)</option>
+            <option value="guntha_std">Guntha – Standard India (2.5 Decimal)</option>
+            <option value="sqm">Square Meter (Sq. m)</option>
+            <option value="sqyd">Square Yard / Gaj</option>
+            <option value="hectare">Hectare (ହେକ୍ଟର)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-grid" id="resultGrid"></div>
+
+      <div class="actions">
+        <button class="btn" id="copyBtn">Copy Results</button>
+        <button class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Quick Land Conversion Reference</h2>
+      <p>Use this calculator to convert plot sizes for property buying, patta (RoR) verification, or house construction planning.</p>
+      <ul>
+        <li><strong>1 Acre</strong> = 100 Decimals = 43,560 Sq. Feet = 4,046.86 Sq. Meters ≈ 0.4047 Hectare</li>
+        <li><strong>1 Decimal (Dismil)</strong> = 435.6 Sq. Feet = 48.4 Sq. Yards = 40.47 Sq. Meters</li>
+        <li><strong>1 Guntha (Odisha 25/Acre system)</strong> = 4 Decimals = 1,742.4 Sq. Feet</li>
+        <li><strong>1 Guntha (Standard 40/Acre system)</strong> = 2.5 Decimals = 1,089 Sq. Feet</li>
+        <li><strong>1 Hectare</strong> = 2.4711 Acres = 247.11 Decimals = 10,000 Sq. Meters</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Note on Regional Variations:</strong> Traditional units like <em>Guntha</em> vary by state and even by district (for example, parts of Khordha/Bhubaneswar use a separate local scale). Always verify your final plot area against the official Record of Rights (RoR / Patta) in Acres or Decimals.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How many square feet is 1 Decimal?</summary>
+        <p>Under the standard 100-decimal-per-acre system, 1 Decimal equals exactly 435.6 square feet (43,560 ÷ 100).</p>
+      </details>
+      <details>
+        <summary>Why are there two Guntha values in this converter?</summary>
+        <p>In most parts of Odisha, 25 Gunthas make 1 Acre (so 1 Guntha = 4 Decimals or 1,742.4 sq. ft). In states like Maharashtra, Karnataka, and on many national real estate portals, 40 Gunthas make 1 Acre (1 Guntha = 2.5 Decimals or 1,089 sq. ft). Showing both prevents costly mistakes.</p>
+      </details>
+      <details>
+        <summary>How do I convert plot length and width (in feet) to Decimals?</summary>
+        <p>Multiply the length by the width in feet to get total Square Feet, then select "Square Feet" above and enter that number. For example, a 40 × 60 ft plot is 2,400 sq. ft, which equals about 5.51 Decimals.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Conversion factors relative to 1 Square Foot
+    const units = [
+      { id: "sqft", label: "Square Feet (Sq. Ft)", toSqFt: 1 },
+      { id: "decimal", label: "Decimal / Dismil", toSqFt: 435.6 },
+      { id: "acre", label: "Acre", toSqFt: 43560 },
+      { id: "guntha_odisha", label: "Guntha (Odisha: 4 Dec)", toSqFt: 1742.4 },
+      { id: "guntha_std", label: "Guntha (Standard: 2.5 Dec)", toSqFt: 1089 },
+      { id: "sqm", label: "Square Meter (Sq. m)", toSqFt: 10.7639104167 },
+      { id: "sqyd", label: "Square Yard (Gaj)", toSqFt: 9 },
+      { id: "hectare", label: "Hectare", toSqFt: 107639.104167 }
+    ];
+
+    const valueInput = document.getElementById("areaValue");
+    const unitSelect = document.getElementById("areaUnit");
+    const resultGrid = document.getElementById("resultGrid");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatNumber(num) {
+      if (!isFinite(num) || num === 0) return "0";
+      if (Math.abs(num) < 0.0001) return num.toExponential(4);
+      return Number(num.toFixed(4)).toLocaleString("en-IN", { maximumFractionDigits: 4 });
+    }
+
+    function calculate() {
+      const val = parseFloat(valueInput.value);
+      const selected = units.find(u => u.id === unitSelect.value);
+
+      if (isNaN(val) || val < 0) {
+        resultGrid.innerHTML = "<p style='color:#64748b;'>Please enter a valid positive number.</p>";
+        return;
+      }
+
+      const totalSqFt = val * selected.toSqFt;
+      resultGrid.innerHTML = units.map(u => `
+        <div class="result-item">
+          <div class="result-label">${u.label}</div>
+          <div class="result-value">${formatNumber(totalSqFt / u.toSqFt)}</div>
+        </div>
+      `).join("");
+    }
+
+    valueInput.addEventListener("input", calculate);
+    unitSelect.addEventListener("change", calculate);
+
+    copyBtn.addEventListener("click", () => {
+      const val = valueInput.value || "0";
+      const unitText = unitSelect.options[unitSelect.selectedIndex].text;
+      const lines = [`DailyFixBox Land Conversion (${val} ${unitText}):`];
+      document.querySelectorAll(".result-item").forEach(item => {
+        const label = item.querySelector(".result-label").innerText;
+        const value = item.querySelector(".result-value").innerText;
+        lines.push(`- ${label}: ${value}`);
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.innerText = "Copied!";
+        setTimeout(() => (copyBtn.innerText = "Copy Results"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      valueInput.value = "1";
+      unitSelect.value = "decimal";
+      calculate();
+    });
+
+    calculate();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Bill &amp; TDS Deduction Calculator (IT-TDS &amp; GST-TDS) | DailyFixBox</title>
+  <meta name="description" content="Free online Vendor Bill &amp; TDS Deduction Calculator for office accounts. Calculate Income Tax TDS (1%, 2%, 10%), GST-TDS (2% CGST/SGST/IGST), Security Deposit, and Net Payable amount instantly.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mode-switch label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .group-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .group-heading.ded {
+      color: #b45309;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group input {
+      flex: 1;
+    }
+
+    .inline-group select {
+      width: 108px;
+    }
+
+    .mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .mini-chip {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .ratio-wrap {
+      margin-bottom: 18px;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .ratio-net {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-ded {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .abstract-box {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .abstract-header {
+      background: #f1f5f9;
+      padding: 11px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .abstract-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .abstract-table td {
+      padding: 9px 15px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .abstract-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .abstract-table tr.section-row td {
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 15px;
+    }
+
+    .abstract-table tr.subtotal-row td {
+      background: #f8fafc;
+      font-weight: 800;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .abstract-table tr.net-row td {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-size: 1rem;
+      font-weight: 800;
+      border-bottom: none;
+      padding: 12px 15px;
+    }
+
+    .warn-msg {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 660px) {
+      .input-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header, footer, .breadcrumb, .preset-group, .mode-switch, .group-card, .actions, .info-section, .ratio-wrap {
+        display: none !important;
+      }
+      .tool-box {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Vendor Bill &amp; TDS Deduction Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Vendor Bill &amp; TDS Deduction Calculator</h1>
+      <p style="margin-bottom:0;">Calculate Income Tax TDS (1%, 2%, 10%), GST-TDS (2% CGST/SGST or IGST), Security Deposit, and Net Payable amount for vendor invoices and office bills.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Office Bill Presets</label>
+      </div>
+      <div class="preset-group" id="billPresets">
+        <button type="button" class="preset-btn active" data-it="2" data-gsttds="intra2" data-gst="18">Contractor – Firm/Co. (194C: 2% + GST-TDS 2%)</button>
+        <button type="button" class="preset-btn" data-it="1" data-gsttds="intra2" data-gst="18">Contractor – Ind/HUF (194C: 1% + GST-TDS 2%)</button>
+        <button type="button" class="preset-btn" data-it="10" data-gsttds="intra2" data-gst="18">Professional / Audit (194J: 10% + GST-TDS 2%)</button>
+        <button type="button" class="preset-btn" data-it="0" data-gsttds="intra2" data-gst="18">Goods Supply Only (0% IT + GST-TDS 2%)</button>
+        <button type="button" class="preset-btn" data-it="2" data-gsttds="none" data-gst="18">Small Bill (2% IT-TDS • No GST-TDS)</button>
+      </div>
+
+      <div class="mode-switch">
+        <label><input type="radio" name="billMode" value="exclusive" checked> Enter Base / Taxable Value (+ GST)</label>
+        <label><input type="radio" name="billMode" value="inclusive"> Enter Gross Invoice Total (Incl. GST)</label>
+      </div>
+
+      <!-- SECTION 1: INVOICE DETAILS -->
+      <div class="group-card">
+        <div class="group-heading">1. Vendor Invoice Details</div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="billAmount" id="billAmountLabel">Taxable Base Value (Excl. GST) (₹)</label>
+            <input type="number" id="billAmount" value="100000" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="billGstRate">Invoice GST Rate (%)</label>
+            <input type="number" id="billGstRate" value="18" min="0" max="100" step="0.1">
+            <div class="mini-chips">
+              <button type="button" class="mini-chip" data-target="billGstRate" data-val="0">0% Exempt</button>
+              <button type="button" class="mini-chip" data-target="billGstRate" data-val="5">5%</button>
+              <button type="button" class="mini-chip" data-target="billGstRate" data-val="12">12%</button>
+              <button type="button" class="mini-chip" data-target="billGstRate" data-val="18">18%</button>
+              <button type="button" class="mini-chip" data-target="billGstRate" data-val="28">28%</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: STATUTORY & OTHER DEDUCTIONS -->
+      <div class="group-card">
+        <div class="group-heading ded">2. Tax &amp; Other Deductions (Calculated on Taxable Value)</div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="itTdsSelect">Income Tax TDS Section / Rate</label>
+            <select id="itTdsSelect">
+              <option value="0">0% — Not Applicable</option>
+              <option value="1">1% — Sec 194C (Individual / HUF Contractor)</option>
+              <option value="2" selected>2% — Sec 194C (Company/Firm) or 194J (Technical)</option>
+              <option value="5">5% — Sec 194H (Commission) / Rent (Ind)</option>
+              <option value="10">10% — Sec 194J (Professional) / 194I (Rent)</option>
+              <option value="20">20% — No PAN Furnished (Sec 206AA)</option>
+              <option value="custom">Custom IT-TDS Rate (%)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="customItWrap">
+            <label for="customItRate">Custom IT-TDS Rate (%)</label>
+            <input type="number" id="customItRate" value="2" min="0" max="50" step="0.1">
+          </div>
+          <div class="field">
+            <label for="gstTdsSelect">GST-TDS (Section 51)</label>
+            <select id="gstTdsSelect">
+              <option value="intra2" selected>2% Intra-State (1% CGST + 1% SGST)</option>
+              <option value="inter2">2% Inter-State (2% IGST)</option>
+              <option value="none">0% — Not Applicable</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sdValue">Security Deposit / Retention (Optional)</label>
+            <div class="inline-group">
+              <input type="number" id="sdValue" value="0" min="0" step="any" placeholder="0">
+              <select id="sdType">
+                <option value="percent" selected>% of Base</option>
+                <option value="flat">₹ Fixed</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="otherRecovery">Other Recovery / Penalty / LD (₹ Optional)</label>
+            <input type="number" id="otherRecovery" value="0" min="0" step="any" placeholder="0">
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="roundRupeeCheck" checked>
+          Round Gross Bill, Tax Deductions &amp; Net Payable to Nearest Rupee (₹)
+        </label>
+      </div>
+
+      <div id="billError" class="error-msg"></div>
+      <div id="billWarn" class="warn-msg"></div>
+
+      <div id="billResultsWrap">
+        <div class="highlight-banner">
+          <div class="highlight-label">Net Payable to Vendor (RTGS / NEFT / Cheque)</div>
+          <div class="highlight-value" id="netPayableVal">₹0</div>
+          <div class="highlight-sub" id="grossDedSub">Gross Bill: ₹0 • Total Deductions: ₹0</div>
+        </div>
+
+        <div class="ratio-wrap">
+          <div class="ratio-bar">
+            <div class="ratio-net" id="barNet" style="width:96%;"></div>
+            <div class="ratio-ded" id="barDed" style="width:4%;"></div>
+          </div>
+          <div class="ratio-legend">
+            <span><span class="dot" style="background:#16a34a;"></span>Net Vendor Payment: <strong id="netPctText">0%</strong></span>
+            <span><span class="dot" style="background:#f59e0b;"></span>Total Deductions (TDS + Others): <strong id="dedPctText">0%</strong></span>
+          </div>
+        </div>
+
+        <div class="result-grid" id="billResultGrid"></div>
+
+        <!-- PRINTABLE BILL PASSING ABSTRACT -->
+        <div class="abstract-box">
+          <div class="abstract-header">
+            <span>Bill Passing &amp; Payment Abstract</span>
+            <span id="abstractCheckBadge" style="color:#166534;">Verified: Net + Deductions = Gross</span>
+          </div>
+          <table class="abstract-table">
+            <tbody id="abstractBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Bill Summary</button>
+        <button type="button" class="btn btn-secondary" id="printBtn">Print Abstract</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Key Rules for Vendor Bill TDS Deductions in India</h2>
+      <ul>
+        <li><strong>TDS on Taxable Value Only (Excl. GST):</strong> As per CBDT Circular No. 23/2017 and GST Section 51 rules, whenever GST is indicated separately on the invoice, both <strong>Income Tax TDS</strong> and <strong>GST-TDS</strong> are generally deducted only on the <strong>Taxable Base Value</strong>—not on the GST component.</li>
+        <li><strong>Common Income Tax TDS Rates:</strong> Typically <strong>1%</strong> for Individual/HUF contractors (Sec 194C), <strong>2%</strong> for Company/Firm contractors (Sec 194C) or Technical services (Sec 194J(a)), and <strong>10%</strong> for Professional fees (Sec 194J(b)) or Rent of land/building (Sec 194I(b)). Higher TDS (such as 20% u/s 206AA) may apply if a valid PAN is not provided.</li>
+        <li><strong>GST-TDS (Section 51 — 2%):</strong> Government departments, universities, local authorities, and notified PSUs typically deduct <strong>2% GST-TDS</strong> (1% CGST + 1% SGST for intra-state supply, or 2% IGST for inter-state supply) when the total value of taxable supply under a single contract exceeds <strong>₹2,50,000</strong> (excluding GST).</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Accounting &amp; Compliance Disclaimer:</strong> TDS applicability, monetary exemption thresholds, and section rates can vary depending on the financial year, vendor constitution, lower deduction certificates (Form 13), and contract terms. Always verify current Income Tax Act and CGST/SGST provisions before issuing payment orders or filing TDS/GSTR-7 returns.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How do I calculate TDS when only the final GST-inclusive bill total is given?</summary>
+        <p>Select <strong>Enter Gross Invoice Total (Incl. GST)</strong> at the top, type the final invoice amount (for example, ₹1,18,000), and set the Invoice GST Rate (18%). The calculator extracts the base taxable value (₹1,00,000) and computes both IT-TDS and GST-TDS strictly on ₹1,00,000.</p>
+      </details>
+      <details>
+        <summary>Why does Gross Bill minus Deductions match to the exact rupee?</summary>
+        <p>When "Round to Nearest Rupee" is enabled, the gross invoice amount and each individual deduction (IT-TDS, CGST-TDS, SGST-TDS, Security Deposit) are rounded individually before subtracting from the gross amount, preventing 1-rupee reconciliation mismatches in cash books and RTGS forwarding letters.</p>
+      </details>
+      <details>
+        <summary>Are my office bill figures saved anywhere?</summary>
+        <p>No. All calculations run strictly inside your web browser. None of your bill amounts or deductions are transmitted or stored on any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const billPresets = document.querySelectorAll("#billPresets .preset-btn");
+    const modeRadios = document.querySelectorAll('input[name="billMode"]');
+    const miniChips = document.querySelectorAll(".mini-chip");
+
+    const billAmountLabel = document.getElementById("billAmountLabel");
+    const billAmount = document.getElementById("billAmount");
+    const billGstRate = document.getElementById("billGstRate");
+    const itTdsSelect = document.getElementById("itTdsSelect");
+    const customItWrap = document.getElementById("customItWrap");
+    const customItRate = document.getElementById("customItRate");
+    const gstTdsSelect = document.getElementById("gstTdsSelect");
+    const sdValue = document.getElementById("sdValue");
+    const sdType = document.getElementById("sdType");
+    const otherRecovery = document.getElementById("otherRecovery");
+    const roundRupeeCheck = document.getElementById("roundRupeeCheck");
+
+    const billError = document.getElementById("billError");
+    const billWarn = document.getElementById("billWarn");
+    const billResultsWrap = document.getElementById("billResultsWrap");
+    const netPayableVal = document.getElementById("netPayableVal");
+    const grossDedSub = document.getElementById("grossDedSub");
+    const barNet = document.getElementById("barNet");
+    const barDed = document.getElementById("barDed");
+    const netPctText = document.getElementById("netPctText");
+    const dedPctText = document.getElementById("dedPctText");
+    const billResultGrid = document.getElementById("billResultGrid");
+    const abstractBody = document.getElementById("abstractBody");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num, rounded) {
+      if (!isFinite(num)) return rounded ? "₹0" : "₹0.00";
+      const sign = num < 0 ? "−" : "";
+      const decimals = rounded ? 0 : 2;
+      return sign + "₹" + Math.abs(num).toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function maybeRound(val, roundOn) {
+      return roundOn ? Math.round(val) : Math.round(val * 100) / 100;
+    }
+
+    function getItRate() {
+      if (itTdsSelect.value === "custom") {
+        const val = parseFloat(customItRate.value);
+        return isNaN(val) ? -1 : val;
+      }
+      return parseFloat(itTdsSelect.value);
+    }
+
+    function calculateBill() {
+      const mode = document.querySelector('input[name="billMode"]:checked').value;
+      const inputAmt = parseFloat(billAmount.value);
+      const gstPct = parseFloat(billGstRate.value);
+      const itPct = getItRate();
+      const gstTdsMode = gstTdsSelect.value;
+      const sdVal = parseFloat(sdValue.value) || 0;
+      const sdMode = sdType.value;
+      const otherRec = parseFloat(otherRecovery.value) || 0;
+      const roundOn = roundRupeeCheck.checked;
+
+      customItWrap.classList.toggle("hidden", itTdsSelect.value !== "custom");
+
+      if (
+        isNaN(inputAmt) || inputAmt < 0 ||
+        isNaN(gstPct) || gstPct < 0 ||
+        isNaN(itPct) || itPct < 0 || itPct > 100 ||
+        sdVal < 0 || otherRec < 0
+      ) {
+        billError.textContent = "Please enter valid non-negative numbers for bill amount, tax percentages, and deductions.";
+        billError.style.display = "block";
+        billWarn.style.display = "none";
+        billResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (sdMode === "percent" && sdVal > 100) {
+        billError.textContent = "Security Deposit percentage cannot exceed 100%.";
+        billError.style.display = "block";
+        billWarn.style.display = "none";
+        billResultsWrap.style.display = "none";
+        return;
+      }
+
+      billError.style.display = "none";
+      billResultsWrap.style.display = "block";
+
+      // 1. Base & Invoice GST
+      let rawBase = 0;
+      let rawGst = 0;
+      let rawGross = 0;
+
+      if (mode === "exclusive") {
+        rawBase = inputAmt;
+        rawGst = rawBase * (gstPct / 100);
+        rawGross = rawBase + rawGst;
+      } else {
+        rawGross = inputAmt;
+        rawBase = rawGross / (1 + gstPct / 100);
+        rawGst = rawGross - rawBase;
+      }
+
+      const grossBill = maybeRound(rawGross, roundOn);
+      const billGst = maybeRound(rawGst, roundOn);
+      const baseVal = roundOn ? (grossBill - billGst) : (Math.round((grossBill - billGst) * 100) / 100);
+
+      // 2. Statutory Deductions (strictly on rawBase taxable value)
+      const itTds = maybeRound(rawBase * (itPct / 100), roundOn);
+
+      let cgstTds = 0;
+      let sgstTds = 0;
+      let igstTds = 0;
+
+      if (gstTdsMode === "intra2") {
+        cgstTds = maybeRound(rawBase * 0.01, roundOn);
+        sgstTds = maybeRound(rawBase * 0.01, roundOn);
+      } else if (gstTdsMode === "inter2") {
+        igstTds = maybeRound(rawBase * 0.02, roundOn);
+      }
+
+      const gstTdsTotal = cgstTds + sgstTds + igstTds;
+
+      // 3. Other Deductions
+      const sdAmt = sdMode === "percent"
+        ? maybeRound(rawBase * (sdVal / 100), roundOn)
+        : maybeRound(sdVal, roundOn);
+      const otherAmt = maybeRound(otherRec, roundOn);
+
+      const totalDeductions = maybeRound(itTds + gstTdsTotal + sdAmt + otherAmt, roundOn);
+      const netPayable = maybeRound(grossBill - totalDeductions, roundOn);
+
+      if (netPayable < 0) {
+        billWarn.textContent = "Warning: Total deductions exceed the Gross Invoice Amount. Please check your Security Deposit or Other Recovery inputs.";
+        billWarn.style.display = "block";
+      } else if (gstTdsMode !== "none" && gstPct === 0) {
+        billWarn.textContent = "Note: Invoice GST is set to 0% (Exempt). Generally, GST-TDS under Section 51 applies only to taxable supplies—verify if GST-TDS should be set to 0%.";
+        billWarn.style.display = "block";
+      } else {
+        billWarn.style.display = "none";
+      }
+
+      const netPct = grossBill > 0 ? Math.max(0, Math.min(100, (netPayable / grossBill) * 100)) : 0;
+      const dedPct = grossBill > 0 ? Math.max(0, Math.min(100, (totalDeductions / grossBill) * 100)) : 0;
+
+      netPayableVal.textContent = formatINR(netPayable, roundOn);
+      grossDedSub.textContent = `Gross Bill: ${formatINR(grossBill, roundOn)} • Total Deductions: ${formatINR(totalDeductions, roundOn)}`;
+
+      barNet.style.width = `${netPct.toFixed(1)}%`;
+      barDed.style.width = `${(100 - netPct).toFixed(1)}%`;
+      netPctText.textContent = `${netPct.toFixed(1)}%`;
+      dedPctText.textContent = `${dedPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Taxable Base Value", value: formatINR(baseVal, roundOn) },
+        { label: `Invoice GST (${gstPct}%)`, value: formatINR(billGst, roundOn) },
+        { label: "Gross Invoice Amount", value: formatINR(grossBill, roundOn) },
+        { label: `Income Tax TDS (${itPct}%)`, value: formatINR(itTds, roundOn) }
+      ];
+
+      if (gstTdsMode === "intra2") {
+        items.push({ label: "CGST-TDS (1%) + SGST-TDS (1%)", value: `${formatINR(cgstTds, roundOn)} + ${formatINR(sgstTds, roundOn)}` });
+      } else if (gstTdsMode === "inter2") {
+        items.push({ label: "IGST-TDS (2%)", value: formatINR(igstTds, roundOn) });
+      } else {
+        items.push({ label: "GST-TDS (Sec 51)", value: formatINR(0, roundOn) });
+      }
+
+      items.push({ label: "Total Deductions", value: formatINR(totalDeductions, roundOn) });
+
+      billResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+
+      // Bill Passing Abstract Rows
+      let rows = [
+        `<tr class="section-row"><td colspan="2">A. Invoice Value</td></tr>`,
+        `<tr><td>Taxable Base Value (Excl. GST)</td><td>${formatINR(baseVal, roundOn)}</td></tr>`,
+        `<tr><td>Add: Invoice GST (${gstPct}%)</td><td>${formatINR(billGst, roundOn)}</td></tr>`,
+        `<tr class="subtotal-row"><td>Gross Bill Amount</td><td>${formatINR(grossBill, roundOn)}</td></tr>`,
+        `<tr class="section-row"><td colspan="2">B. Less: Deductions &amp; Recoveries</td></tr>`,
+        `<tr><td>Income Tax TDS (${itPct}% on Base Value)</td><td>− ${formatINR(itTds, roundOn)}</td></tr>`
+      ];
+
+      if (gstTdsMode === "intra2") {
+        rows.push(`<tr><td>CGST-TDS (1% on Base Value)</td><td>− ${formatINR(cgstTds, roundOn)}</td></tr>`);
+        rows.push(`<tr><td>SGST-TDS (1% on Base Value)</td><td>− ${formatINR(sgstTds, roundOn)}</td></tr>`);
+      } else if (gstTdsMode === "inter2") {
+        rows.push(`<tr><td>IGST-TDS (2% on Base Value)</td><td>− ${formatINR(igstTds, roundOn)}</td></tr>`);
+      } else {
+        rows.push(`<tr><td>GST-TDS (Not Applicable)</td><td>− ${formatINR(0, roundOn)}</td></tr>`);
+      }
+
+      if (sdAmt > 0) {
+        const sdLabel = sdMode === "percent" ? `Security Deposit / Retention (${sdVal}%)` : "Security Deposit / Retention (Fixed)";
+        rows.push(`<tr><td>${sdLabel}</td><td>− ${formatINR(sdAmt, roundOn)}</td></tr>`);
+      }
+      if (otherAmt > 0) {
+        rows.push(`<tr><td>Other Recovery / Penalty / LD</td><td>− ${formatINR(otherAmt, roundOn)}</td></tr>`);
+      }
+
+      rows.push(`<tr class="subtotal-row"><td>Total Deductions (B)</td><td>− ${formatINR(totalDeductions, roundOn)}</td></tr>`);
+      rows.push(`<tr class="net-row"><td>Net Payable to Vendor (A − B)</td><td>${formatINR(netPayable, roundOn)}</td></tr>`);
+
+      abstractBody.innerHTML = rows.join("");
+    }
+
+    // Mode toggle
+    modeRadios.forEach(radio => {
+      radio.addEventListener("change", () => {
+        billAmountLabel.textContent = radio.value === "inclusive"
+          ? "Gross Invoice Total (Incl. GST) (₹)"
+          : "Taxable Base Value (Excl. GST) (₹)";
+        calculateBill();
+      });
+    });
+
+    // Presets
+    billPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        billPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        itTdsSelect.value = btn.dataset.it;
+        gstTdsSelect.value = btn.dataset.gsttds;
+        billGstRate.value = btn.dataset.gst;
+        calculateBill();
+      });
+    });
+
+    // Mini GST chips
+    miniChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        const target = document.getElementById(chip.dataset.target);
+        if (target) {
+          target.value = chip.dataset.val;
+          billPresets.forEach(b => b.classList.remove("active"));
+          calculateBill();
+        }
+      });
+    });
+
+    // Live input listeners
+    [billAmount, billGstRate, itTdsSelect, customItRate, gstTdsSelect, sdValue, sdType, otherRecovery, roundRupeeCheck].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === billGstRate || el === itTdsSelect || el === gstTdsSelect) {
+          billPresets.forEach(b => b.classList.remove("active"));
+        }
+        calculateBill();
+      });
+    });
+
+    // Copy summary
+    copyBtn.addEventListener("click", () => {
+      const lines = ["DailyFixBox Vendor Bill & TDS Passing Abstract:"];
+      abstractBody.querySelectorAll("tr").forEach(tr => {
+        if (tr.classList.contains("section-row")) return;
+        const cols = tr.querySelectorAll("td");
+        if (cols.length === 2) {
+          lines.push(`- ${cols[0].innerText}: ${cols[1].innerText}`);
+        }
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Bill Summary"), 1800);
+      });
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    resetBtn.addEventListener("click", () => {
+      document.querySelector('input[name="billMode"][value="exclusive"]').checked = true;
+      billAmountLabel.textContent = "Taxable Base Value (Excl. GST) (₹)";
+      billAmount.value = "100000";
+      sdValue.value = "0";
+      sdType.value = "percent";
+      otherRecovery.value = "0";
+      roundRupeeCheck.checked = true;
+      billPresets[0].click();
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    calculateBill();
+  </script>
+
+</body>
+</html>

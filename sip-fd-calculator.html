@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIP &amp; FD Return Calculator (Step-Up SIP &amp; Bank Fixed Deposit) | DailyFixBox</title>
+  <meta name="description" content="Free online SIP and FD Return Calculator. Calculate Mutual Fund SIP returns with optional annual Step-Up, or Bank Fixed Deposit maturity value with quarterly compounding and year-wise breakdown.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .input-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group input {
+      flex: 1;
+    }
+
+    .inline-group select {
+      width: 115px;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .ratio-wrap {
+      margin-bottom: 18px;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .ratio-invested {
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .ratio-returns {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .schedule-details {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+
+    .schedule-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .schedule-table th:first-child,
+    .schedule-table td:first-child {
+      text-align: left;
+    }
+
+    .schedule-table th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .input-grid-4,
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; SIP &amp; FD Return Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>SIP &amp; FD Return Calculator</h1>
+      <p style="margin-bottom:0;">Estimate Mutual Fund SIP wealth growth (with optional Annual Step-Up) or calculate Bank Fixed Deposit maturity value with quarterly compounding.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabSip">SIP Calculator (Mutual Fund)</button>
+        <button type="button" class="tab-btn" id="tabFd">FD Calculator (Fixed Deposit)</button>
+      </div>
+
+      <!-- TAB 1: SIP CALCULATOR -->
+      <div id="sipSection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick SIP Presets</label>
+        </div>
+        <div class="preset-group" id="sipPresets">
+          <button type="button" class="preset-btn" data-amt="2000" data-rate="12" data-yrs="10" data-step="0">₹2,000/mo • 12% • 10 Yr</button>
+          <button type="button" class="preset-btn active" data-amt="5000" data-rate="12" data-yrs="10" data-step="0">₹5,000/mo • 12% • 10 Yr</button>
+          <button type="button" class="preset-btn" data-amt="5000" data-rate="12" data-yrs="15" data-step="10">₹5,000/mo • 10% Step-Up • 15 Yr</button>
+          <button type="button" class="preset-btn" data-amt="10000" data-rate="12" data-yrs="20" data-step="0">₹10,000/mo • 12% • 20 Yr</button>
+        </div>
+
+        <div class="input-grid-4">
+          <div class="field">
+            <label for="sipMonthly">Monthly Investment (₹)</label>
+            <input type="number" id="sipMonthly" value="5000" min="100" step="100">
+          </div>
+          <div class="field">
+            <label for="sipRate">Expected Annual Return (% p.a.)</label>
+            <input type="number" id="sipRate" value="12" min="0" max="50" step="0.5">
+          </div>
+          <div class="field">
+            <label for="sipYears">Investment Period (Years)</label>
+            <input type="number" id="sipYears" value="10" min="1" max="50" step="1">
+          </div>
+          <div class="field">
+            <label for="sipStepUp">Annual Step-Up % (Optional)</label>
+            <input type="number" id="sipStepUp" value="0" min="0" max="50" step="1" placeholder="e.g., 10">
+          </div>
+        </div>
+
+        <div id="sipError" class="error-msg"></div>
+
+        <div id="sipResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated Maturity Value</div>
+            <div class="highlight-value" id="sipMaturityValue">₹0</div>
+            <div class="highlight-sub" id="sipGainSub">Est. Returns: ₹0</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-invested" id="sipBarInv" style="width:52%;"></div>
+              <div class="ratio-returns" id="sipBarRet" style="width:48%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Total Invested: <strong id="sipInvPct">0%</strong></span>
+              <span><span class="dot" style="background:#16a34a;"></span>Est. Returns: <strong id="sipRetPct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="sipResultGrid"></div>
+
+          <details class="schedule-details">
+            <summary>View Year-Wise SIP Growth Table</summary>
+            <div class="schedule-wrap">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Monthly SIP</th>
+                    <th>Total Invested</th>
+                    <th>Est. Returns</th>
+                    <th>Total Value</th>
+                  </tr>
+                </thead>
+                <tbody id="sipScheduleBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- TAB 2: FD CALCULATOR -->
+      <div id="fdSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick FD Presets</label>
+        </div>
+        <div class="preset-group" id="fdPresets">
+          <button type="button" class="preset-btn" data-amt="100000" data-rate="6.75" data-t="1" data-unit="years" data-comp="4">1 Year FD (6.75%)</button>
+          <button type="button" class="preset-btn active" data-amt="100000" data-rate="7.0" data-t="3" data-unit="years" data-comp="4">3 Years FD (7.0%)</button>
+          <button type="button" class="preset-btn" data-amt="150000" data-rate="7.25" data-t="5" data-unit="years" data-comp="4">5-Yr Tax Saver FD (7.25%)</button>
+          <button type="button" class="preset-btn" data-amt="200000" data-rate="7.75" data-t="3" data-unit="years" data-comp="4">Senior Citizen FD (7.75%)</button>
+        </div>
+
+        <div class="input-grid-4">
+          <div class="field">
+            <label for="fdAmount">Deposit Amount (₹)</label>
+            <input type="number" id="fdAmount" value="100000" min="500" step="1000">
+          </div>
+          <div class="field">
+            <label for="fdRate">Annual Interest Rate (% p.a.)</label>
+            <input type="number" id="fdRate" value="7.0" min="0" max="30" step="0.05">
+          </div>
+          <div class="field">
+            <label for="fdTenure">Deposit Tenure</label>
+            <div class="inline-group">
+              <input type="number" id="fdTenure" value="3" min="1" max="600" step="1">
+              <select id="fdTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fdCompounding">Compounding Frequency</label>
+            <select id="fdCompounding">
+              <option value="4" selected>Quarterly (Standard Indian Banks)</option>
+              <option value="2">Half-Yearly</option>
+              <option value="1">Yearly</option>
+              <option value="12">Monthly</option>
+              <option value="0">Simple Interest (No Compounding)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fdError" class="error-msg"></div>
+
+        <div id="fdResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">FD Maturity Amount</div>
+            <div class="highlight-value" id="fdMaturityValue">₹0</div>
+            <div class="highlight-sub" id="fdInterestSub">Total Interest Earned: ₹0</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-invested" id="fdBarInv" style="width:80%;"></div>
+              <div class="ratio-returns" id="fdBarRet" style="width:20%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Principal Deposit: <strong id="fdInvPct">0%</strong></span>
+              <span><span class="dot" style="background:#16a34a;"></span>Interest Earned: <strong id="fdRetPct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="fdResultGrid"></div>
+
+          <details class="schedule-details">
+            <summary>View Year-Wise FD Growth Breakdown</summary>
+            <div class="schedule-wrap">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Opening Balance</th>
+                    <th>Interest Earned</th>
+                    <th>Closing Value</th>
+                  </tr>
+                </thead>
+                <tbody id="fdScheduleBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How SIP &amp; FD Returns Are Calculated</h2>
+      <ul>
+        <li><strong>Regular SIP Formula:</strong> <code>M = P × [((1 + r)ⁿ − 1) ÷ r] × (1 + r)</code>, where <em>P</em> is the monthly investment, <em>r</em> is the monthly return rate (Annual Rate ÷ 12 ÷ 100), and <em>n</em> is the total number of monthly installments.</li>
+        <li><strong>Step-Up SIP:</strong> If you enter an Annual Step-Up (for example, 10%), your monthly SIP amount automatically increases by that percentage at the start of every new year, accelerating long-term compounding.</li>
+        <li><strong>Bank Fixed Deposit (FD) Formula:</strong> Most Indian banks compound cumulative FDs quarterly using <code>A = P × (1 + r ÷ k)^(k × t)</code>, where <em>k = 4</em> for quarterly compounding and <em>t</em> is the tenure in years.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Important Disclaimer:</strong> SIP estimates assume a constant rate of return for illustration only; actual Mutual Fund returns fluctuate with market conditions and are not guaranteed. Bank FD returns are shown before TDS / Income Tax—actual maturity values may vary slightly depending on bank day-count conventions and premature withdrawal rules.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>What is an Annual Step-Up SIP?</summary>
+        <p>A Step-Up (or Top-Up) SIP lets you raise your monthly investment by a fixed percentage—such as 5% or 10%—each year as your salary grows. Even a small yearly increase can significantly boost your final corpus over 10–15 years.</p>
+      </details>
+      <details>
+        <summary>Why is Effective Annual Yield slightly higher than the quoted FD rate?</summary>
+        <p>When a bank compounds interest quarterly (4 times a year), each quarter's interest earns additional interest in the following quarters. For example, a 7.00% FD compounded quarterly yields an effective annual rate of about 7.19%.</p>
+      </details>
+      <details>
+        <summary>Does this calculator save my financial inputs?</summary>
+        <p>No. All SIP and FD calculations run locally inside your browser. None of your figures are transmitted or saved anywhere.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabSip = document.getElementById("tabSip");
+    const tabFd = document.getElementById("tabFd");
+    const sipSection = document.getElementById("sipSection");
+    const fdSection = document.getElementById("fdSection");
+    let activeTab = "sip";
+
+    // SIP elements
+    const sipPresets = document.querySelectorAll("#sipPresets .preset-btn");
+    const sipMonthly = document.getElementById("sipMonthly");
+    const sipRate = document.getElementById("sipRate");
+    const sipYears = document.getElementById("sipYears");
+    const sipStepUp = document.getElementById("sipStepUp");
+    const sipError = document.getElementById("sipError");
+    const sipResultsWrap = document.getElementById("sipResultsWrap");
+    const sipMaturityValue = document.getElementById("sipMaturityValue");
+    const sipGainSub = document.getElementById("sipGainSub");
+    const sipBarInv = document.getElementById("sipBarInv");
+    const sipBarRet = document.getElementById("sipBarRet");
+    const sipInvPct = document.getElementById("sipInvPct");
+    const sipRetPct = document.getElementById("sipRetPct");
+    const sipResultGrid = document.getElementById("sipResultGrid");
+    const sipScheduleBody = document.getElementById("sipScheduleBody");
+
+    // FD elements
+    const fdPresets = document.querySelectorAll("#fdPresets .preset-btn");
+    const fdAmount = document.getElementById("fdAmount");
+    const fdRate = document.getElementById("fdRate");
+    const fdTenure = document.getElementById("fdTenure");
+    const fdTenureUnit = document.getElementById("fdTenureUnit");
+    const fdCompounding = document.getElementById("fdCompounding");
+    const fdError = document.getElementById("fdError");
+    const fdResultsWrap = document.getElementById("fdResultsWrap");
+    const fdMaturityValue = document.getElementById("fdMaturityValue");
+    const fdInterestSub = document.getElementById("fdInterestSub");
+    const fdBarInv = document.getElementById("fdBarInv");
+    const fdBarRet = document.getElementById("fdBarRet");
+    const fdInvPct = document.getElementById("fdInvPct");
+    const fdRetPct = document.getElementById("fdRetPct");
+    const fdResultGrid = document.getElementById("fdResultGrid");
+    const fdScheduleBody = document.getElementById("fdScheduleBody");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num, decimals = 0) {
+      if (!isFinite(num)) return "₹0";
+      return "₹" + num.toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    // Tab switching
+    tabSip.addEventListener("click", () => {
+      activeTab = "sip";
+      tabSip.classList.add("active");
+      tabFd.classList.remove("active");
+      sipSection.classList.remove("hidden");
+      fdSection.classList.add("hidden");
+      calculateSIP();
+    });
+
+    tabFd.addEventListener("click", () => {
+      activeTab = "fd";
+      tabFd.classList.add("active");
+      tabSip.classList.remove("active");
+      fdSection.classList.remove("hidden");
+      sipSection.classList.add("hidden");
+      calculateFD();
+    });
+
+    // SIP Calculation (month-by-month, investment at start of each month)
+    function calculateSIP() {
+      const monthly = parseFloat(sipMonthly.value);
+      const annualRate = parseFloat(sipRate.value);
+      const years = parseInt(sipYears.value, 10);
+      const stepUp = parseFloat(sipStepUp.value) || 0;
+
+      if (isNaN(monthly) || monthly <= 0 || isNaN(annualRate) || annualRate < 0 || isNaN(years) || years < 1 || years > 50) {
+        sipError.textContent = "Please enter valid values (Monthly SIP > ₹0, Rate ≥ 0%, Duration 1–50 Years).";
+        sipError.style.display = "block";
+        sipResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (stepUp < 0 || stepUp > 100) {
+        sipError.textContent = "Annual Step-Up percentage must be between 0% and 100%.";
+        sipError.style.display = "block";
+        sipResultsWrap.style.display = "none";
+        return;
+      }
+
+      sipError.style.display = "none";
+      sipResultsWrap.style.display = "block";
+
+      const r = annualRate / 12 / 100;
+      let totalInvested = 0;
+      let balance = 0;
+      let currentMonthly = monthly;
+      let rows = [];
+
+      for (let yr = 1; yr <= years; yr++) {
+        for (let m = 1; m <= 12; m++) {
+          totalInvested += currentMonthly;
+          balance = (balance + currentMonthly) * (1 + r);
+        }
+        const estGain = Math.max(0, balance - totalInvested);
+        rows.push(`
+          <tr>
+            <td>Year ${yr}</td>
+            <td>${formatINR(currentMonthly, 0)}</td>
+            <td>${formatINR(totalInvested, 0)}</td>
+            <td>${formatINR(estGain, 0)}</td>
+            <td><strong>${formatINR(balance, 0)}</strong></td>
+          </tr>
+        `);
+        if (stepUp > 0) {
+          currentMonthly = currentMonthly * (1 + stepUp / 100);
+        }
+      }
+
+      const totalGain = Math.max(0, balance - totalInvested);
+      const invPct = balance > 0 ? (totalInvested / balance) * 100 : 100;
+      const retPct = 100 - invPct;
+      const multiplier = totalInvested > 0 ? balance / totalInvested : 1;
+
+      sipMaturityValue.textContent = formatINR(balance, 0);
+      sipGainSub.textContent = `Est. Wealth Gained: ${formatINR(totalGain, 0)} (${multiplier.toFixed(2)}× of Invested)`;
+
+      sipBarInv.style.width = `${invPct.toFixed(1)}%`;
+      sipBarRet.style.width = `${retPct.toFixed(1)}%`;
+      sipInvPct.textContent = `${invPct.toFixed(1)}%`;
+      sipRetPct.textContent = `${retPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Total Invested Amount", value: formatINR(totalInvested, 0) },
+        { label: "Estimated Returns", value: formatINR(totalGain, 0) },
+        { label: "Total Maturity Value", value: formatINR(balance, 0) },
+        { label: "Wealth Multiplier", value: `${multiplier.toFixed(2)}×` }
+      ];
+
+      if (stepUp > 0) {
+        const finalYrMonthly = monthly * Math.pow(1 + stepUp / 100, years - 1);
+        items.push({ label: `Final Year Monthly SIP (+${stepUp}%/yr)`, value: formatINR(finalYrMonthly, 0) });
+      }
+
+      sipResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+
+      sipScheduleBody.innerHTML = rows.join("");
+    }
+
+    // FD Calculation
+    function calculateFD() {
+      const P = parseFloat(fdAmount.value);
+      const annualRate = parseFloat(fdRate.value);
+      const rawTenure = parseFloat(fdTenure.value);
+      const unit = fdTenureUnit.value;
+      const compFreq = parseInt(fdCompounding.value, 10);
+
+      if (isNaN(P) || P <= 0 || isNaN(annualRate) || annualRate < 0 || isNaN(rawTenure) || rawTenure <= 0) {
+        fdError.textContent = "Please enter valid positive numbers for Deposit Amount, Interest Rate, and Tenure.";
+        fdError.style.display = "block";
+        fdResultsWrap.style.display = "none";
+        return;
+      }
+
+      const yearsExact = unit === "years" ? rawTenure : rawTenure / 12;
+      if (yearsExact > 50) {
+        fdError.textContent = "Please enter a tenure up to 50 years (600 months).";
+        fdError.style.display = "block";
+        fdResultsWrap.style.display = "none";
+        return;
+      }
+
+      fdError.style.display = "none";
+      fdResultsWrap.style.display = "block";
+
+      const r = annualRate / 100;
+
+      function fdValueAtYear(t) {
+        if (compFreq === 0) {
+          return P * (1 + r * t);
+        }
+        return P * Math.pow(1 + r / compFreq, compFreq * t);
+      }
+
+      const maturity = fdValueAtYear(yearsExact);
+      const interestEarned = Math.max(0, maturity - P);
+      const invPct = maturity > 0 ? (P / maturity) * 100 : 100;
+      const retPct = 100 - invPct;
+
+      // Effective Annual Yield (APY)
+      const effectiveYield = compFreq === 0
+        ? annualRate
+        : (Math.pow(1 + r / compFreq, compFreq) - 1) * 100;
+
+      fdMaturityValue.textContent = formatINR(maturity, 0);
+      fdInterestSub.textContent = `Total Interest Earned: ${formatINR(interestEarned, 0)} • Effective Yield: ${effectiveYield.toFixed(2)}% p.a.`;
+
+      fdBarInv.style.width = `${invPct.toFixed(1)}%`;
+      fdBarRet.style.width = `${retPct.toFixed(1)}%`;
+      fdInvPct.textContent = `${invPct.toFixed(1)}%`;
+      fdRetPct.textContent = `${retPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Principal Deposit", value: formatINR(P, 0) },
+        { label: "Total Interest Earned", value: formatINR(interestEarned, 0) },
+        { label: "Exact Maturity Value", value: formatINR(maturity, 2) },
+        { label: "Effective Annual Yield", value: `${effectiveYield.toFixed(2)}% p.a.` }
+      ];
+
+      fdResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+
+      // Period-wise FD Breakdown
+      const fullYears = Math.floor(yearsExact);
+      const remFraction = yearsExact - fullYears;
+      let rows = [];
+      let prevBal = P;
+
+      for (let yr = 1; yr <= fullYears; yr++) {
+        const endBal = fdValueAtYear(yr);
+        const yrInt = endBal - prevBal;
+        rows.push(`
+          <tr>
+            <td>Year ${yr}</td>
+            <td>${formatINR(prevBal, 0)}</td>
+            <td>${formatINR(yrInt, 0)}</td>
+            <td><strong>${formatINR(endBal, 0)}</strong></td>
+          </tr>
+        `);
+        prevBal = endBal;
+      }
+
+      if (remFraction > 0.0001) {
+        const remMonths = Math.round(remFraction * 12);
+        const label = fullYears === 0
+          ? `${remMonths} ${remMonths === 1 ? "Month" : "Months"}`
+          : `Final ${remMonths} ${remMonths === 1 ? "Month" : "Months"}`;
+        const endBal = maturity;
+        const partInt = endBal - prevBal;
+        rows.push(`
+          <tr>
+            <td>${label}</td>
+            <td>${formatINR(prevBal, 0)}</td>
+            <td>${formatINR(partInt, 0)}</td>
+            <td><strong>${formatINR(endBal, 0)}</strong></td>
+          </tr>
+        `);
+      }
+
+      fdScheduleBody.innerHTML = rows.join("");
+    }
+
+    // Presets
+    sipPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        sipPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sipMonthly.value = btn.dataset.amt;
+        sipRate.value = btn.dataset.rate;
+        sipYears.value = btn.dataset.yrs;
+        sipStepUp.value = btn.dataset.step;
+        calculateSIP();
+      });
+    });
+
+    fdPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        fdPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        fdAmount.value = btn.dataset.amt;
+        fdRate.value = btn.dataset.rate;
+        fdTenure.value = btn.dataset.t;
+        fdTenureUnit.value = btn.dataset.unit;
+        fdCompounding.value = btn.dataset.comp;
+        calculateFD();
+      });
+    });
+
+    // Live input listeners
+    [sipMonthly, sipRate, sipYears, sipStepUp].forEach(el => {
+      el.addEventListener("input", () => {
+        sipPresets.forEach(b => b.classList.remove("active"));
+        calculateSIP();
+      });
+    });
+
+    [fdAmount, fdRate, fdTenure, fdTenureUnit, fdCompounding].forEach(el => {
+      el.addEventListener("input", () => {
+        fdPresets.forEach(b => b.classList.remove("active"));
+        calculateFD();
+      });
+    });
+
+    // Copy button
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      if (activeTab === "sip") {
+        lines.push("DailyFixBox SIP Calculation:");
+        lines.push(`- Maturity Value: ${sipMaturityValue.textContent}`);
+        sipResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      } else {
+        lines.push("DailyFixBox Fixed Deposit (FD) Calculation:");
+        lines.push(`- Maturity Value: ${fdMaturityValue.textContent}`);
+        fdResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Result"), 1800);
+      });
+    });
+
+    // Reset button
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "sip") {
+        sipPresets[1].click(); // ₹5,000 • 12% • 10 Yr
+      } else {
+        fdPresets[1].click(); // ₹1,00,000 • 7.0% • 3 Yr
+      }
+    });
+
+    // Init
+    calculateSIP();
+    calculateFD();
+  </script>
+
+</body>
+</html>

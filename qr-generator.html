@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free QR Code Generator (Website, UPI &amp; Text to PNG) | DailyFixBox</title>
+  <meta name="description" content="Free online QR Code Generator for Website URLs, UPI Payments, and Plain Text. Customize colors, add a bottom label, and download print-ready PNG QR codes instantly in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      outline: none;
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .customize-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      margin-top: 18px;
+    }
+
+    .customize-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    .color-input-wrap input[type="color"] {
+      width: 34px;
+      height: 30px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .color-input-wrap span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      font-family: monospace;
+    }
+
+    .preview-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 82px;
+    }
+
+    .preview-panel h3 {
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .canvas-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+
+    #qrCanvas {
+      display: block;
+      max-width: 260px;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .encoded-preview {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      text-align: left;
+      margin-bottom: 14px;
+      max-height: 70px;
+      overflow-y: auto;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .preview-actions .btn {
+      width: 100%;
+    }
+
+    .btn-download {
+      background: var(--success);
+    }
+
+    .btn-download:hover {
+      background: #15803d;
+    }
+
+    .btn-download:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .warn-msg {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-top: 12px;
+      display: none;
+      text-align: left;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+      text-align: left;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 780px) {
+      .qr-layout {
+        grid-template-columns: 1fr;
+      }
+      .preview-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+      .color-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; QR Code Generator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Free QR Code Generator</h1>
+      <p style="margin-bottom:0;">Generate scannable QR codes for Website URLs, UPI Payments, or Plain Text and download crisp high-resolution PNG files instantly.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabUrl">Website / URL</button>
+        <button type="button" class="tab-btn" id="tabUpi">UPI Payment</button>
+        <button type="button" class="tab-btn" id="tabText">Plain Text</button>
+      </div>
+
+      <div class="qr-layout">
+        <!-- LEFT COLUMN: INPUTS -->
+        <div>
+          <!-- TAB 1: WEBSITE / URL -->
+          <div id="urlSection">
+            <div class="field" style="margin-bottom:14px;">
+              <label for="urlInput">Website or Link URL</label>
+              <input type="url" id="urlInput" value="https://dailyfixbox.com" placeholder="https://example.com">
+            </div>
+            <div class="preset-group">
+              <button type="button" class="preset-btn" data-url="https://dailyfixbox.com">Website Example</button>
+              <button type="button" class="preset-btn" data-url="https://youtube.com/@">YouTube Channel</button>
+              <button type="button" class="preset-btn" data-url="https://instagram.com/">Instagram Profile</button>
+              <button type="button" class="preset-btn" data-url="https://wa.me/91">WhatsApp Chat Link</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: UPI PAYMENT -->
+          <div id="upiSection" class="hidden">
+            <div class="input-row" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="upiId">UPI ID / VPA (Required)</label>
+                <input type="text" id="upiId" placeholder="yourname@upi or 9876543210@ybl">
+              </div>
+              <div class="field">
+                <label for="upiName">Payee / Shop Name</label>
+                <input type="text" id="upiName" placeholder="e.g., Sharma General Store">
+              </div>
+            </div>
+            <div class="input-row" style="margin-bottom:6px;">
+              <div class="field">
+                <label for="upiAmount">Fixed Amount in ₹ (Optional)</label>
+                <input type="number" id="upiAmount" min="1" step="0.01" placeholder="Leave blank for any amount">
+              </div>
+              <div class="field">
+                <label for="upiNote">Payment Note (Optional)</label>
+                <input type="text" id="upiNote" maxlength="50" placeholder="e.g., Shop Payment">
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PLAIN TEXT -->
+          <div id="textSection" class="hidden">
+            <div class="field">
+              <label for="textInput">Enter Text, Phone Number, or Message</label>
+              <textarea id="textInput" maxlength="900" placeholder="Type any text, contact info, address, or short note..."></textarea>
+              <div class="char-count"><span id="charCount">0</span> / 900 characters</div>
+            </div>
+          </div>
+
+          <!-- SHARED CUSTOMIZATION -->
+          <div class="customize-box">
+            <div class="customize-title">Customize &amp; Print Settings</div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="qrLabel">Bottom Caption Text (Optional)</label>
+              <input type="text" id="qrLabel" maxlength="36" placeholder="e.g., Scan to Pay via UPI  or  Visit Our Website">
+            </div>
+
+            <div class="color-row">
+              <div class="field">
+                <label for="fgColor">QR Dot Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="fgColor" value="#0f172a">
+                  <span id="fgHex">#0F172A</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="bgColor">Background Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="bgColor" value="#ffffff">
+                  <span id="bgHex">#FFFFFF</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row" style="margin-bottom:0;">
+              <div class="field">
+                <label for="qrSize">Download Size (PNG)</label>
+                <select id="qrSize">
+                  <option value="300">300 × 300 px (Web)</option>
+                  <option value="500" selected>500 × 500 px (Standard)</option>
+                  <option value="800">800 × 800 px (High Res)</option>
+                  <option value="1000">1000 × 1000 px (Print Ready)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="qrLevel">Error Correction</label>
+                <select id="qrLevel">
+                  <option value="L">L – Compact (7%)</option>
+                  <option value="M" selected>M – Standard (15%)</option>
+                  <option value="Q">Q – High (25%)</option>
+                  <option value="H">H – Best for Print (30%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="contrastWarn" class="warn-msg">
+              <strong>Low Contrast Warning:</strong> Choose a dark QR color on a light background so phone cameras can scan it reliably.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE PREVIEW & DOWNLOAD -->
+        <div class="preview-panel">
+          <h3>Live QR Preview</h3>
+          <div id="qrError" class="error-msg"></div>
+
+          <div class="canvas-frame">
+            <canvas id="qrCanvas" width="500" height="500"></canvas>
+          </div>
+
+          <div class="encoded-preview" id="encodedPreview">https://dailyfixbox.com</div>
+
+          <div class="preview-actions">
+            <button type="button" class="btn btn-download" id="downloadBtn">Download PNG</button>
+            <button type="button" class="btn" id="copyDataBtn">Copy Encoded Link / Text</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Tips for Creating Scannable QR Codes</h2>
+      <ul>
+        <li><strong>High Contrast Works Best:</strong> Always keep the QR pattern dark (black, navy, or dark green) and the background bright white. Inverted or low-contrast colors often fail to scan in dim lighting.</li>
+        <li><strong>Print Quality:</strong> For shop counters, visiting cards, or posters, select <strong>1000 × 1000 px</strong> and Error Correction <strong>H (30%)</strong> so the QR code remains readable even with minor scratches.</li>
+        <li><strong>UPI Payment QR:</strong> Enter your verified UPI ID (such as <code>name@okaxis</code>, <code>name@ybl</code>, or <code>name@ibl</code>) and leave the Amount field empty if you want customers to enter any amount when scanning.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Safety &amp; Testing Note:</strong> Always scan your generated QR code with your smartphone camera or UPI app (BHIM, PhonePe, Google Pay, Paytm) before printing or sharing publicly. Note that some UPI apps apply transaction limits on gallery-imported QR images compared to live printed QR scans.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Do QR codes generated here expire?</summary>
+        <p>No. This tool creates static QR codes that store your website link, UPI ID, or text directly inside the pattern. They never expire and have no scan limits.</p>
+      </details>
+      <details>
+        <summary>Is my UPI ID or text saved on any server?</summary>
+        <p>No. Your QR code is rendered locally inside your browser using HTML5 Canvas. Your UPI ID, payment note, and text are never stored or sent to any database.</p>
+      </details>
+      <details>
+        <summary>Can I add my shop name under the QR code before downloading?</summary>
+        <p>Yes. Type your shop name or a short prompt like "Scan to Pay via UPI" inside the <strong>Bottom Caption Text</strong> box, and it will be included neatly inside the downloaded PNG image.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabUrl = document.getElementById("tabUrl");
+    const tabUpi = document.getElementById("tabUpi");
+    const tabText = document.getElementById("tabText");
+    const urlSection = document.getElementById("urlSection");
+    const upiSection = document.getElementById("upiSection");
+    const textSection = document.getElementById("textSection");
+
+    // Inputs
+    const urlInput = document.getElementById("urlInput");
+    const urlPresets = document.querySelectorAll("#urlSection .preset-btn");
+    const upiId = document.getElementById("upiId");
+    const upiName = document.getElementById("upiName");
+    const upiAmount = document.getElementById("upiAmount");
+    const upiNote = document.getElementById("upiNote");
+    const textInput = document.getElementById("textInput");
+    const charCount = document.getElementById("charCount");
+
+    // Customization
+    const qrLabel = document.getElementById("qrLabel");
+    const fgColor = document.getElementById("fgColor");
+    const bgColor = document.getElementById("bgColor");
+    const fgHex = document.getElementById("fgHex");
+    const bgHex = document.getElementById("bgHex");
+    const qrSize = document.getElementById("qrSize");
+    const qrLevel = document.getElementById("qrLevel");
+    const contrastWarn = document.getElementById("contrastWarn");
+
+    // Output
+    const qrCanvas = document.getElementById("qrCanvas");
+    const qrError = document.getElementById("qrError");
+    const encodedPreview = document.getElementById("encodedPreview");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyDataBtn = document.getElementById("copyDataBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let activeTab = "url";
+    let currentPayload = "";
+
+    function setTab(tab) {
+      activeTab = tab;
+      [tabUrl, tabUpi, tabText].forEach(b => b.classList.remove("active"));
+      [urlSection, upiSection, textSection].forEach(s => s.classList.add("hidden"));
+
+      if (tab === "url") {
+        tabUrl.classList.add("active");
+        urlSection.classList.remove("hidden");
+      } else if (tab === "upi") {
+        tabUpi.classList.add("active");
+        upiSection.classList.remove("hidden");
+      } else {
+        tabText.classList.add("active");
+        textSection.classList.remove("hidden");
+      }
+      renderQR();
+    }
+
+    tabUrl.addEventListener("click", () => setTab("url"));
+    tabUpi.addEventListener("click", () => setTab("upi"));
+    tabText.addEventListener("click", () => setTab("text"));
+
+    // Color contrast helper
+    function hexToLuminance(hex) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16) / 255;
+      const g = parseInt(clean.substring(2, 4), 16) / 255;
+      const b = parseInt(clean.substring(4, 6), 16) / 255;
+      const toLin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+    }
+
+    function checkContrast(fg, bg) {
+      const l1 = hexToLuminance(fg);
+      const l2 = hexToLuminance(bg);
+      const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      contrastWarn.style.display = ratio < 3.5 || l1 > l2 ? "block" : "none";
+    }
+
+    function buildPayload() {
+      if (activeTab === "url") {
+        let val = urlInput.value.trim();
+        if (!val) return { error: "Please enter a website URL or link." };
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val)) {
+          val = "https://" + val;
+        }
+        return { value: val };
+      }
+
+      if (activeTab === "upi") {
+        const pa = upiId.value.trim();
+        const pn = upiName.value.trim();
+        const am = upiAmount.value.trim();
+        const tn = upiNote.value.trim();
+
+        if (!pa) return { error: "Enter a UPI ID (e.g., yourname@upi) to generate a UPI QR code." };
+        if (!/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(pa)) {
+          return { error: "Please enter a valid UPI ID format (example: name@ybl or shop@okaxis)." };
+        }
+        if (am !== "" && (isNaN(parseFloat(am)) || parseFloat(am) <= 0)) {
+          return { error: "Fixed amount must be greater than ₹0 (or leave blank for any amount)." };
+        }
+
+        const parts = [
+          `pa=${encodeURIComponent(pa)}`,
+          `pn=${encodeURIComponent(pn || pa.split("@")[0])}`
+        ];
+        if (am !== "") {
+          parts.push(`am=${encodeURIComponent(Number(parseFloat(am).toFixed(2)).toString())}`);
+        }
+        parts.push("cu=INR");
+        if (tn) {
+          parts.push(`tn=${encodeURIComponent(tn)}`);
+        }
+        return { value: `upi://pay?${parts.join("&")}` };
+      }
+
+      const txt = textInput.value.trim();
+      if (!txt) return { error: "Enter some text above to generate your QR code." };
+      return { value: txt };
+    }
+
+    function clearCanvas(size, bg) {
+      qrCanvas.width = size;
+      qrCanvas.height = size;
+      const ctx = qrCanvas.getContext("2d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = `600 ${Math.round(size * 0.045)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("QR Preview", size / 2, size / 2);
+    }
+
+    function renderQR() {
+      const size = parseInt(qrSize.value, 10) || 500;
+      const fg = fgColor.value;
+      const bg = bgColor.value;
+      const level = qrLevel.value;
+      const label = qrLabel.value.trim();
+
+      fgHex.textContent = fg.toUpperCase();
+      bgHex.textContent = bg.toUpperCase();
+      checkContrast(fg, bg);
+
+      if (typeof QRious === "undefined") {
+        qrError.textContent = "QR engine could not load. Please check your internet connection and refresh the page.";
+        qrError.style.display = "block";
+        downloadBtn.disabled = true;
+        clearCanvas(size, bg);
+        return;
+      }
+
+      const result = buildPayload();
+      if (result.error) {
+        currentPayload = "";
+        qrError.textContent = result.error;
+        qrError.style.display = "block";
+        encodedPreview.textContent = "Waiting for valid input...";
+        downloadBtn.disabled = true;
+        clearCanvas(size, bg);
+        return;
+      }
+
+      try {
+        // Generate raw QR on offscreen canvas
+        const offscreen = document.createElement("canvas");
+        const pad = Math.round(size * 0.06);
+        new QRious({
+          element: offscreen,
+          value: result.value,
+          size: size,
+          padding: pad,
+          foreground: fg,
+          background: bg,
+          level: level
+        });
+
+        const extraH = label ? Math.round(size * 0.13) : 0;
+        qrCanvas.width = size;
+        qrCanvas.height = size + extraH;
+
+        const ctx = qrCanvas.getContext("2d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+        ctx.drawImage(offscreen, 0, 0);
+
+        if (label) {
+          ctx.fillStyle = fg;
+          let fontSize = Math.round(size * 0.055);
+          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          const maxTextWidth = size * 0.88;
+          while (ctx.measureText(label).width > maxTextWidth && fontSize > 12) {
+            fontSize -= 2;
+            ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          }
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, size / 2, size + extraH * 0.42);
+        }
+
+        currentPayload = result.value;
+        qrError.style.display = "none";
+        encodedPreview.textContent = result.value;
+        downloadBtn.disabled = false;
+      } catch (err) {
+        currentPayload = "";
+        qrError.textContent = "Input is too long for the selected Error Correction level. Try shorter text or select Level L.";
+        qrError.style.display = "block";
+        downloadBtn.disabled = true;
+        clearCanvas(size, bg);
+      }
+    }
+
+    // URL presets
+    urlPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        urlInput.value = btn.dataset.url;
+        urlInput.focus();
+        renderQR();
+      });
+    });
+
+    // Live listeners
+    [urlInput, upiId, upiName, upiAmount, upiNote, qrLabel, fgColor, bgColor, qrSize, qrLevel].forEach(el => {
+      el.addEventListener("input", renderQR);
+    });
+
+    textInput.addEventListener("input", () => {
+      charCount.textContent = textInput.value.length;
+      renderQR();
+    });
+
+    // Download PNG
+    downloadBtn.addEventListener("click", () => {
+      if (!currentPayload) return;
+      const link = document.createElement("a");
+      const prefix = activeTab === "upi" ? "upi" : activeTab === "text" ? "text" : "website";
+      link.download = `dailyfixbox-${prefix}-qr.png`;
+      link.href = qrCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Copy encoded text/link
+    copyDataBtn.addEventListener("click", () => {
+      if (!currentPayload) return;
+      navigator.clipboard.writeText(currentPayload).then(() => {
+        copyDataBtn.textContent = "Copied!";
+        setTimeout(() => (copyDataBtn.textContent = "Copy Encoded Link / Text"), 1800);
+      });
+    });
+
+    // Reset
+    resetBtn.addEventListener("click", () => {
+      urlInput.value = "https://dailyfixbox.com";
+      upiId.value = "";
+      upiName.value = "";
+      upiAmount.value = "";
+      upiNote.value = "";
+      textInput.value = "";
+      charCount.textContent = "0";
+      qrLabel.value = "";
+      fgColor.value = "#0f172a";
+      bgColor.value = "#ffffff";
+      qrSize.value = "500";
+      qrLevel.value = "M";
+      renderQR();
+    });
+
+    // Init
+    window.addEventListener("load", renderQR);
+    renderQR();
+  </script>
+
+</body>
+</html>

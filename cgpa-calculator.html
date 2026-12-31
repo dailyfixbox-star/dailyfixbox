@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA &amp; Percentage Calculator (CBSE, BPUT, Utkal &amp; Custom) | DailyFixBox</title>
+  <meta name="description" content="Free online CGPA to Percentage and SGPA to CGPA Calculator. Supports CBSE, BPUT Odisha, Utkal University, Marks to Percentage, and Custom university formulas.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .formula-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .formula-note {
+      font-size: 0.84rem;
+      color: #334155;
+      margin-top: 10px;
+      padding: 8px 11px;
+      background: #eff6ff;
+      border-left: 3px solid var(--primary);
+      border-radius: 5px;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mode-switch label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .meter-wrap {
+      margin-bottom: 18px;
+    }
+
+    .meter-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .meter-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sem-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 1fr 38px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sem-tag {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sem-row input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .sem-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .sem-remove {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      width: 36px;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sem-remove:hover {
+      background: #fecaca;
+    }
+
+    .sem-remove:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .sem-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .btn-small {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .warn-msg {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .ref-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .ref-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+      .sem-row {
+        grid-template-columns: 74px 1fr 1fr 34px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; CGPA &amp; Percentage Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>CGPA &amp; Percentage Calculator</h1>
+      <p style="margin-bottom:0;">Convert CGPA to Percentage, Percentage to CGPA, Marks to Percentage, or Semester SGPA to CGPA for CBSE, BPUT Odisha, Utkal University, and custom formulas.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- SHARED BOARD / UNIVERSITY FORMULA SELECTOR -->
+      <div class="formula-box">
+        <div class="field">
+          <label for="boardSelect">Select Board / University Conversion Formula</label>
+          <select id="boardSelect">
+            <option value="bput" selected>BPUT Odisha — (CGPA − 0.5) × 10</option>
+            <option value="cbse">CBSE — CGPA × 9.5</option>
+            <option value="utkal">Utkal University (CBCS / DDCE) — (CGPA − 0.5) × 10</option>
+            <option value="std10">Direct 10-Point Scale — CGPA × 10</option>
+            <option value="aicte">AICTE / VTU (Old Scheme) — (CGPA − 0.75) × 10</option>
+            <option value="custom">Custom Formula — (CGPA − Offset) × Multiplier</option>
+          </select>
+        </div>
+
+        <div id="customFormulaRow" class="input-row hidden" style="margin-top:12px; margin-bottom:0;">
+          <div class="field">
+            <label for="customOffset">Subtract Offset (e.g., 0 or 0.5)</label>
+            <input type="number" id="customOffset" value="0.5" min="0" max="5" step="0.05">
+          </div>
+          <div class="field">
+            <label for="customMult">Multiplier (e.g., 9.5 or 10)</label>
+            <input type="number" id="customMult" value="10" min="1" max="50" step="0.1">
+          </div>
+        </div>
+
+        <div id="formulaNote" class="formula-note"></div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabC2P">CGPA to Percentage</button>
+        <button type="button" class="tab-btn" id="tabP2C">Percentage to CGPA</button>
+        <button type="button" class="tab-btn" id="tabSem">Marks % &amp; SGPA</button>
+      </div>
+
+      <!-- TAB 1: CGPA TO PERCENTAGE -->
+      <div id="secC2P">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick CGPA Picks</label>
+        </div>
+        <div class="preset-group" id="cgpaPresets">
+          <button type="button" class="preset-btn" data-val="6.5">6.50</button>
+          <button type="button" class="preset-btn" data-val="7.0">7.00</button>
+          <button type="button" class="preset-btn" data-val="7.5">7.50</button>
+          <button type="button" class="preset-btn active" data-val="8.0">8.00</button>
+          <button type="button" class="preset-btn" data-val="8.5">8.50</button>
+          <button type="button" class="preset-btn" data-val="9.0">9.00</button>
+          <button type="button" class="preset-btn" data-val="9.5">9.50</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="cgpaInput">Enter CGPA (0 – 10 Scale)</label>
+            <input type="number" id="cgpaInput" value="8.00" min="0" max="10" step="0.01">
+          </div>
+          <div class="field">
+            <label for="maxMarksOpt">Total Max Marks (Optional, e.g. 500 or 1000)</label>
+            <input type="number" id="maxMarksOpt" min="1" step="1" placeholder="Leave blank if not needed">
+          </div>
+        </div>
+
+        <div id="c2pError" class="error-msg"></div>
+        <div id="c2pWarn" class="warn-msg"></div>
+
+        <div id="c2pResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Equivalent Percentage</div>
+            <div class="highlight-value" id="c2pPctValue">75.00%</div>
+            <div class="highlight-sub" id="c2pFormulaSub">(8.00 − 0.5) × 10 = 75.00%</div>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-track">
+              <div class="meter-fill" id="c2pMeter" style="width:75%;"></div>
+            </div>
+            <div class="meter-scale">
+              <span>0%</span>
+              <span>40% Pass</span>
+              <span>60% 1st Class</span>
+              <span>75% Distinction</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="c2pGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PERCENTAGE TO CGPA -->
+      <div id="secP2C" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Percentage Picks</label>
+        </div>
+        <div class="preset-group" id="pctPresets">
+          <button type="button" class="preset-btn" data-val="55">55%</button>
+          <button type="button" class="preset-btn" data-val="60">60%</button>
+          <button type="button" class="preset-btn" data-val="70">70%</button>
+          <button type="button" class="preset-btn active" data-val="75">75%</button>
+          <button type="button" class="preset-btn" data-val="80">80%</button>
+          <button type="button" class="preset-btn" data-val="85">85%</button>
+          <button type="button" class="preset-btn" data-val="90">90%</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="pctInput">Enter Percentage (%)</label>
+            <input type="number" id="pctInput" value="75" min="0" max="100" step="0.01">
+          </div>
+          <div class="field">
+            <label>Active Reverse Formula</label>
+            <input type="text" id="p2cFormulaReadonly" readonly style="background:#f8fafc; color:#475569;">
+          </div>
+        </div>
+
+        <div id="p2cError" class="error-msg"></div>
+        <div id="p2cWarn" class="warn-msg"></div>
+
+        <div id="p2cResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Equivalent CGPA (10-Point Scale)</div>
+            <div class="highlight-value" id="p2cCgpaValue">8.00 CGPA</div>
+            <div class="highlight-sub" id="p2cFormulaSub">(75 ÷ 10) + 0.5 = 8.00</div>
+          </div>
+
+          <div class="result-grid" id="p2cGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MARKS % & SEMESTER SGPA -->
+      <div id="secSem" class="hidden">
+        <div class="mode-switch">
+          <label><input type="radio" name="semMode" value="marks" checked> Marks to Percentage (Exact Marksheet)</label>
+          <label><input type="radio" name="semMode" value="sgpa"> Semester SGPA to Overall CGPA</label>
+        </div>
+
+        <!-- SUB-MODE A: MARKS TO PERCENTAGE -->
+        <div id="marksSubWrap">
+          <div class="input-row">
+            <div class="field">
+              <label for="marksObtained">Total Marks Secured</label>
+              <input type="number" id="marksObtained" value="435" min="0" step="any">
+            </div>
+            <div class="field">
+              <label for="marksTotal">Total Maximum Marks</label>
+              <input type="number" id="marksTotal" value="600" min="1" step="any">
+            </div>
+          </div>
+
+          <div id="marksError" class="error-msg"></div>
+
+          <div id="marksResultsWrap">
+            <div class="highlight-banner">
+              <div class="highlight-label">Exact Percentage from Marks</div>
+              <div class="highlight-value" id="marksPctValue">72.50%</div>
+              <div class="highlight-sub" id="marksSubText">435 ÷ 600 × 100 = 72.50%</div>
+            </div>
+            <div class="result-grid" id="marksGrid"></div>
+          </div>
+        </div>
+
+        <!-- SUB-MODE B: SGPA TO CGPA -->
+        <div id="sgpaSubWrap" class="hidden">
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+            Enter your Semester SGPAs below. Leave <strong>Credits</strong> blank for a simple average, or fill Credits for an exact credit-weighted CGPA.
+          </p>
+
+          <div class="sem-list" id="semList"></div>
+
+          <div class="sem-controls">
+            <button type="button" class="btn btn-small" id="addSemBtn">+ Add Semester</button>
+            <button type="button" class="btn btn-secondary btn-small" id="clearSemBtn">Clear SGPAs</button>
+          </div>
+
+          <div id="sgpaError" class="error-msg"></div>
+
+          <div id="sgpaResultsWrap">
+            <div class="highlight-banner">
+              <div class="highlight-label">Overall CGPA &amp; Equivalent Percentage</div>
+              <div class="highlight-value" id="sgpaCgpaValue">0.00 CGPA</div>
+              <div class="highlight-sub" id="sgpaPctSub">Equivalent Percentage: 0.00%</div>
+            </div>
+            <div class="result-grid" id="sgpaGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Quick CGPA to Percentage Conversion Table</h2>
+      <p>Different Indian boards and universities follow their own conversion rules. Here is a side-by-side comparison for common 10-point CGPA values:</p>
+
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>CGPA</th>
+              <th>BPUT / Odisha CBCS<br><small>(CGPA − 0.5) × 10</small></th>
+              <th>CBSE<br><small>CGPA × 9.5</small></th>
+              <th>Direct 10-Point<br><small>CGPA × 10</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>10.00</strong></td><td>95.00%</td><td>95.00%</td><td>100.00%</td></tr>
+            <tr><td><strong>9.00</strong></td><td>85.00%</td><td>85.50%</td><td>90.00%</td></tr>
+            <tr><td><strong>8.50</strong></td><td>80.00%</td><td>80.75%</td><td>85.00%</td></tr>
+            <tr><td><strong>8.00</strong></td><td>75.00%</td><td>76.00%</td><td>80.00%</td></tr>
+            <tr><td><strong>7.50</strong></td><td>70.00%</td><td>71.25%</td><td>75.00%</td></tr>
+            <tr><td><strong>7.00</strong></td><td>65.00%</td><td>66.50%</td><td>70.00%</td></tr>
+            <tr><td><strong>6.50</strong></td><td>60.00%</td><td>61.75%</td><td>65.00%</td></tr>
+            <tr><td><strong>6.00</strong></td><td>55.00%</td><td>57.00%</td><td>60.00%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <strong>Important Verification Note:</strong> University conversion rules can differ by course, admission batch, and regulation. For example, while BPUT prescribes <code>(CGPA − 0.5) × 10</code> and CBSE notified <code>CGPA × 9.5</code>, Utkal University's Controller of Examinations has clarified for marksheets showing paper-wise marks (such as PG and LL.B) that percentage should be calculated directly as <code>(Marks Secured ÷ Total Marks) × 100</code>. Always verify the exact rule printed on the back of your official marksheet before submitting job or admission forms.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How much CGPA is needed for 60% in BPUT Odisha?</summary>
+        <p>Under BPUT's standard <code>(CGPA − 0.5) × 10</code> rule, a <strong>6.50 CGPA</strong> equals exactly <strong>60.00%</strong>, and an <strong>8.00 CGPA</strong> equals <strong>75.00%</strong>.</p>
+      </details>
+      <details>
+        <summary>How should Utkal University students calculate percentage for job forms?</summary>
+        <p>If your Utkal University marksheet prints actual secured marks and total marks, use the <strong>Marks % &amp; SGPA</strong> tab above to compute <code>(Marks Secured ÷ Total Marks) × 100</code>. If your regulation or DDCE grade sheet specifies CGPA conversion only, use <code>(CGPA − 0.5) × 10</code> or the formula printed on your certificate.</p>
+      </details>
+      <details>
+        <summary>What if my college uses a different multiplier or offset?</summary>
+        <p>Choose <strong>Custom Formula</strong> in the top dropdown and enter your institution's exact Offset (for example, 0 or 0.75) and Multiplier (for example, 9.5 or 10) to calculate both forward and reverse conversions accurately.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const FORMULAS = {
+      bput: {
+        name: "BPUT Odisha",
+        offset: 0.5,
+        mult: 10,
+        note: "Formula: (CGPA − 0.5) × 10 — Standard BPUT Rourkela conversion rule (6.50 CGPA = 60.00%)."
+      },
+      cbse: {
+        name: "CBSE",
+        offset: 0,
+        mult: 9.5,
+        note: "Formula: CGPA × 9.5 — Official CBSE Class X grading equivalence (8.00 CGPA = 76.00%)."
+      },
+      utkal: {
+        name: "Utkal University (CBCS)",
+        offset: 0.5,
+        mult: 10,
+        note: "Formula: (CGPA − 0.5) × 10 for CBCS/DDCE grade conversion. Note: If your Utkal marksheet prints exact paper-wise marks, use the 'Marks % & SGPA' tab for (Marks ÷ Total) × 100."
+      },
+      std10: {
+        name: "Direct 10-Point",
+        offset: 0,
+        mult: 10,
+        note: "Formula: CGPA × 10 — Simple 10-point multiplier used by select institutions."
+      },
+      aicte: {
+        name: "AICTE / VTU Old",
+        offset: 0.75,
+        mult: 10,
+        note: "Formula: (CGPA − 0.75) × 10 — Used by select technical universities following the −0.75 offset rule."
+      },
+      custom: {
+        name: "Custom Formula",
+        offset: 0.5,
+        mult: 10,
+        note: "Enter the exact Offset and Multiplier printed on your official marksheet or university circular."
+      }
+    };
+
+    // Shared formula elements
+    const boardSelect = document.getElementById("boardSelect");
+    const customFormulaRow = document.getElementById("customFormulaRow");
+    const customOffset = document.getElementById("customOffset");
+    const customMult = document.getElementById("customMult");
+    const formulaNote = document.getElementById("formulaNote");
+
+    // Tabs
+    const tabC2P = document.getElementById("tabC2P");
+    const tabP2C = document.getElementById("tabP2C");
+    const tabSem = document.getElementById("tabSem");
+    const secC2P = document.getElementById("secC2P");
+    const secP2C = document.getElementById("secP2C");
+    const secSem = document.getElementById("secSem");
+    let activeTab = "c2p";
+
+    // Tab 1 elements
+    const cgpaPresets = document.querySelectorAll("#cgpaPresets .preset-btn");
+    const cgpaInput = document.getElementById("cgpaInput");
+    const maxMarksOpt = document.getElementById("maxMarksOpt");
+    const c2pError = document.getElementById("c2pError");
+    const c2pWarn = document.getElementById("c2pWarn");
+    const c2pResultsWrap = document.getElementById("c2pResultsWrap");
+    const c2pPctValue = document.getElementById("c2pPctValue");
+    const c2pFormulaSub = document.getElementById("c2pFormulaSub");
+    const c2pMeter = document.getElementById("c2pMeter");
+    const c2pGrid = document.getElementById("c2pGrid");
+
+    // Tab 2 elements
+    const pctPresets = document.querySelectorAll("#pctPresets .preset-btn");
+    const pctInput = document.getElementById("pctInput");
+    const p2cFormulaReadonly = document.getElementById("p2cFormulaReadonly");
+    const p2cError = document.getElementById("p2cError");
+    const p2cWarn = document.getElementById("p2cWarn");
+    const p2cResultsWrap = document.getElementById("p2cResultsWrap");
+    const p2cCgpaValue = document.getElementById("p2cCgpaValue");
+    const p2cFormulaSub = document.getElementById("p2cFormulaSub");
+    const p2cGrid = document.getElementById("p2cGrid");
+
+    // Tab 3 elements
+    const semModeRadios = document.querySelectorAll('input[name="semMode"]');
+    const marksSubWrap = document.getElementById("marksSubWrap");
+    const sgpaSubWrap = document.getElementById("sgpaSubWrap");
+    const marksObtained = document.getElementById("marksObtained");
+    const marksTotal = document.getElementById("marksTotal");
+    const marksError = document.getElementById("marksError");
+    const marksResultsWrap = document.getElementById("marksResultsWrap");
+    const marksPctValue = document.getElementById("marksPctValue");
+    const marksSubText = document.getElementById("marksSubText");
+    const marksGrid = document.getElementById("marksGrid");
+
+    const semList = document.getElementById("semList");
+    const addSemBtn = document.getElementById("addSemBtn");
+    const clearSemBtn = document.getElementById("clearSemBtn");
+    const sgpaError = document.getElementById("sgpaError");
+    const sgpaResultsWrap = document.getElementById("sgpaResultsWrap");
+    const sgpaCgpaValue = document.getElementById("sgpaCgpaValue");
+    const sgpaPctSub = document.getElementById("sgpaPctSub");
+    const sgpaGrid = document.getElementById("sgpaGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function getActiveFormula() {
+      const key = boardSelect.value;
+      const base = FORMULAS[key];
+      if (key === "custom") {
+        const off = parseFloat(customOffset.value);
+        const mul = parseFloat(customMult.value);
+        return {
+          name: "Custom Formula",
+          offset: isNaN(off) ? 0 : off,
+          mult: isNaN(mul) || mul <= 0 ? 10 : mul,
+          note: base.note
+        };
+      }
+      return base;
+    }
+
+    function getDivision(pct) {
+      if (pct >= 75) return "First Class with Distinction";
+      if (pct >= 60) return "First Class / 1st Division";
+      if (pct >= 50) return "Second Class / 2nd Division";
+      if (pct >= 40) return "Pass / 3rd Division";
+      return "Below 40% (Check Passing Rule)";
+    }
+
+    function formatFormulaText(cgpa, f, pct) {
+      if (f.offset === 0) {
+        return `${cgpa.toFixed(2)} × ${f.mult} = ${pct.toFixed(2)}%`;
+      }
+      return `(${cgpa.toFixed(2)} − ${f.offset}) × ${f.mult} = ${pct.toFixed(2)}%`;
+    }
+
+    function formatReverseFormulaLabel(f) {
+      if (f.offset === 0) return `CGPA = Percentage ÷ ${f.mult}`;
+      return `CGPA = (Percentage ÷ ${f.mult}) + ${f.offset}`;
+    }
+
+    function updateFormulaUI() {
+      const key = boardSelect.value;
+      customFormulaRow.classList.toggle("hidden", key !== "custom");
+      const f = getActiveFormula();
+      formulaNote.textContent = f.note;
+      p2cFormulaReadonly.value = formatReverseFormulaLabel(f);
+      calculateAll();
+    }
+
+    // Tab switching
+    function setTab(tab) {
+      activeTab = tab;
+      [tabC2P, tabP2C, tabSem].forEach(b => b.classList.remove("active"));
+      [secC2P, secP2C, secSem].forEach(s => s.classList.add("hidden"));
+
+      if (tab === "c2p") {
+        tabC2P.classList.add("active");
+        secC2P.classList.remove("hidden");
+      } else if (tab === "p2c") {
+        tabP2C.classList.add("active");
+        secP2C.classList.remove("hidden");
+      } else {
+        tabSem.classList.add("active");
+        secSem.classList.remove("hidden");
+      }
+      calculateAll();
+    }
+
+    tabC2P.addEventListener("click", () => setTab("c2p"));
+    tabP2C.addEventListener("click", () => setTab("p2c"));
+    tabSem.addEventListener("click", () => setTab("sem"));
+
+    // Tab 1: CGPA -> Percentage
+    function calcC2P() {
+      const f = getActiveFormula();
+      const cgpa = parseFloat(cgpaInput.value);
+      const maxM = maxMarksOpt.value.trim() === "" ? null : parseFloat(maxMarksOpt.value);
+
+      if (isNaN(cgpa) || cgpa < 0 || cgpa > 10) {
+        c2pError.textContent = "Please enter a valid CGPA between 0.00 and 10.00.";
+        c2pError.style.display = "block";
+        c2pWarn.style.display = "none";
+        c2pResultsWrap.style.display = "none";
+        return;
+      }
+
+      c2pError.style.display = "none";
+      c2pResultsWrap.style.display = "block";
+
+      const rawPct = (cgpa - f.offset) * f.mult;
+      const pct = Math.max(0, rawPct);
+
+      if (rawPct < 0) {
+        c2pWarn.textContent = `Entered CGPA (${cgpa.toFixed(2)}) is smaller than the formula offset (${f.offset}), so equivalent percentage is shown as 0.00%.`;
+        c2pWarn.style.display = "block";
+      } else if (rawPct > 100) {
+        c2pWarn.textContent = `The custom multiplier yields ${rawPct.toFixed(2)}%, which exceeds 100%. Double-check your custom formula values.`;
+        c2pWarn.style.display = "block";
+      } else {
+        c2pWarn.style.display = "none";
+      }
+
+      c2pPctValue.textContent = `${pct.toFixed(2)}%`;
+      c2pFormulaSub.textContent = `${f.name}: ${formatFormulaText(cgpa, f, pct)}`;
+      c2pMeter.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
+
+      const items = [
+        { label: "Entered CGPA", value: `${cgpa.toFixed(2)} / 10` },
+        { label: "Equivalent Percentage", value: `${pct.toFixed(2)}%` },
+        { label: "General Standing (Approx)", value: getDivision(pct) },
+        { label: "60% Benchmark Check", value: pct >= 60 ? "Eligible (≥ 60%)" : `Short by ${(60 - pct).toFixed(2)}%` }
+      ];
+
+      if (maxM !== null && !isNaN(maxM) && maxM > 0) {
+        const eqMarks = (pct / 100) * maxM;
+        items.push({
+          label: `Approx. Marks (out of ${maxM})`,
+          value: `${eqMarks.toFixed(1)} / ${maxM}`
+        });
+      }
+
+      c2pGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Tab 2: Percentage -> CGPA
+    function calcP2C() {
+      const f = getActiveFormula();
+      const pct = parseFloat(pctInput.value);
+
+      if (isNaN(pct) || pct < 0 || pct > 100) {
+        p2cError.textContent = "Please enter a valid Percentage between 0 and 100.";
+        p2cError.style.display = "block";
+        p2cWarn.style.display = "none";
+        p2cResultsWrap.style.display = "none";
+        return;
+      }
+
+      p2cError.style.display = "none";
+      p2cResultsWrap.style.display = "block";
+
+      const cgpa = (pct / f.mult) + f.offset;
+      const maxPctPossible = (10 - f.offset) * f.mult;
+
+      if (cgpa > 10) {
+        p2cWarn.textContent = `Under the ${f.name} formula, a perfect 10.00 CGPA corresponds to ${maxPctPossible.toFixed(2)}%. A percentage of ${pct.toFixed(2)}% exceeds the 10-point CGPA cap.`;
+        p2cWarn.style.display = "block";
+      } else {
+        p2cWarn.style.display = "none";
+      }
+
+      const displayCgpa = Math.min(10, cgpa);
+      p2cCgpaValue.textContent = `${displayCgpa.toFixed(2)} CGPA`;
+      p2cFormulaSub.textContent = f.offset === 0
+        ? `${pct.toFixed(2)} ÷ ${f.mult} = ${cgpa.toFixed(2)}`
+        : `(${pct.toFixed(2)} ÷ ${f.mult}) + ${f.offset} = ${cgpa.toFixed(2)}`;
+
+      const items = [
+        { label: "Entered Percentage", value: `${pct.toFixed(2)}%` },
+        { label: "Equivalent CGPA", value: `${displayCgpa.toFixed(2)} / 10` },
+        { label: "Active Formula", value: f.name },
+        { label: "General Standing", value: getDivision(pct) }
+      ];
+
+      p2cGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Tab 3A: Marks -> Percentage
+    function calcMarks() {
+      const f = getActiveFormula();
+      const obt = parseFloat(marksObtained.value);
+      const tot = parseFloat(marksTotal.value);
+
+      if (isNaN(obt) || isNaN(tot) || tot <= 0 || obt < 0) {
+        marksError.textContent = "Please enter valid non-negative marks and a positive Total Maximum Marks.";
+        marksError.style.display = "block";
+        marksResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (obt > tot) {
+        marksError.textContent = "Marks Secured cannot be greater than Total Maximum Marks.";
+        marksError.style.display = "block";
+        marksResultsWrap.style.display = "none";
+        return;
+      }
+
+      marksError.style.display = "none";
+      marksResultsWrap.style.display = "block";
+
+      const pct = (obt / tot) * 100;
+      const eqCgpa = Math.min(10, (pct / f.mult) + f.offset);
+
+      marksPctValue.textContent = `${pct.toFixed(2)}%`;
+      marksSubText.textContent = `${obt} ÷ ${tot} × 100 = ${pct.toFixed(2)}%`;
+
+      const items = [
+        { label: "Marks Secured", value: `${obt} / ${tot}` },
+        { label: "Exact Percentage", value: `${pct.toFixed(2)}%` },
+        { label: `Approx. CGPA (${f.name})`, value: `${eqCgpa.toFixed(2)} / 10` },
+        { label: "General Standing", value: getDivision(pct) }
+      ];
+
+      marksGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Tab 3B: Semester SGPA -> CGPA
+    let semRows = [
+      { sgpa: "7.80", credits: "" },
+      { sgpa: "8.10", credits: "" },
+      { sgpa: "8.35", credits: "" },
+      { sgpa: "8.50", credits: "" }
+    ];
+
+    function renderSemRows() {
+      semList.innerHTML = semRows.map((row, idx) => `
+        <div class="sem-row" data-idx="${idx}">
+          <span class="sem-tag">Sem ${idx + 1}</span>
+          <input type="number" class="sem-sgpa" value="${row.sgpa}" min="0" max="10" step="0.01" placeholder="SGPA (e.g. 8.2)">
+          <input type="number" class="sem-credit" value="${row.credits}" min="0" max="100" step="0.5" placeholder="Credits (Optional)">
+          <button type="button" class="sem-remove" title="Remove semester" ${semRows.length <= 1 ? "disabled" : ""}>&times;</button>
+        </div>
+      `).join("");
+
+      semList.querySelectorAll(".sem-row").forEach(rowEl => {
+        const idx = parseInt(rowEl.dataset.idx, 10);
+        const sgpaEl = rowEl.querySelector(".sem-sgpa");
+        const credEl = rowEl.querySelector(".sem-credit");
+        const remBtn = rowEl.querySelector(".sem-remove");
+
+        sgpaEl.addEventListener("input", () => {
+          semRows[idx].sgpa = sgpaEl.value;
+          calcSGPA();
+        });
+        credEl.addEventListener("input", () => {
+          semRows[idx].credits = credEl.value;
+          calcSGPA();
+        });
+        remBtn.addEventListener("click", () => {
+          if (semRows.length > 1) {
+            semRows.splice(idx, 1);
+            renderSemRows();
+            calcSGPA();
+          }
+        });
+      });
+    }
+
+    function calcSGPA() {
+      const f = getActiveFormula();
+      const filled = [];
+      let hasAnyCredit = false;
+      let missingCreditWithSome = false;
+
+      for (let i = 0; i < semRows.length; i++) {
+        const sStr = String(semRows[i].sgpa).trim();
+        const cStr = String(semRows[i].credits).trim();
+        if (sStr === "") continue;
+
+        const sVal = parseFloat(sStr);
+        if (isNaN(sVal) || sVal < 0 || sVal > 10) {
+          sgpaError.textContent = `Semester ${i + 1}: Please enter a valid SGPA between 0 and 10.`;
+          sgpaError.style.display = "block";
+          sgpaResultsWrap.style.display = "none";
+          return;
+        }
+
+        let cVal = null;
+        if (cStr !== "") {
+          cVal = parseFloat(cStr);
+          if (isNaN(cVal) || cVal <= 0) {
+            sgpaError.textContent = `Semester ${i + 1}: Credits must be a positive number (or leave blank).`;
+            sgpaError.style.display = "block";
+            sgpaResultsWrap.style.display = "none";
+            return;
+          }
+          hasAnyCredit = true;
+        }
+        filled.push({ sgpa: sVal, credit: cVal });
+      }
+
+      if (filled.length === 0) {
+        sgpaError.textContent = "Enter at least one semester SGPA above to calculate overall CGPA.";
+        sgpaError.style.display = "block";
+        sgpaResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (hasAnyCredit) {
+        missingCreditWithSome = filled.some(item => item.credit === null);
+        if (missingCreditWithSome) {
+          sgpaError.textContent = "Please either enter Credits for all filled semesters, or leave Credits blank for all to use a simple average.";
+          sgpaError.style.display = "block";
+          sgpaResultsWrap.style.display = "none";
+          return;
+        }
+      }
+
+      sgpaError.style.display = "none";
+      sgpaResultsWrap.style.display = "block";
+
+      let cgpa = 0;
+      let totalCredits = 0;
+      let methodLabel = "Simple Average";
+
+      if (hasAnyCredit) {
+        let weightedSum = 0;
+        filled.forEach(item => {
+          weightedSum += item.sgpa * item.credit;
+          totalCredits += item.credit;
+        });
+        cgpa = weightedSum / totalCredits;
+        methodLabel = "Credit-Weighted";
+      } else {
+        const sum = filled.reduce((acc, item) => acc + item.sgpa, 0);
+        cgpa = sum / filled.length;
+      }
+
+      const pct = Math.max(0, (cgpa - f.offset) * f.mult);
+
+      sgpaCgpaValue.textContent = `${cgpa.toFixed(2)} CGPA`;
+      sgpaPctSub.textContent = `Equivalent Percentage (${f.name}): ${pct.toFixed(2)}%`;
+
+      const items = [
+        { label: "Semesters Counted", value: `${filled.length}` },
+        { label: "Calculation Method", value: methodLabel },
+        { label: "Overall CGPA", value: `${cgpa.toFixed(2)} / 10` },
+        { label: "Equivalent Percentage", value: `${pct.toFixed(2)}%` },
+        { label: "General Standing", value: getDivision(pct) }
+      ];
+
+      if (hasAnyCredit) {
+        items.push({ label: "Total Credits", value: `${totalCredits}` });
+      }
+
+      sgpaGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    function calculateAll() {
+      calcC2P();
+      calcP2C();
+      calcMarks();
+      calcSGPA();
+    }
+
+    // Event listeners
+    boardSelect.addEventListener("change", updateFormulaUI);
+    customOffset.addEventListener("input", updateFormulaUI);
+    customMult.addEventListener("input", updateFormulaUI);
+
+    cgpaPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        cgpaPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cgpaInput.value = btn.dataset.val;
+        calcC2P();
+      });
+    });
+
+    pctPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        pctPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        pctInput.value = btn.dataset.val;
+        calcP2C();
+      });
+    });
+
+    cgpaInput.addEventListener("input", () => {
+      cgpaPresets.forEach(b => b.classList.remove("active"));
+      calcC2P();
+    });
+    maxMarksOpt.addEventListener("input", calcC2P);
+
+    pctInput.addEventListener("input", () => {
+      pctPresets.forEach(b => b.classList.remove("active"));
+      calcP2C();
+    });
+
+    semModeRadios.forEach(r => {
+      r.addEventListener("change", () => {
+        const isMarks = r.value === "marks";
+        marksSubWrap.classList.toggle("hidden", !isMarks);
+        sgpaSubWrap.classList.toggle("hidden", isMarks);
+      });
+    });
+
+    marksObtained.addEventListener("input", calcMarks);
+    marksTotal.addEventListener("input", calcMarks);
+
+    addSemBtn.addEventListener("click", () => {
+      if (semRows.length >= 12) return;
+      semRows.push({ sgpa: "", credits: "" });
+      renderSemRows();
+      calcSGPA();
+    });
+
+    clearSemBtn.addEventListener("click", () => {
+      semRows = [
+        { sgpa: "", credits: "" },
+        { sgpa: "", credits: "" }
+      ];
+      renderSemRows();
+      calcSGPA();
+    });
+
+    // Copy result
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      let gridEl = null;
+
+      if (activeTab === "c2p") {
+        lines.push("DailyFixBox CGPA to Percentage:");
+        lines.push(`- Result: ${c2pPctValue.textContent} (${c2pFormulaSub.textContent})`);
+        gridEl = c2pGrid;
+      } else if (activeTab === "p2c") {
+        lines.push("DailyFixBox Percentage to CGPA:");
+        lines.push(`- Result: ${p2cCgpaValue.textContent} (${p2cFormulaSub.textContent})`);
+        gridEl = p2cGrid;
+      } else {
+        const isMarks = document.querySelector('input[name="semMode"]:checked').value === "marks";
+        if (isMarks) {
+          lines.push("DailyFixBox Marks to Percentage:");
+          lines.push(`- Exact Percentage: ${marksPctValue.textContent} (${marksSubText.textContent})`);
+          gridEl = marksGrid;
+        } else {
+          lines.push("DailyFixBox SGPA to CGPA:");
+          lines.push(`- Overall CGPA: ${sgpaCgpaValue.textContent}`);
+          lines.push(`- ${sgpaPctSub.textContent}`);
+          gridEl = sgpaGrid;
+        }
+      }
+
+      if (gridEl) {
+        gridEl.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Result"), 1800);
+      });
+    });
+
+    // Reset
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "c2p") {
+        maxMarksOpt.value = "";
+        cgpaPresets[3].click(); // 8.00
+      } else if (activeTab === "p2c") {
+        pctPresets[3].click(); // 75%
+      } else {
+        const isMarks = document.querySelector('input[name="semMode"]:checked').value === "marks";
+        if (isMarks) {
+          marksObtained.value = "435";
+          marksTotal.value = "600";
+          calcMarks();
+        } else {
+          semRows = [
+            { sgpa: "7.80", credits: "" },
+            { sgpa: "8.10", credits: "" },
+            { sgpa: "8.35", credits: "" },
+            { sgpa: "8.50", credits: "" }
+          ];
+          renderSemRows();
+          calcSGPA();
+        }
+      }
+    });
+
+    // Init
+    renderSemRows();
+    updateFormulaUI();
+  </script>
+
+</body>
+</html>

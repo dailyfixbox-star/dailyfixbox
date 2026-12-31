@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word, Character Counter &amp; Text Case Converter | DailyFixBox</title>
+  <meta name="description" content="Free online Word Counter, Character Counter, Reading Time Estimator, and Text Case Converter. Change text to UPPERCASE, lowercase, Title Case, Sentence case, and remove extra spaces instantly.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stats-top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .stat-card.secondary {
+      background: var(--bg);
+      border-color: var(--border);
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .stat-card.secondary .stat-num {
+      color: var(--text);
+      font-size: 1.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tool-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .editor-area {
+      width: 100%;
+      min-height: 220px;
+      padding: 15px;
+      font-size: 1rem;
+      font-family: inherit;
+      line-height: 1.65;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    .editor-area:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .limit-bar-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+
+    .limit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .limit-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .limit-controls select,
+    .limit-controls input {
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .limit-controls input {
+      width: 90px;
+    }
+
+    .limit-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .limit-status.ok {
+      color: #166534;
+    }
+
+    .limit-status.over {
+      color: #b91c1c;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .progress-fill.over {
+      background: #dc2626;
+    }
+
+    .keywords-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-top: 16px;
+    }
+
+    .keywords-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 9px;
+    }
+
+    .keyword-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kw-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .kw-pill strong {
+      color: var(--primary);
+    }
+
+    .status-toast {
+      font-size: 0.86rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Word &amp; Character Counter
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Word, Character Counter &amp; Text Case Converter</h1>
+      <p style="margin-bottom:0;">Count words, characters, sentences, paragraphs, and reading time in real time—plus convert letter case and clean extra spaces in one click.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- LIVE STATS -->
+      <div class="stats-top-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statWords">0</div>
+          <div class="stat-label">Words</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statChars">0</div>
+          <div class="stat-label">Characters</div>
+        </div>
+        <div class="stat-card secondary">
+          <div class="stat-num" id="statCharsNoSpace">0</div>
+          <div class="stat-label">No Spaces</div>
+        </div>
+        <div class="stat-card secondary">
+          <div class="stat-num" id="statSentences">0</div>
+          <div class="stat-label">Sentences</div>
+        </div>
+        <div class="stat-card secondary">
+          <div class="stat-num" id="statParagraphs">0</div>
+          <div class="stat-label">Paragraphs</div>
+        </div>
+        <div class="stat-card secondary">
+          <div class="stat-num" id="statReadTime">0 sec</div>
+          <div class="stat-label">Reading Time</div>
+        </div>
+      </div>
+
+      <!-- CASE & CLEANER TOOLBAR -->
+      <div class="field" style="margin-bottom:8px;">
+        <label>One-Click Text Case &amp; Space Cleaner</label>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="tool-btn" data-action="upper">UPPERCASE</button>
+        <button type="button" class="tool-btn" data-action="lower">lowercase</button>
+        <button type="button" class="tool-btn" data-action="title">Title Case</button>
+        <button type="button" class="tool-btn" data-action="sentence">Sentence case</button>
+        <button type="button" class="tool-btn" data-action="spaces">Remove Extra Spaces</button>
+        <button type="button" class="tool-btn" data-action="blanklines">Remove Blank Lines</button>
+        <button type="button" class="tool-btn" id="undoBtn" disabled>Undo</button>
+      </div>
+
+      <!-- TEXT EDITOR -->
+      <textarea id="textInput" class="editor-area" placeholder="Type or paste your text here (English, Odia, Hindi, or any language)..."></textarea>
+
+      <!-- CHARACTER LIMIT TRACKER -->
+      <div class="limit-bar-box">
+        <div class="limit-header">
+          <div class="limit-controls">
+            <label for="limitPreset" style="font-size:0.84rem; font-weight:700; color:var(--text);">Character Limit Check:</label>
+            <select id="limitPreset">
+              <option value="0" selected>No Limit</option>
+              <option value="100">YouTube Title (100)</option>
+              <option value="150">Instagram Bio (150)</option>
+              <option value="160">SEO Meta Description (160)</option>
+              <option value="280">X / Twitter Post (280)</option>
+              <option value="500">Short Bio / Form Field (500)</option>
+              <option value="custom">Custom Limit...</option>
+            </select>
+            <input type="number" id="customLimit" class="hidden" min="1" max="100000" value="300" placeholder="Limit">
+          </div>
+          <div id="limitStatus" class="limit-status">Select a preset to track limit</div>
+        </div>
+        <div class="progress-track">
+          <div id="limitProgress" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- EXTRA METRICS -->
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-label">Total Lines</div>
+          <div class="result-value" id="statLines">0</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Est. Speaking Time (130 WPM)</div>
+          <div class="result-value" id="statSpeakTime">0 sec</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Average Word Length</div>
+          <div class="result-value" id="statAvgWord">0 chars</div>
+        </div>
+      </div>
+
+      <!-- TOP WORDS -->
+      <div class="keywords-box">
+        <div class="keywords-title">Top Repeated Words (3+ Characters)</div>
+        <div id="keywordPills" class="keyword-pills">
+          <span style="font-size:0.86rem; color:var(--muted);">Start typing to see frequently used words.</span>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="actions">
+        <button type="button" class="btn" id="copyTextBtn">Copy Text</button>
+        <button type="button" class="btn btn-secondary" id="downloadTxtBtn">Download .TXT</button>
+        <button type="button" class="btn btn-secondary" id="sampleBtn">Load Sample</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+      </div>
+      <div id="statusToast" class="status-toast"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>When to Use This Word &amp; Case Tool</h2>
+      <ul>
+        <li><strong>Online Forms &amp; Applications:</strong> Check exact character and word limits for job applications, essays, statements of purpose, and official letters.</li>
+        <li><strong>YouTube, Social Media &amp; SEO:</strong> Keep titles under 100 characters, meta descriptions around 150–160 characters, and spot overused words with the keyword summary.</li>
+        <li><strong>Instant Formatting Cleanup:</strong> Fix accidentally typed ALL CAPS paragraphs using <strong>Sentence case</strong> or strip messy copied spacing with <strong>Remove Extra Spaces</strong>.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Privacy Note:</strong> Everything you type or paste stays strictly inside your own web browser. Your text is never uploaded, logged, or stored on any server.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How are reading time and speaking time estimated?</summary>
+        <p>Reading time uses an average silent reading pace of <strong>200 words per minute (WPM)</strong>, while speaking time uses a typical presentation or voiceover pace of <strong>130 WPM</strong>.</p>
+      </details>
+      <details>
+        <summary>Does this word counter work with Odia, Hindi, and other languages?</summary>
+        <p>Yes. Word counting splits text using Unicode-safe whitespace rules and recognizes both standard punctuation (<code>. ! ?</code>) and the Indian purna viram (<code>।</code>) for sentence counts.</p>
+      </details>
+      <details>
+        <summary>What if I click UPPERCASE or Remove Blank Lines by mistake?</summary>
+        <p>Click the <strong>Undo</strong> button in the toolbar to restore your previous text step by step.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const statWords = document.getElementById("statWords");
+    const statChars = document.getElementById("statChars");
+    const statCharsNoSpace = document.getElementById("statCharsNoSpace");
+    const statSentences = document.getElementById("statSentences");
+    const statParagraphs = document.getElementById("statParagraphs");
+    const statReadTime = document.getElementById("statReadTime");
+    const statLines = document.getElementById("statLines");
+    const statSpeakTime = document.getElementById("statSpeakTime");
+    const statAvgWord = document.getElementById("statAvgWord");
+    const keywordPills = document.getElementById("keywordPills");
+
+    const limitPreset = document.getElementById("limitPreset");
+    const customLimit = document.getElementById("customLimit");
+    const limitStatus = document.getElementById("limitStatus");
+    const limitProgress = document.getElementById("limitProgress");
+
+    const actionButtons = document.querySelectorAll(".tool-btn[data-action]");
+    const undoBtn = document.getElementById("undoBtn");
+    const copyTextBtn = document.getElementById("copyTextBtn");
+    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    const STOP_WORDS = new Set([
+      "the", "and", "for", "that", "this", "with", "from", "your", "have", "are",
+      "was", "were", "will", "not", "but", "you", "all", "can", "has", "had",
+      "our", "their", "they", "them", "its", "into", "about", "more", "also", "been"
+    ]);
+
+    let undoStack = [];
+    let toastTimer = null;
+
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.textContent = "";
+      }, 2200);
+    }
+
+    function pushUndo(prevText) {
+      if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== prevText) {
+        undoStack.push(prevText);
+        if (undoStack.length > 25) undoStack.shift();
+      }
+      undoBtn.disabled = undoStack.length === 0;
+    }
+
+    function formatDuration(words, wpm) {
+      if (words === 0) return "0 sec";
+      const totalSec = Math.max(1, Math.round((words / wpm) * 60));
+      if (totalSec < 60) return `${totalSec} sec`;
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return secs === 0 ? `${mins} min` : `${mins}m ${secs}s`;
+    }
+
+    function updateLimitBar(charLen) {
+      let limit = 0;
+      if (limitPreset.value === "custom") {
+        limit = parseInt(customLimit.value, 10) || 0;
+      } else {
+        limit = parseInt(limitPreset.value, 10) || 0;
+      }
+
+      if (limit <= 0) {
+        limitStatus.className = "limit-status";
+        limitStatus.textContent = "No character limit selected";
+        limitProgress.style.width = "0%";
+        limitProgress.classList.remove("over");
+        return;
+      }
+
+      const pct = Math.min(100, (charLen / limit) * 100);
+      limitProgress.style.width = `${pct.toFixed(1)}%`;
+
+      if (charLen > limit) {
+        const over = charLen - limit;
+        limitStatus.className = "limit-status over";
+        limitStatus.textContent = `${charLen.toLocaleString("en-IN")} / ${limit.toLocaleString("en-IN")} (Over by ${over.toLocaleString("en-IN")})`;
+        limitProgress.classList.add("over");
+      } else {
+        const left = limit - charLen;
+        limitStatus.className = "limit-status ok";
+        limitStatus.textContent = `${charLen.toLocaleString("en-IN")} / ${limit.toLocaleString("en-IN")} (${left.toLocaleString("en-IN")} left)`;
+        limitProgress.classList.remove("over");
+      }
+    }
+
+    function updateKeywords(wordsArr) {
+      if (wordsArr.length === 0) {
+        keywordPills.innerHTML = '<span style="font-size:0.86rem; color:var(--muted);">Start typing to see frequently used words.</span>';
+        return;
+      }
+
+      const freq = {};
+      wordsArr.forEach(raw => {
+        const cleaned = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").toLowerCase();
+        if (cleaned.length < 3 || STOP_WORDS.has(cleaned)) return;
+        freq[cleaned] = (freq[cleaned] || 0) + 1;
+      });
+
+      const top = Object.entries(freq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      if (top.length === 0) {
+        keywordPills.innerHTML = '<span style="font-size:0.86rem; color:var(--muted);">Add a few longer words to see keyword density.</span>';
+        return;
+      }
+
+      keywordPills.innerHTML = top.map(([word, count]) => {
+        const pct = ((count / wordsArr.length) * 100).toFixed(1);
+        const safeWord = word.replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+        return `<span class="kw-pill">${safeWord} <strong>${count}×</strong> (${pct}%)</span>`;
+      }).join("");
+    }
+
+    function analyzeText() {
+      const text = textInput.value;
+      const trimmed = text.trim();
+
+      const wordsArr = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
+      const wordCount = wordsArr.length;
+      const charCount = text.length;
+      const charNoSpace = text.replace(/\s/g, "").length;
+
+      // Sentences: split on ., !, ?, or Indian purna viram (।), or newline breaks
+      const sentencesArr = trimmed
+        ? trimmed.split(/[.!?।\n]+/).map(s => s.trim()).filter(s => /[\p{L}\p{N}]/u.test(s))
+        : [];
+      const sentenceCount = sentencesArr.length;
+
+      // Paragraphs: blocks separated by blank lines or single non-empty lines
+      const paragraphsArr = trimmed
+        ? trimmed.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+        : [];
+      const paragraphCount = paragraphsArr.length;
+
+      // Lines
+      const lineCount = text.length === 0 ? 0 : text.split(/\r\n|\r|\n/).length;
+
+      // Average word length
+      const totalWordChars = wordsArr.reduce((acc, w) => acc + w.replace(/[^\p{L}\p{N}]/gu, "").length, 0);
+      const avgWordLen = wordCount > 0 ? (totalWordChars / wordCount).toFixed(1) : "0";
+
+      statWords.textContent = wordCount.toLocaleString("en-IN");
+      statChars.textContent = charCount.toLocaleString("en-IN");
+      statCharsNoSpace.textContent = charNoSpace.toLocaleString("en-IN");
+      statSentences.textContent = sentenceCount.toLocaleString("en-IN");
+      statParagraphs.textContent = paragraphCount.toLocaleString("en-IN");
+      statReadTime.textContent = formatDuration(wordCount, 200);
+      statLines.textContent = lineCount.toLocaleString("en-IN");
+      statSpeakTime.textContent = formatDuration(wordCount, 130);
+      statAvgWord.textContent = `${avgWordLen} chars`;
+
+      updateLimitBar(charCount);
+      updateKeywords(wordsArr);
+    }
+
+    function transformText(action) {
+      const current = textInput.value;
+      if (!current) {
+        showToast("Please enter or paste some text first.");
+        return;
+      }
+
+      let updated = current;
+
+      if (action === "upper") {
+        updated = current.toUpperCase();
+      } else if (action === "lower") {
+        updated = current.toLowerCase();
+      } else if (action === "title") {
+        updated = current
+          .toLowerCase()
+          .replace(/(^|[\s(\["'\/-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+      } else if (action === "sentence") {
+        updated = current
+          .toLowerCase()
+          .replace(/(^\s*|[.!?]\s+|\n\s*)([a-z])/g, (m, prefix, ch) => prefix + ch.toUpperCase());
+      } else if (action === "spaces") {
+        updated = current
+          .split(/\r?\n/)
+          .map(line => line.replace(/[ \t]+/g, " ").trim())
+          .join("\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      } else if (action === "blanklines") {
+        updated = current
+          .split(/\r?\n/)
+          .filter(line => line.trim() !== "")
+          .join("\n");
+      }
+
+      if (updated !== current) {
+        pushUndo(current);
+        textInput.value = updated;
+        analyzeText();
+        showToast("Text updated! Click Undo if you want to revert.");
+      } else {
+        showToast("No changes needed.");
+      }
+    }
+
+    // Event Listeners
+    textInput.addEventListener("input", analyzeText);
+
+    actionButtons.forEach(btn => {
+      btn.addEventListener("click", () => transformText(btn.dataset.action));
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (undoStack.length === 0) return;
+      textInput.value = undoStack.pop();
+      undoBtn.disabled = undoStack.length === 0;
+      analyzeText();
+      showToast("Reverted to previous text.");
+    });
+
+    limitPreset.addEventListener("change", () => {
+      customLimit.classList.toggle("hidden", limitPreset.value !== "custom");
+      updateLimitBar(textInput.value.length);
+    });
+
+    customLimit.addEventListener("input", () => {
+      updateLimitBar(textInput.value.length);
+    });
+
+    copyTextBtn.addEventListener("click", () => {
+      if (!textInput.value) {
+        showToast("Nothing to copy.");
+        return;
+      }
+      navigator.clipboard.writeText(textInput.value).then(() => {
+        copyTextBtn.textContent = "Copied!";
+        setTimeout(() => (copyTextBtn.textContent = "Copy Text"), 1800);
+      });
+    });
+
+    downloadTxtBtn.addEventListener("click", () => {
+      if (!textInput.value) {
+        showToast("Enter some text before downloading.");
+        return;
+      }
+      const blob = new Blob([textInput.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dailyfixbox-text.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Downloaded as dailyfixbox-text.txt");
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      if (textInput.value) pushUndo(textInput.value);
+      textInput.value =
+        "DailyFixBox helps you count words, check character limits, and format messy text in seconds.\n\n" +
+        "Whether you are writing an official application, optimizing a YouTube video title, or cleaning up extra spaces from a copied paragraph, everything runs fast and privately inside your browser.";
+      analyzeText();
+      showToast("Sample text loaded.");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (!textInput.value) return;
+      pushUndo(textInput.value);
+      textInput.value = "";
+      analyzeText();
+      showToast("Cleared. Click Undo to restore.");
+    });
+
+    // Init
+    analyzeText();
+  </script>
+
+</body>
+</html>

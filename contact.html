@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | DailyFixBox</title>
+  <meta name="description" content="Contact DailyFixBox for tool suggestions, bug reports, formula feedback, or privacy inquiries.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      outline: none;
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .email-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .email-display {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      word-break: break-all;
+      margin: 6px 0 12px;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Contact Us
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Contact Us</h1>
+      <p style="margin-bottom:0;">Have a question, found a bug, or want to suggest a new free tool? Send us a message anytime.</p>
+    </div>
+
+    <div class="contact-grid">
+      <section class="tool-box" style="margin-bottom:0;">
+        <h2 style="font-size:1.15rem; margin-bottom:14px;">Send a Message</h2>
+
+        <form id="contactForm">
+          <div class="input-row">
+            <div class="field">
+              <label for="senderName">Your Name</label>
+              <input type="text" id="senderName" required placeholder="Enter your name">
+            </div>
+            <div class="field">
+              <label for="senderEmail">Your Email</label>
+              <input type="email" id="senderEmail" required placeholder="you@example.com">
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <label for="topic">Subject / Topic</label>
+            <select id="topic">
+              <option value="Tool Suggestion">Suggest a New Tool</option>
+              <option value="Bug Report">Report a Bug or Calculation Issue</option>
+              <option value="Privacy or Legal">Privacy / Copyright Inquiry</option>
+              <option value="General Feedback">General Feedback</option>
+            </select>
+          </div>
+
+          <div class="field" style="margin-bottom:16px;">
+            <label for="messageBox">Message</label>
+            <textarea id="messageBox" required placeholder="Write the tool name and details of your question or suggestion..."></textarea>
+          </div>
+
+          <div class="actions" style="margin-top:0;">
+            <button type="submit" class="btn">Open in Email App</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Clear</button>
+          </div>
+          <p id="formStatus" class="status-note"></p>
+        </form>
+      </section>
+
+      <aside class="info-section">
+        <h2>Direct Contact</h2>
+        <div class="email-card">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Support Email</div>
+          <!-- Replace with your active email address before publishing -->
+          <div class="email-display" id="supportEmail">contact@dailyfixbox.com</div>
+          <button type="button" class="btn btn-secondary" id="copyEmailBtn" style="padding:8px 14px; font-size:0.86rem;">Copy Email Address</button>
+        </div>
+
+        <h3>What You Can Reach Out For</h3>
+        <ul>
+          <li><strong>Bug Reports:</strong> If a tool isn't displaying properly on your device or browser.</li>
+          <li><strong>New Tool Requests:</strong> Regional converters, exam utilities, or everyday calculators you'd like to see added.</li>
+          <li><strong>Policy &amp; Privacy Queries:</strong> Questions regarding our <a href="privacy-policy.html" style="color:var(--primary);">Privacy Policy</a> or <a href="disclaimer.html" style="color:var(--primary);">Disclaimer</a>.</li>
+        </ul>
+
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:12px;">We typically respond to inquiries within 2–3 business days.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SUPPORT_EMAIL = "dailyfixbox@gmail.com";
+    const contactForm = document.getElementById("contactForm");
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("senderName").value.trim();
+      const email = document.getElementById("senderEmail").value.trim();
+      const topic = document.getElementById("topic").value;
+      const msg = document.getElementById("messageBox").value.trim();
+
+      const subject = encodeURIComponent(`[DailyFixBox] ${topic} - from ${name}`);
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${msg}`
+      );
+
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+      formStatus.textContent = "Opening your email app. If it doesn't open, please email " + SUPPORT_EMAIL + " directly.";
+    });
+
+    copyEmailBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(SUPPORT_EMAIL).then(() => {
+        copyEmailBtn.textContent = "Email Copied!";
+        setTimeout(() => (copyEmailBtn.textContent = "Copy Email Address"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      contactForm.reset();
+      formStatus.textContent = "";
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>

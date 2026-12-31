@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passport Photo Sheet Maker (4×6 &amp; A4 Printable Grid) | DailyFixBox</title>
+  <meta name="description" content="Free online Passport Photo Sheet Maker. Arrange 6, 8, 12, or more passport-size photos on a 4×6 inch or A4 printable sheet at 300 DPI with cutting guides—100% private in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .upload-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 26px 18px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .upload-area p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slider-field {
+      margin-bottom: 11px;
+    }
+
+    .slider-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .slider-head span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .slider-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .preview-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-top h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .spec-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    .canvas-stage {
+      background: #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    #sheetCanvas {
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      border-radius: 2px;
+      display: block;
+    }
+
+    .info-strip {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .info-strip strong {
+      color: var(--text);
+    }
+
+    .export-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .export-actions .btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .export-actions .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .status-note.err {
+      color: #b91c1c;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 840px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mini-grid,
+      .export-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      header, footer, .breadcrumb, .hero, .preset-group, .upload-area, .control-panel, .preview-top, .info-strip, .export-actions, .status-note, .info-section {
+        display: none !important;
+      }
+      main.container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .tool-box, .preview-panel, .canvas-stage {
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #sheetCanvas {
+        max-height: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Passport Photo Sheet Maker
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Passport Photo Sheet Maker</h1>
+      <p style="margin-bottom:0;">Arrange 6, 8, 12, or more passport photos on a 4&times;6 inch or A4 sheet at crisp 300 DPI for home or photo-studio printing—100% locally in your browser.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Studio Sheet Presets</label>
+      </div>
+      <div class="preset-group" id="sheetPresets">
+        <button type="button" class="preset-btn active" data-sheet="4x6-land" data-photo="35x45" data-copies="8" data-align="center">4&times;6 Sheet &bull; 8 Photos (3.5&times;4.5 cm)</button>
+        <button type="button" class="preset-btn" data-sheet="4x6-land" data-photo="35x45" data-copies="6" data-align="center">4&times;6 Sheet &bull; 6 Photos (3.5&times;4.5 cm)</button>
+        <button type="button" class="preset-btn" data-sheet="a4-port" data-photo="35x45" data-copies="12" data-align="top-left">A4 Sheet &bull; 12 Photos (3.5&times;4.5 cm)</button>
+        <button type="button" class="preset-btn" data-sheet="a4-port" data-photo="35x45" data-copies="24" data-align="top-left">A4 Sheet &bull; 24 Photos (3.5&times;4.5 cm)</button>
+        <button type="button" class="preset-btn" data-sheet="4x6-land" data-photo="20x25" data-copies="12" data-align="center">4&times;6 Sheet &bull; 12 Stamp Photos</button>
+      </div>
+
+      <div class="upload-area" id="uploadArea">
+        <strong id="uploadTitle">Click to Upload Passport Photo (or Drag &amp; Drop Here)</strong>
+        <p id="uploadSub">Supports JPG, PNG, and WEBP &bull; Your photo never leaves your device</p>
+        <input type="file" id="fileInput" accept="image/*" class="hidden">
+      </div>
+
+      <div class="workspace-grid">
+        <!-- LEFT COLUMN: CONTROLS -->
+        <div class="control-panel">
+          <div class="group-card">
+            <div class="group-heading">1. Paper &amp; Photo Size</div>
+            <div class="mini-grid">
+              <div class="field">
+                <label for="sheetSize">Paper Sheet Size</label>
+                <select id="sheetSize">
+                  <option value="4x6-land" selected>4 &times; 6 inch (Landscape)</option>
+                  <option value="4x6-port">4 &times; 6 inch (Portrait)</option>
+                  <option value="a4-port">A4 Paper (Portrait)</option>
+                  <option value="5x7-land">5 &times; 7 inch (Landscape)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="photoSize">Single Photo Size</label>
+                <select id="photoSize">
+                  <option value="35x45" selected>India Passport (3.5 &times; 4.5 cm)</option>
+                  <option value="25x35">PAN Card (2.5 &times; 3.5 cm)</option>
+                  <option value="20x25">Stamp Size (2.0 &times; 2.5 cm)</option>
+                  <option value="51x51">US / Visa Square (2 &times; 2 inch)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="copiesInput">Number of Copies</label>
+                <input type="number" id="copiesInput" value="8" min="1" max="60" step="1">
+              </div>
+              <div class="field">
+                <label for="gapMm">Cutting Gap</label>
+                <select id="gapMm">
+                  <option value="2">2 mm (Tight)</option>
+                  <option value="3" selected>3 mm (Standard)</option>
+                  <option value="5">5 mm (Wide)</option>
+                  <option value="0">0 mm (No Gap)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="borderStyle">Cutting Outline</label>
+                <select id="borderStyle">
+                  <option value="solid" selected>Thin Grey Cut Border</option>
+                  <option value="dashed">Dashed Cut Guide</option>
+                  <option value="black">Thin Black Frame</option>
+                  <option value="none">No Border</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sheetAlign">Sheet Placement</label>
+                <select id="sheetAlign">
+                  <option value="center" selected>Centered on Paper</option>
+                  <option value="top-left">Top-Left (Save Paper)</option>
+                </select>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="mini-btn" id="fillMaxBtn">Fill Max Copies on Sheet</button>
+            </div>
+          </div>
+
+          <div class="group-card">
+            <div class="group-heading">2. Adjust Face Framing</div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="zoomRange">Zoom</label>
+                <span id="zoomVal">100%</span>
+              </div>
+              <input type="range" id="zoomRange" min="100" max="220" value="100" step="1">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="panYRange">Move Up / Down</label>
+                <span id="panYVal">0%</span>
+              </div>
+              <input type="range" id="panYRange" min="-50" max="50" value="0" step="1">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="panXRange">Move Left / Right</label>
+                <span id="panXVal">0%</span>
+              </div>
+              <input type="range" id="panXRange" min="-50" max="50" value="0" step="1">
+            </div>
+
+            <div class="inline-actions">
+              <button type="button" class="mini-btn" id="rotateBtn">&#8635; Rotate Photo 90&deg;</button>
+              <button type="button" class="mini-btn" id="resetCropBtn">Reset Framing</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE SHEET PREVIEW -->
+        <div class="preview-panel">
+          <div class="preview-top">
+            <h3>Printable Sheet Preview</h3>
+            <span class="spec-pill" id="dpiPill">300 DPI &bull; 1800&times;1200 px</span>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="sheetCanvas" width="1800" height="1200"></canvas>
+          </div>
+
+          <div class="info-strip" id="layoutInfo">
+            Upload a photo to preview your printable passport sheet.
+          </div>
+
+          <div class="export-actions">
+            <button type="button" class="btn btn-success" id="downloadPngBtn" disabled>Download PNG (300 DPI)</button>
+            <button type="button" class="btn" id="downloadJpgBtn" disabled>Download JPG (Print Shop)</button>
+            <button type="button" class="btn btn-secondary" id="printBtn" disabled>Print Sheet</button>
+            <button type="button" class="btn btn-secondary" id="clearBtn">Clear Photo</button>
+          </div>
+          <div id="statusNote" class="status-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Printing Tips for Studio-Quality Passport Photos</h2>
+      <ul>
+        <li><strong>Best Value at Local Photo Labs:</strong> Choose the <strong>4&times;6 Sheet (8 Photos)</strong> preset and download as <strong>JPG (300 DPI)</strong>. Most local studios print a 4&times;6 glossy sheet at standard photo rates—giving you 8 exact 3.5&times;4.5 cm passport copies on one sheet.</li>
+        <li><strong>Printing at Home on A4 Glossy Paper:</strong> Select <strong>A4 Paper (Portrait)</strong> with <strong>Top-Left (Save Paper)</strong> placement so you can print 6 or 12 photos on the upper portion and reuse the rest if needed. In your printer dialog, always set <strong>Scale = 100% / Actual Size</strong> (turn off "Fit to Page" margins) so the millimeter dimensions stay accurate.</li>
+        <li><strong>Keep Head &amp; Shoulders Centered:</strong> Use the <strong>Zoom</strong> and <strong>Up / Down</strong> sliders so your full head has slight white space above the hair and both shoulders appear evenly inside the cutting border.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Privacy Guarantee:</strong> Your portrait photo is arranged and rendered into a 300 DPI printable sheet entirely inside your own browser's HTML5 Canvas. No photos are uploaded or stored on any server.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How many Indian passport photos fit on a 4&times;6 inch sheet?</summary>
+        <p>Up to <strong>8 standard Indian passport photos</strong> (3.5 cm &times; 4.5 cm) fit neatly in a 4&times;2 grid on a 4&times;6 inch landscape sheet with comfortable cutting space around every photo.</p>
+      </details>
+      <details>
+        <summary>Should I download PNG or JPG for a photo studio?</summary>
+        <p>Both are exported at full <strong>300 DPI print resolution</strong>. Choose <strong>JPG</strong> for quick WhatsApp sharing or photo studio print kiosks, or <strong>PNG</strong> for completely lossless quality when printing from a desktop inkjet printer.</p>
+      </details>
+      <details>
+        <summary>Can I make stamp-size or PAN card photo sheets?</summary>
+        <p>Yes. Change <strong>Single Photo Size</strong> to <strong>PAN Card (2.5 &times; 3.5 cm)</strong> or <strong>Stamp Size (2.0 &times; 2.5 cm)</strong> and click <strong>Fill Max Copies on Sheet</strong> to pack the sheet cleanly.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DPI = 300;
+    const MM_TO_PX = DPI / 25.4;
+
+    const SHEETS = {
+      "4x6-land": { label: "4×6 inch Landscape", wMm: 152.4, hMm: 101.6, marginMm: 3 },
+      "4x6-port": { label: "4×6 inch Portrait", wMm: 101.6, hMm: 152.4, marginMm: 3 },
+      "a4-port":  { label: "A4 Portrait", wMm: 210, hMm: 297, marginMm: 7 },
+      "5x7-land": { label: "5×7 inch Landscape", wMm: 177.8, hMm: 127, marginMm: 4 }
+    };
+
+    const PHOTOS = {
+      "35x45": { label: "35×45 mm (Indian Passport)", wMm: 35, hMm: 45 },
+      "25x35": { label: "25×35 mm (PAN Card)", wMm: 25, hMm: 35 },
+      "20x25": { label: "20×25 mm (Stamp Size)", wMm: 20, hMm: 25 },
+      "51x51": { label: "51×51 mm (2×2 inch Visa)", wMm: 50.8, hMm: 50.8 }
+    };
+
+    const sheetPresets = document.querySelectorAll("#sheetPresets .preset-btn");
+    const uploadArea = document.getElementById("uploadArea");
+    const uploadTitle = document.getElementById("uploadTitle");
+    const uploadSub = document.getElementById("uploadSub");
+    const fileInput = document.getElementById("fileInput");
+
+    const sheetSizeSelect = document.getElementById("sheetSize");
+    const photoSizeSelect = document.getElementById("photoSize");
+    const copiesInput = document.getElementById("copiesInput");
+    const gapMmSelect = document.getElementById("gapMm");
+    const borderStyleSelect = document.getElementById("borderStyle");
+    const sheetAlignSelect = document.getElementById("sheetAlign");
+    const fillMaxBtn = document.getElementById("fillMaxBtn");
+
+    const zoomRange = document.getElementById("zoomRange");
+    const panYRange = document.getElementById("panYRange");
+    const panXRange = document.getElementById("panXRange");
+    const zoomVal = document.getElementById("zoomVal");
+    const panYVal = document.getElementById("panYVal");
+    const panXVal = document.getElementById("panXVal");
+    const rotateBtn = document.getElementById("rotateBtn");
+    const resetCropBtn = document.getElementById("resetCropBtn");
+
+    const sheetCanvas = document.getElementById("sheetCanvas");
+    const dpiPill = document.getElementById("dpiPill");
+    const layoutInfo = document.getElementById("layoutInfo");
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const downloadJpgBtn = document.getElementById("downloadJpgBtn");
+    const printBtn = document.getElementById("printBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let loadedImg = null;
+    let sourceFileName = "passport-photo";
+    let objectUrl = null;
+    let imgRotation = 0;
+
+    function setStatus(msg, isErr = false) {
+      statusNote.textContent = msg;
+      statusNote.className = "status-note" + (isErr ? " err" : "");
+    }
+
+    function mmToPx(mm) {
+      return Math.round(mm * MM_TO_PX);
+    }
+
+    function computeGridMetrics() {
+      const sheet = SHEETS[sheetSizeSelect.value];
+      const photo = PHOTOS[photoSizeSelect.value];
+      const gapMm = parseFloat(gapMmSelect.value);
+
+      const sheetW = mmToPx(sheet.wMm);
+      const sheetH = mmToPx(sheet.hMm);
+      const photoW = mmToPx(photo.wMm);
+      const photoH = mmToPx(photo.hMm);
+      const gapPx = mmToPx(gapMm);
+      const minMarginPx = mmToPx(sheet.marginMm);
+
+      // Compute max columns and rows fitting inside sheet with outer margin
+      const usableW = Math.max(photoW, sheetW - minMarginPx * 2);
+      const usableH = Math.max(photoH, sheetH - minMarginPx * 2);
+
+      const maxCols = Math.max(1, Math.floor((usableW + gapPx) / (photoW + gapPx)));
+      const maxRows = Math.max(1, Math.floor((usableH + gapPx) / (photoH + gapPx)));
+      const maxCopies = maxCols * maxRows;
+
+      return { sheet, photo, sheetW, sheetH, photoW, photoH, gapPx, minMarginPx, maxCols, maxRows, maxCopies };
+    }
+
+    // Build a single cropped tile canvas so every copy on the sheet is identical and fast
+    function buildSingleTileCanvas(photoW, photoH) {
+      const tile = document.createElement("canvas");
+      tile.width = photoW;
+      tile.height = photoH;
+      const ctx = tile.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, photoW, photoH);
+
+      if (!loadedImg) {
+        // Placeholder slot preview
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(0, 0, photoW, photoH);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = `700 ${Math.max(18, Math.round(photoW * 0.1))}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("PHOTO", photoW / 2, photoH / 2 - photoH * 0.05);
+        ctx.font = `600 ${Math.max(14, Math.round(photoW * 0.065))}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.fillText(`${PHOTOS[photoSizeSelect.value].wMm}×${PHOTOS[photoSizeSelect.value].hMm} mm`, photoW / 2, photoH / 2 + photoH * 0.09);
+        return tile;
+      }
+
+      // First render rotated source image onto an offscreen canvas if rotated
+      const rot = imgRotation % 360;
+      let srcEl = loadedImg;
+      let srcW = loadedImg.naturalWidth;
+      let srcH = loadedImg.naturalHeight;
+
+      if (rot !== 0) {
+        const swapped = rot === 90 || rot === 270;
+        const rotCanvas = document.createElement("canvas");
+        rotCanvas.width = swapped ? srcH : srcW;
+        rotCanvas.height = swapped ? srcW : srcH;
+        const rctx = rotCanvas.getContext("2d");
+        rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+        rctx.rotate((rot * Math.PI) / 180);
+        rctx.drawImage(loadedImg, -srcW / 2, -srcH / 2);
+        srcEl = rotCanvas;
+        srcW = rotCanvas.width;
+        srcH = rotCanvas.height;
+      }
+
+      const zoom = parseFloat(zoomRange.value) / 100;
+      const panX = parseFloat(panXRange.value) / 100;
+      const panY = parseFloat(panYRange.value) / 100;
+
+      // Base cover scale
+      const baseScale = Math.max(photoW / srcW, photoH / srcH);
+      const drawW = srcW * baseScale * zoom;
+      const drawH = srcH * baseScale * zoom;
+
+      // Center + user pan offset
+      const maxShiftX = Math.max(photoW * 0.35, (drawW - photoW) / 2);
+      const maxShiftY = Math.max(photoH * 0.35, (drawH - photoH) / 2);
+      const dx = (photoW - drawW) / 2 + panX * maxShiftX;
+      const dy = (photoH - drawH) / 2 + panY * maxShiftY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(srcEl, dx, dy, drawW, drawH);
+
+      return tile;
+    }
+
+    function renderSheet() {
+      const m = computeGridMetrics();
+      const requested = Math.max(1, parseInt(copiesInput.value, 10) || 1);
+      const actualCopies = Math.min(requested, m.maxCopies);
+
+      sheetCanvas.width = m.sheetW;
+      sheetCanvas.height = m.sheetH;
+
+      const ctx = sheetCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, m.sheetW, m.sheetH);
+
+      const usedCols = Math.min(actualCopies, m.maxCols);
+      const usedRows = Math.ceil(actualCopies / m.maxCols);
+
+      const gridW = usedCols * m.photoW + (usedCols - 1) * m.gapPx;
+      const gridH = usedRows * m.photoH + (usedRows - 1) * m.gapPx;
+
+      let startX = m.minMarginPx;
+      let startY = m.minMarginPx;
+
+      if (sheetAlignSelect.value === "center") {
+        startX = Math.max(0, Math.round((m.sheetW - gridW) / 2));
+        startY = Math.max(0, Math.round((m.sheetH - gridH) / 2));
+      }
+
+      const tileCanvas = buildSingleTileCanvas(m.photoW, m.photoH);
+      const borderMode = borderStyleSelect.value;
+
+      for (let i = 0; i < actualCopies; i++) {
+        const row = Math.floor(i / m.maxCols);
+        const col = i % m.maxCols;
+        const x = startX + col * (m.photoW + m.gapPx);
+        const y = startY + row * (m.photoH + m.gapPx);
+
+        ctx.drawImage(tileCanvas, x, y);
+
+        if (borderMode !== "none") {
+          ctx.save();
+          if (borderMode === "dashed") {
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([10, 8]);
+          } else if (borderMode === "black") {
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+          } else {
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2;
+          }
+          ctx.strokeRect(x + 1, y + 1, m.photoW - 2, m.photoH - 2);
+          ctx.restore();
+        }
+      }
+
+      // Update metadata pills and info text
+      dpiPill.textContent = `300 DPI • ${m.sheetW}×${m.sheetH} px`;
+      const capWarning = requested > m.maxCopies
+        ? ` <strong style="color:#b45309;">(Max ${m.maxCopies} fit on this sheet—showing ${actualCopies})</strong>`
+        : "";
+
+      layoutInfo.innerHTML =
+        `<strong>Sheet:</strong> ${m.sheet.label} &bull; <strong>Photo:</strong> ${m.photo.label}<br>` +
+        `<strong>Layout:</strong> ${actualCopies} ${actualCopies === 1 ? "copy" : "copies"} (${usedCols} cols &times; ${usedRows} rows, max ${m.maxCopies} per sheet)${capWarning}`;
+
+      const hasImg = Boolean(loadedImg);
+      downloadPngBtn.disabled = !hasImg;
+      downloadJpgBtn.disabled = !hasImg;
+      printBtn.disabled = !hasImg;
+    }
+
+    function handleFile(file) {
+      if (!file.type.startsWith("image/")) {
+        setStatus("Please choose a valid JPG, PNG, or WEBP photo.", true);
+        return;
+      }
+
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        sourceFileName = file.name.replace(/\.[^/.]+$/, "").replace(/[\\/:*?"<>|]+/g, "-") || "passport-photo";
+        imgRotation = 0;
+        zoomRange.value = "100";
+        panXRange.value = "0";
+        panYRange.value = "0";
+        zoomVal.textContent = "100%";
+        panXVal.textContent = "0%";
+        panYVal.textContent = "0%";
+
+        uploadTitle.textContent = `Loaded: ${file.name} (${img.naturalWidth}×${img.naturalHeight} px)`;
+        uploadSub.textContent = "Click here anytime to replace with another photo";
+        setStatus("Photo loaded! Adjust Zoom/Position if needed, then download or print.");
+        renderSheet();
+      };
+      img.onerror = () => {
+        setStatus("Could not load this image file. Please try another photo.", true);
+      };
+      img.src = objectUrl;
+    }
+
+    // Upload events
+    uploadArea.addEventListener("click", () => fileInput.click());
+    uploadArea.addEventListener("dragover", e => {
+      e.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+    uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("dragover"));
+    uploadArea.addEventListener("drop", e => {
+      e.preventDefault();
+      uploadArea.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    // Presets
+    sheetPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        sheetPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sheetSizeSelect.value = btn.dataset.sheet;
+        photoSizeSelect.value = btn.dataset.photo;
+        copiesInput.value = btn.dataset.copies;
+        sheetAlignSelect.value = btn.dataset.align;
+        renderSheet();
+      });
+    });
+
+    // Fill max button
+    fillMaxBtn.addEventListener("click", () => {
+      const m = computeGridMetrics();
+      copiesInput.value = m.maxCopies;
+      sheetPresets.forEach(b => b.classList.remove("active"));
+      renderSheet();
+    });
+
+    // Setting change listeners
+    [sheetSizeSelect, photoSizeSelect, copiesInput, gapMmSelect, borderStyleSelect, sheetAlignSelect].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el !== borderStyleSelect && el !== gapMmSelect) {
+          sheetPresets.forEach(b => b.classList.remove("active"));
+        }
+        renderSheet();
+      });
+    });
+
+    // Framing sliders
+    zoomRange.addEventListener("input", () => {
+      zoomVal.textContent = `${zoomRange.value}%`;
+      renderSheet();
+    });
+    panYRange.addEventListener("input", () => {
+      panYVal.textContent = `${panYRange.value > 0 ? "+" : ""}${panYRange.value}%`;
+      renderSheet();
+    });
+    panXRange.addEventListener("input", () => {
+      panXVal.textContent = `${panXRange.value > 0 ? "+" : ""}${panXRange.value}%`;
+      renderSheet();
+    });
+
+    rotateBtn.addEventListener("click", () => {
+      if (!loadedImg) return;
+      imgRotation = (imgRotation + 90) % 360;
+      renderSheet();
+    });
+
+    resetCropBtn.addEventListener("click", () => {
+      imgRotation = 0;
+      zoomRange.value = "100";
+      panXRange.value = "0";
+      panYRange.value = "0";
+      zoomVal.textContent = "100%";
+      panXVal.textContent = "0%";
+      panYVal.textContent = "0%";
+      renderSheet();
+    });
+
+    // Export helpers
+    function downloadSheet(mime, ext) {
+      if (!loadedImg) return;
+      const m = computeGridMetrics();
+      const count = Math.min(Math.max(1, parseInt(copiesInput.value, 10) || 1), m.maxCopies);
+      const sheetTag = sheetSizeSelect.value;
+      const filename = `${sourceFileName}-${sheetTag}-${count}pcs.${ext}`;
+
+      sheetCanvas.toBlob(blob => {
+        if (!blob) {
+          setStatus("Export failed. Please try again.", true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        setStatus(`Downloaded "${filename}" (${(blob.size / 1024).toFixed(0)} KB • 300 DPI).`);
+      }, mime, 0.96);
+    }
+
+    downloadPngBtn.addEventListener("click", () => downloadSheet("image/png", "png"));
+    downloadJpgBtn.addEventListener("click", () => downloadSheet("image/jpeg", "jpg"));
+    printBtn.addEventListener("click", () => {
+      if (!loadedImg) return;
+      window.print();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+      loadedImg = null;
+      fileInput.value = "";
+      imgRotation = 0;
+      uploadTitle.textContent = "Click to Upload Passport Photo (or Drag & Drop Here)";
+      uploadSub.textContent = "Supports JPG, PNG, and WEBP • Your photo never leaves your device";
+      setStatus("");
+      resetCropBtn.click();
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    renderSheet();
+  </script>
+
+</body>
+</html>

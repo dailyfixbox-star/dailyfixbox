@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan EMI & Village Interest Calculator (Monthly % & Bank EMI) | DailyFixBox</title>
+  <meta name="description" content="Free online Loan EMI and Village Interest Calculator. Calculate monthly bank loan EMI with amortization schedule or traditional monthly percentage simple/compound interest (₹ per 100 per month).">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .input-three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group input {
+      flex: 1;
+    }
+
+    .inline-group select {
+      width: 115px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mode-switch label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .ratio-wrap {
+      margin-bottom: 18px;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .ratio-principal {
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .ratio-interest {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .schedule-details {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+
+    .schedule-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .schedule-table th:first-child,
+    .schedule-table td:first-child {
+      text-align: left;
+    }
+
+    .schedule-table th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .input-three {
+        grid-template-columns: 1fr;
+      }
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Loan EMI &amp; Village Interest Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Loan EMI &amp; Village Interest Calculator</h1>
+      <p style="margin-bottom:0;">Calculate monthly bank loan EMI with yearly breakdown, or traditional monthly percentage interest (₹ per ₹100 per month) by dates or duration.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabEmi">Bank Loan EMI</button>
+        <button type="button" class="tab-btn" id="tabVillage">Village / Monthly Interest (ଗାଁ ସୁଧ)</button>
+      </div>
+
+      <!-- TAB 1: BANK LOAN EMI -->
+      <div id="emiSection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Loan Presets</label>
+        </div>
+        <div class="preset-group" id="emiPresets">
+          <button type="button" class="preset-btn active" data-amt="500000" data-rate="10.5" data-tenure="5" data-unit="years">Personal Loan (₹5L • 10.5% • 5 Yr)</button>
+          <button type="button" class="preset-btn" data-amt="120000" data-rate="11.5" data-tenure="3" data-unit="years">Bike Loan (₹1.2L • 11.5% • 3 Yr)</button>
+          <button type="button" class="preset-btn" data-amt="2500000" data-rate="8.5" data-tenure="20" data-unit="years">Home Loan (₹25L • 8.5% • 20 Yr)</button>
+        </div>
+
+        <div class="input-three">
+          <div class="field">
+            <label for="emiAmount">Loan Amount (₹)</label>
+            <input type="number" id="emiAmount" value="500000" min="1" step="any">
+          </div>
+          <div class="field">
+            <label for="emiRate">Annual Interest Rate (% p.a.)</label>
+            <input type="number" id="emiRate" value="10.5" min="0" max="100" step="0.05">
+          </div>
+          <div class="field">
+            <label for="emiTenure">Loan Tenure</label>
+            <div class="inline-group">
+              <input type="number" id="emiTenure" value="5" min="1" max="600" step="1">
+              <select id="emiTenureUnit">
+                <option value="years" selected>Years</option>
+                <option value="months">Months</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="emiError" class="error-msg"></div>
+
+        <div id="emiResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Monthly EMI</div>
+            <div class="highlight-value" id="emiMonthlyValue">₹0</div>
+            <div class="highlight-sub" id="emiTenureSub">For 60 months</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-principal" id="emiBarPrincipal" style="width:70%;"></div>
+              <div class="ratio-interest" id="emiBarInterest" style="width:30%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Principal: <strong id="emiPrincipalPct">0%</strong></span>
+              <span><span class="dot" style="background:#f59e0b;"></span>Total Interest: <strong id="emiInterestPct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="emiResultGrid"></div>
+
+          <details class="schedule-details">
+            <summary>View Year-Wise Payment Breakdown</summary>
+            <div class="schedule-wrap">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Principal Paid</th>
+                    <th>Interest Paid</th>
+                    <th>Total Paid</th>
+                    <th>Closing Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- TAB 2: VILLAGE / MONTHLY INTEREST -->
+      <div id="villageSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Common Monthly Rate (₹ per ₹100 / Month)</label>
+        </div>
+        <div class="preset-group" id="villagePresets">
+          <button type="button" class="preset-btn" data-rate="1">₹1 / 100 (1% Monthly)</button>
+          <button type="button" class="preset-btn" data-rate="1.5">₹1.5 / 100 (1.5% Monthly)</button>
+          <button type="button" class="preset-btn active" data-rate="2">₹2 / 100 (2% Monthly)</button>
+          <button type="button" class="preset-btn" data-rate="3">₹3 / 100 (3% Monthly)</button>
+        </div>
+
+        <div class="input-three">
+          <div class="field">
+            <label for="vilAmount">Principal Amount (₹)</label>
+            <input type="number" id="vilAmount" value="50000" min="1" step="any">
+          </div>
+          <div class="field">
+            <label for="vilRate">Monthly Rate (% per month)</label>
+            <input type="number" id="vilRate" value="2" min="0" max="50" step="0.1">
+          </div>
+          <div class="field">
+            <label for="vilType">Interest Type</label>
+            <select id="vilType">
+              <option value="simple" selected>Simple Interest (ସାଧାରଣ ସୁଧ)</option>
+              <option value="compound">Annual Compounding (ଚକ୍ରବୃଦ୍ଧି)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <label><input type="radio" name="durMode" value="duration" checked> Enter Years / Months / Days</label>
+          <label><input type="radio" name="durMode" value="dates"> Select Start &amp; End Date</label>
+        </div>
+
+        <div id="durInputs" class="input-three">
+          <div class="field">
+            <label for="vilYears">Years</label>
+            <input type="number" id="vilYears" value="1" min="0" max="100" step="1">
+          </div>
+          <div class="field">
+            <label for="vilMonths">Months</label>
+            <input type="number" id="vilMonths" value="0" min="0" max="1200" step="1">
+          </div>
+          <div class="field">
+            <label for="vilDays">Days</label>
+            <input type="number" id="vilDays" value="0" min="0" max="3650" step="1">
+          </div>
+        </div>
+
+        <div id="dateInputs" class="input-row hidden">
+          <div class="field">
+            <label for="vilStartDate">Start Date (Borrow Date)</label>
+            <input type="date" id="vilStartDate">
+          </div>
+          <div class="field">
+            <label for="vilEndDate">End Date (Return Date)</label>
+            <input type="date" id="vilEndDate">
+          </div>
+        </div>
+
+        <div id="vilError" class="error-msg"></div>
+
+        <div id="vilResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Total Payable Amount (Principal + Interest)</div>
+            <div class="highlight-value" id="vilTotalValue">₹0</div>
+            <div class="highlight-sub" id="vilDurationSub">Total Interest: ₹0</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-principal" id="vilBarPrincipal" style="width:80%;"></div>
+              <div class="ratio-interest" id="vilBarInterest" style="width:20%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Principal: <strong id="vilPrincipalPct">0%</strong></span>
+              <span><span class="dot" style="background:#f59e0b;"></span>Interest: <strong id="vilInterestPct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="vilResultGrid"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How Bank EMI vs. Village Interest Works</h2>
+      <ul>
+        <li><strong>Bank Loan EMI (Reducing Balance):</strong> Banks charge interest annually (e.g., 9%–12% p.a.) and recalculate interest every month on the remaining principal balance using the formula <code>EMI = [P × r × (1+r)ⁿ] / [(1+r)ⁿ − 1]</code>.</li>
+        <li><strong>Village / Monthly Interest (₹ per ₹100 per month):</strong> Informal or traditional loans in India are commonly quoted as a monthly rate—for example, "₹2 interest" means <strong>2% per month</strong> (equal to <strong>24% per year</strong> simple interest).</li>
+        <li><strong>30-Day Month Convention:</strong> For village interest, each month is counted as 30 days (so 1 day's interest = Monthly Interest ÷ 30). In annual compounding mode, unpaid interest is added to the principal after each completed year.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Note:</strong> Bank loan EMIs exclude processing fees, insurance, or prepayment charges. For informal lending, always confirm the exact calculation terms (simple vs. compound, 30-day vs. exact-day basis) and follow applicable local lending regulations.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How much is ₹2 per ₹100 monthly interest per year?</summary>
+        <p>₹2 per ₹100 per month equals 2% monthly. Multiplied by 12 months, that equals 24% per annum on a simple interest basis. On ₹50,000, the monthly interest is ₹1,000 and yearly simple interest is ₹12,000.</p>
+      </details>
+      <details>
+        <summary>Why is a 10% Bank Loan much cheaper than 1% Monthly Village Interest?</summary>
+        <p>First, 1% monthly equals 12% annually (higher than 10%). Second, bank EMIs use a reducing balance method where your principal shrinks every month, whereas simple village interest continues charging interest on the full original principal until repayment.</p>
+      </details>
+      <details>
+        <summary>Does this calculator work offline or store my numbers?</summary>
+        <p>All calculations happen directly inside your browser. No financial figures or dates are sent to any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabEmi = document.getElementById("tabEmi");
+    const tabVillage = document.getElementById("tabVillage");
+    const emiSection = document.getElementById("emiSection");
+    const villageSection = document.getElementById("villageSection");
+    let activeTab = "emi";
+
+    // EMI elements
+    const emiAmount = document.getElementById("emiAmount");
+    const emiRate = document.getElementById("emiRate");
+    const emiTenure = document.getElementById("emiTenure");
+    const emiTenureUnit = document.getElementById("emiTenureUnit");
+    const emiPresets = document.querySelectorAll("#emiPresets .preset-btn");
+    const emiError = document.getElementById("emiError");
+    const emiResultsWrap = document.getElementById("emiResultsWrap");
+    const emiMonthlyValue = document.getElementById("emiMonthlyValue");
+    const emiTenureSub = document.getElementById("emiTenureSub");
+    const emiBarPrincipal = document.getElementById("emiBarPrincipal");
+    const emiBarInterest = document.getElementById("emiBarInterest");
+    const emiPrincipalPct = document.getElementById("emiPrincipalPct");
+    const emiInterestPct = document.getElementById("emiInterestPct");
+    const emiResultGrid = document.getElementById("emiResultGrid");
+    const scheduleBody = document.getElementById("scheduleBody");
+
+    // Village elements
+    const vilAmount = document.getElementById("vilAmount");
+    const vilRate = document.getElementById("vilRate");
+    const vilType = document.getElementById("vilType");
+    const villagePresets = document.querySelectorAll("#villagePresets .preset-btn");
+    const durRadios = document.querySelectorAll('input[name="durMode"]');
+    const durInputs = document.getElementById("durInputs");
+    const dateInputs = document.getElementById("dateInputs");
+    const vilYears = document.getElementById("vilYears");
+    const vilMonths = document.getElementById("vilMonths");
+    const vilDays = document.getElementById("vilDays");
+    const vilStartDate = document.getElementById("vilStartDate");
+    const vilEndDate = document.getElementById("vilEndDate");
+    const vilError = document.getElementById("vilError");
+    const vilResultsWrap = document.getElementById("vilResultsWrap");
+    const vilTotalValue = document.getElementById("vilTotalValue");
+    const vilDurationSub = document.getElementById("vilDurationSub");
+    const vilBarPrincipal = document.getElementById("vilBarPrincipal");
+    const vilBarInterest = document.getElementById("vilBarInterest");
+    const vilPrincipalPct = document.getElementById("vilPrincipalPct");
+    const vilInterestPct = document.getElementById("vilInterestPct");
+    const vilResultGrid = document.getElementById("vilResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num, decimals = 0) {
+      if (!isFinite(num)) return "₹0";
+      return "₹" + num.toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function getISOOffset(monthsOffset) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + monthsOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISO(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return { y, m, d, utc: Date.UTC(y, m - 1, d) };
+    }
+
+    // Tab switching
+    tabEmi.addEventListener("click", () => {
+      activeTab = "emi";
+      tabEmi.classList.add("active");
+      tabVillage.classList.remove("active");
+      emiSection.classList.remove("hidden");
+      villageSection.classList.add("hidden");
+    });
+
+    tabVillage.addEventListener("click", () => {
+      activeTab = "village";
+      tabVillage.classList.add("active");
+      tabEmi.classList.remove("active");
+      villageSection.classList.remove("hidden");
+      emiSection.classList.add("hidden");
+      calculateVillage();
+    });
+
+    // EMI Calculation
+    function calculateEMI() {
+      const P = parseFloat(emiAmount.value);
+      const annualRate = parseFloat(emiRate.value);
+      const rawTenure = parseFloat(emiTenure.value);
+      const unit = emiTenureUnit.value;
+
+      if (isNaN(P) || P <= 0 || isNaN(annualRate) || annualRate < 0 || isNaN(rawTenure) || rawTenure <= 0) {
+        emiError.textContent = "Please enter valid positive values for loan amount, interest rate, and tenure.";
+        emiError.style.display = "block";
+        emiResultsWrap.style.display = "none";
+        return;
+      }
+
+      const n = Math.round(unit === "years" ? rawTenure * 12 : rawTenure);
+      if (n <= 0 || n > 1200) {
+        emiError.textContent = "Please enter a tenure between 1 month and 100 years.";
+        emiError.style.display = "block";
+        emiResultsWrap.style.display = "none";
+        return;
+      }
+
+      emiError.style.display = "none";
+      emiResultsWrap.style.display = "block";
+
+      const r = annualRate / 12 / 100;
+      let emi = 0;
+      if (r === 0) {
+        emi = P / n;
+      } else {
+        const factor = Math.pow(1 + r, n);
+        emi = (P * r * factor) / (factor - 1);
+      }
+
+      const totalPayment = emi * n;
+      const totalInterest = Math.max(0, totalPayment - P);
+      const pPct = (P / totalPayment) * 100;
+      const iPct = 100 - pPct;
+
+      emiMonthlyValue.textContent = formatINR(emi, 0);
+      emiTenureSub.textContent = `Total ${n} monthly installments (${(n / 12).toFixed(n % 12 === 0 ? 0 : 1)} yrs)`;
+
+      emiBarPrincipal.style.width = `${pPct.toFixed(1)}%`;
+      emiBarInterest.style.width = `${iPct.toFixed(1)}%`;
+      emiPrincipalPct.textContent = `${pPct.toFixed(1)}%`;
+      emiInterestPct.textContent = `${iPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Loan Principal", value: formatINR(P, 0) },
+        { label: "Total Interest Payable", value: formatINR(totalInterest, 0) },
+        { label: "Total Amount Payable", value: formatINR(totalPayment, 0) },
+        { label: "Exact Monthly EMI", value: formatINR(emi, 2) }
+      ];
+
+      emiResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+
+      // Year-wise Amortization Schedule
+      let balance = P;
+      let rows = [];
+      let yearPrincipal = 0;
+      let yearInterest = 0;
+      let yearNum = 1;
+
+      for (let m = 1; m <= n; m++) {
+        const mInterest = balance * r;
+        let mPrincipal = emi - mInterest;
+        if (m === n || mPrincipal > balance) {
+          mPrincipal = balance;
+        }
+        balance = Math.max(0, balance - mPrincipal);
+        yearPrincipal += mPrincipal;
+        yearInterest += mInterest;
+
+        if (m % 12 === 0 || m === n) {
+          rows.push(`
+            <tr>
+              <td>Year ${yearNum}</td>
+              <td>${formatINR(yearPrincipal, 0)}</td>
+              <td>${formatINR(yearInterest, 0)}</td>
+              <td>${formatINR(yearPrincipal + yearInterest, 0)}</td>
+              <td>${formatINR(balance, 0)}</td>
+            </tr>
+          `);
+          yearPrincipal = 0;
+          yearInterest = 0;
+          yearNum++;
+        }
+      }
+      scheduleBody.innerHTML = rows.join("");
+    }
+
+    // Village Interest Calculation
+    function calculateVillage() {
+      const P = parseFloat(vilAmount.value);
+      const rateMonth = parseFloat(vilRate.value);
+      const type = vilType.value;
+      const durMode = document.querySelector('input[name="durMode"]:checked').value;
+
+      if (isNaN(P) || P <= 0 || isNaN(rateMonth) || rateMonth < 0) {
+        vilError.textContent = "Please enter a valid positive Principal Amount and Monthly Interest Rate.";
+        vilError.style.display = "block";
+        vilResultsWrap.style.display = "none";
+        return;
+      }
+
+      let years = 0, months = 0, days = 0;
+
+      if (durMode === "duration") {
+        years = parseInt(vilYears.value, 10) || 0;
+        months = parseInt(vilMonths.value, 10) || 0;
+        days = parseInt(vilDays.value, 10) || 0;
+
+        if (years < 0 || months < 0 || days < 0 || (years === 0 && months === 0 && days === 0)) {
+          vilError.textContent = "Please enter a valid duration (at least 1 day).";
+          vilError.style.display = "block";
+          vilResultsWrap.style.display = "none";
+          return;
+        }
+
+        // Normalize extra days/months for clean display and annual compounding
+        if (days >= 30) {
+          months += Math.floor(days / 30);
+          days = days % 30;
+        }
+        if (months >= 12) {
+          years += Math.floor(months / 12);
+          months = months % 12;
+        }
+      } else {
+        const s = parseISO(vilStartDate.value);
+        const e = parseISO(vilEndDate.value);
+        if (!s || !e) {
+          vilError.textContent = "Please select both Start Date and End Date.";
+          vilError.style.display = "block";
+          vilResultsWrap.style.display = "none";
+          return;
+        }
+        if (s.utc > e.utc) {
+          vilError.textContent = "End Date cannot be earlier than Start Date.";
+          vilError.style.display = "block";
+          vilResultsWrap.style.display = "none";
+          return;
+        }
+
+        years = e.y - s.y;
+        months = e.m - s.m;
+        days = e.d - s.d;
+
+        if (days < 0) {
+          months -= 1;
+          const prevMonthDays = new Date(e.y, e.m - 1, 0).getDate();
+          const effStartDay = Math.min(s.d, prevMonthDays);
+          days = e.d + (prevMonthDays - effStartDay);
+        }
+        if (months < 0) {
+          months += 12;
+          years -= 1;
+        }
+      }
+
+      vilError.style.display = "none";
+      vilResultsWrap.style.display = "block";
+
+      const monthlyInterestFirst = P * (rateMonth / 100);
+      const dailyInterestFirst = monthlyInterestFirst / 30;
+      const annualRateEq = rateMonth * 12;
+
+      let totalAmount = P;
+      let totalInterest = 0;
+
+      if (type === "simple") {
+        const totalMonths = years * 12 + months + days / 30;
+        totalInterest = monthlyInterestFirst * totalMonths;
+        totalAmount = P + totalInterest;
+      } else {
+        // Annual compounding for full years, simple interest for remaining months & days
+        const annualFactor = 1 + (12 * rateMonth) / 100;
+        const amountAfterYears = P * Math.pow(annualFactor, years);
+        const remMonths = months + days / 30;
+        const remInterest = amountAfterYears * (rateMonth / 100) * remMonths;
+        totalAmount = amountAfterYears + remInterest;
+        totalInterest = totalAmount - P;
+      }
+
+      const pPct = totalAmount > 0 ? (P / totalAmount) * 100 : 100;
+      const iPct = 100 - pPct;
+
+      const durText = `${years} Yr, ${months} Mo, ${days} Days`;
+
+      vilTotalValue.textContent = formatINR(totalAmount, 2);
+      vilDurationSub.textContent = `Interest: ${formatINR(totalInterest, 2)} • Duration: ${durText}`;
+
+      vilBarPrincipal.style.width = `${pPct.toFixed(1)}%`;
+      vilBarInterest.style.width = `${iPct.toFixed(1)}%`;
+      vilPrincipalPct.textContent = `${pPct.toFixed(1)}%`;
+      vilInterestPct.textContent = `${iPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Principal Amount", value: formatINR(P, 2) },
+        { label: "Total Interest", value: formatINR(totalInterest, 2) },
+        { label: "Monthly Interest (Base)", value: formatINR(monthlyInterestFirst, 2) },
+        { label: "Daily Interest (30-Day Basis)", value: formatINR(dailyInterestFirst, 2) },
+        { label: "Duration", value: durText },
+        { label: "Equivalent Yearly Rate", value: `${annualRateEq.toFixed(1)}% p.a.` }
+      ];
+
+      vilResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Presets
+    emiPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        emiPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        emiAmount.value = btn.dataset.amt;
+        emiRate.value = btn.dataset.rate;
+        emiTenure.value = btn.dataset.tenure;
+        emiTenureUnit.value = btn.dataset.unit;
+        calculateEMI();
+      });
+    });
+
+    villagePresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        villagePresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        vilRate.value = btn.dataset.rate;
+        calculateVillage();
+      });
+    });
+
+    // Duration mode toggle
+    durRadios.forEach(radio => {
+      radio.addEventListener("change", () => {
+        if (radio.value === "dates") {
+          durInputs.classList.add("hidden");
+          dateInputs.classList.remove("hidden");
+        } else {
+          durInputs.classList.remove("hidden");
+          dateInputs.classList.add("hidden");
+        }
+        calculateVillage();
+      });
+    });
+
+    // Live input listeners
+    [emiAmount, emiRate, emiTenure, emiTenureUnit].forEach(el => {
+      el.addEventListener("input", () => {
+        emiPresets.forEach(b => b.classList.remove("active"));
+        calculateEMI();
+      });
+    });
+
+    [vilAmount, vilRate, vilType, vilYears, vilMonths, vilDays, vilStartDate, vilEndDate].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === vilRate) villagePresets.forEach(b => b.classList.remove("active"));
+        calculateVillage();
+      });
+    });
+
+    // Copy button
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      if (activeTab === "emi") {
+        lines.push("DailyFixBox Bank Loan EMI Calculation:");
+        lines.push(`- Monthly EMI: ${emiMonthlyValue.textContent} (${emiTenureSub.textContent})`);
+        emiResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      } else {
+        lines.push("DailyFixBox Village / Monthly Interest Calculation:");
+        lines.push(`- Total Payable: ${vilTotalValue.textContent}`);
+        vilResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Result"), 1800);
+      });
+    });
+
+    // Reset button
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "emi") {
+        emiPresets[0].click();
+      } else {
+        vilAmount.value = "50000";
+        vilType.value = "simple";
+        vilYears.value = "1";
+        vilMonths.value = "0";
+        vilDays.value = "0";
+        vilStartDate.value = getISOOffset(-12);
+        vilEndDate.value = getISOOffset(0);
+        document.querySelector('input[name="durMode"][value="duration"]').checked = true;
+        durInputs.classList.remove("hidden");
+        dateInputs.classList.add("hidden");
+        villagePresets[2].click();
+      }
+    });
+
+    // Init defaults
+    vilStartDate.value = getISOOffset(-12);
+    vilEndDate.value = getISOOffset(0);
+    calculateEMI();
+    calculateVillage();
+  </script>
+
+</body>
+</html>

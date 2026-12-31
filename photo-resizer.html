@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Photo & Signature Resizer (20KB–50KB) | DailyFixBox</title>
+  <meta name="description" content="Free online Exam Photo and Signature Resizer. Compress and resize images to 20KB, 30KB, or 50KB for OSSC, OSSSC, SSC, UPSC, and college forms right in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .upload-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .upload-area p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .preview-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .preview-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .preview-img-wrap {
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+    }
+
+    .meta-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .meta-tag.good {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Exam Photo &amp; Signature Resizer
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Exam Photo &amp; Signature Resizer</h1>
+      <p style="margin-bottom:0;">Resize and compress photos or signatures to exact KB limits (10KB–50KB) for online forms. Runs 100% in your browser—your photos are never uploaded to any server.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="field" style="margin-bottom:10px;">
+        <label>Quick Exam Presets</label>
+      </div>
+      <div class="preset-group" id="presetGroup">
+        <button type="button" class="preset-btn active" data-kb="45" data-w="200" data-h="230" data-mode="cover">Exam Photo (20–50 KB • 200×230)</button>
+        <button type="button" class="preset-btn" data-kb="18" data-w="140" data-h="60" data-mode="contain">Signature (10–20 KB • 140×60)</button>
+        <button type="button" class="preset-btn" data-kb="45" data-w="275" data-h="354" data-mode="cover">Passport 3.5×4.5 cm (45 KB)</button>
+        <button type="button" class="preset-btn" data-kb="50" data-w="" data-h="" data-mode="auto">Only Reduce KB (Keep Original Shape)</button>
+      </div>
+
+      <div class="upload-area" id="uploadArea">
+        <strong>Click to Choose Photo or Signature</strong>
+        <p>Supports JPG, PNG, and WEBP files (or drag &amp; drop here)</p>
+        <input type="file" id="fileInput" accept="image/*" class="hidden">
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label for="targetKb">Max File Size (KB)</label>
+          <input type="number" id="targetKb" value="45" min="5" max="2000">
+        </div>
+        <div class="field">
+          <label for="imgWidth">Width (px)</label>
+          <input type="number" id="imgWidth" value="200" min="20" max="4000" placeholder="Auto">
+        </div>
+        <div class="field">
+          <label for="imgHeight">Height (px)</label>
+          <input type="number" id="imgHeight" value="230" min="20" max="4000" placeholder="Auto">
+        </div>
+        <div class="field">
+          <label for="fitMode">Fit Style</label>
+          <select id="fitMode">
+            <option value="cover" selected>Smart Crop (Best for Photo)</option>
+            <option value="contain">Fit with White Margin (Best for Signature)</option>
+            <option value="auto">Keep Original Ratio</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="processBtn" disabled>Resize &amp; Compress</button>
+        <a id="downloadBtn" class="btn hidden" download="dailyfixbox-exam-photo.jpg" style="text-decoration:none; background:#16a34a;">Download Resized JPG</a>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+
+      <p id="statusText" class="status-text"></p>
+
+      <div class="preview-grid hidden" id="previewGrid">
+        <div class="preview-card">
+          <h3>Original Image</h3>
+          <div class="preview-img-wrap">
+            <img id="origPreview" alt="Original uploaded image">
+          </div>
+          <span class="meta-tag" id="origMeta">–</span>
+        </div>
+
+        <div class="preview-card">
+          <h3>Resized Output (JPG)</h3>
+          <div class="preview-img-wrap">
+            <img id="outPreview" alt="Resized output image">
+          </div>
+          <span class="meta-tag good" id="outMeta">–</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Common Exam Photo &amp; Signature Requirements</h2>
+      <p>Online recruitment portals typically reject images if the file size or pixel dimensions do not match their form guidelines. Common ranges include:</p>
+      <ul>
+        <li><strong>Passport Photo:</strong> Usually <strong>20 KB to 50 KB</strong> in JPG/JPEG format (often 200×230 px or 3.5 cm × 4.5 cm).</li>
+        <li><strong>Handwritten Signature:</strong> Usually <strong>10 KB to 20 KB</strong> in JPG/JPEG format on white paper (often 140×60 px).</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Important:</strong> Exact pixel dimensions and KB limits vary by recruitment board (such as OSSC, OSSSC, OPSC, SSC, UPSC, RRB, or IBPS) and by individual notification. Always verify the specifications mentioned in your official exam notice before uploading.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is my photo safe to use on this tool?</summary>
+        <p>Yes. All resizing and compression happen directly inside your own web browser using HTML5 Canvas. Your photo or signature is never uploaded to any external server.</p>
+      </details>
+      <details>
+        <summary>Why should I use "Fit with White Margin" for signatures?</summary>
+        <p>Signatures are wide and thin. Using "Fit with White Margin" keeps your entire signature visible on a clean white background without cutting off the edges or stretching the letters.</p>
+      </details>
+      <details>
+        <summary>What if my exam asks for 20 KB to 50 KB, and the output is 18 KB?</summary>
+        <p>Increase the "Width" and "Height" slightly (for example, 250×300 px) or raise the "Max File Size (KB)" to 48 KB and click "Resize &amp; Compress" again so the size lands comfortably inside the required range.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const uploadArea = document.getElementById("uploadArea");
+    const fileInput = document.getElementById("fileInput");
+    const targetKbInput = document.getElementById("targetKb");
+    const widthInput = document.getElementById("imgWidth");
+    const heightInput = document.getElementById("imgHeight");
+    const fitModeSelect = document.getElementById("fitMode");
+    const processBtn = document.getElementById("processBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusText = document.getElementById("statusText");
+    const previewGrid = document.getElementById("previewGrid");
+    const origPreview = document.getElementById("origPreview");
+    const outPreview = document.getElementById("outPreview");
+    const origMeta = document.getElementById("origMeta");
+    const outMeta = document.getElementById("outMeta");
+    const presetButtons = document.querySelectorAll(".preset-btn");
+
+    let loadedImage = null;
+    let originalFile = null;
+    let origObjectUrl = null;
+    let outObjectUrl = null;
+
+    // Preset clicks
+    presetButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        presetButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        targetKbInput.value = btn.dataset.kb;
+        widthInput.value = btn.dataset.w;
+        heightInput.value = btn.dataset.h;
+        fitModeSelect.value = btn.dataset.mode;
+        if (loadedImage) compressImage();
+      });
+    });
+
+    // File selection & Drag-Drop
+    uploadArea.addEventListener("click", () => fileInput.click());
+
+    uploadArea.addEventListener("dragover", e => {
+      e.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", () => {
+      uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", e => {
+      e.preventDefault();
+      uploadArea.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith("image/")) {
+        statusText.textContent = "Please select a valid image file (JPG, PNG, or WEBP).";
+        return;
+      }
+
+      originalFile = file;
+      if (origObjectUrl) URL.revokeObjectURL(origObjectUrl);
+      origObjectUrl = URL.createObjectURL(file);
+
+      const img = new Image();
+      img.onload = () => {
+        loadedImage = img;
+        origPreview.src = origObjectUrl;
+        origMeta.textContent = `${(file.size / 1024).toFixed(1)} KB • ${img.naturalWidth}×${img.naturalHeight} px`;
+        processBtn.disabled = false;
+        previewGrid.classList.remove("hidden");
+        compressImage();
+      };
+      img.src = origObjectUrl;
+    }
+
+    function drawToCanvas(img, targetW, targetH, mode) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(targetW));
+      canvas.height = Math.max(1, Math.round(targetH));
+      const ctx = canvas.getContext("2d");
+
+      // Fill white background (prevents black background for transparent PNGs)
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      if (mode === "cover") {
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const targetRatio = canvas.width / canvas.height;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+
+        if (imgRatio > targetRatio) {
+          sw = img.naturalHeight * targetRatio;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth / targetRatio;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      } else if (mode === "contain") {
+        const scale = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = (canvas.width - dw) / 2;
+        const dy = (canvas.height - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+
+      return canvas;
+    }
+
+    function canvasToBlob(canvas, quality) {
+      return new Promise(resolve => {
+        canvas.toBlob(blob => resolve(blob), "image/jpeg", quality);
+      });
+    }
+
+    async function compressImage() {
+      if (!loadedImage) return;
+
+      statusText.textContent = "Processing image...";
+      const targetKB = Math.max(5, parseFloat(targetKbInput.value) || 45);
+      const targetBytes = targetKB * 1024;
+      const mode = fitModeSelect.value;
+
+      let w = parseInt(widthInput.value, 10);
+      let h = parseInt(heightInput.value, 10);
+      const origW = loadedImage.naturalWidth;
+      const origH = loadedImage.naturalHeight;
+
+      if (mode === "auto" || (!w && !h)) {
+        if (w && !h) {
+          h = Math.round((origH / origW) * w);
+        } else if (!w && h) {
+          w = Math.round((origW / origH) * h);
+        } else if (!w && !h) {
+          w = origW;
+          h = origH;
+        } else {
+          // Both provided in auto mode: keep ratio inside box
+          const scale = Math.min(w / origW, h / origH);
+          w = Math.round(origW * scale);
+          h = Math.round(origH * scale);
+        }
+      } else {
+        if (!w) w = Math.round((origW / origH) * h);
+        if (!h) h = Math.round((origH / origW) * w);
+      }
+
+      let curW = w;
+      let curH = h;
+      let bestBlob = null;
+      let finalW = curW;
+      let finalH = curH;
+
+      // Try fitting within targetBytes; scale down only if even low quality exceeds limit
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const canvas = drawToCanvas(loadedImage, curW, curH, mode);
+        const highBlob = await canvasToBlob(canvas, 0.96);
+
+        if (highBlob.size <= targetBytes) {
+          bestBlob = highBlob;
+          finalW = canvas.width;
+          finalH = canvas.height;
+          break;
+        }
+
+        const lowBlob = await canvasToBlob(canvas, 0.08);
+        if (lowBlob.size <= targetBytes) {
+          // Binary search for highest quality under targetBytes
+          let low = 0.08;
+          let high = 0.96;
+          bestBlob = lowBlob;
+          finalW = canvas.width;
+          finalH = canvas.height;
+
+          for (let i = 0; i < 8; i++) {
+            const mid = (low + high) / 2;
+            const testBlob = await canvasToBlob(canvas, mid);
+            if (testBlob.size <= targetBytes) {
+              bestBlob = testBlob;
+              low = mid;
+            } else {
+              high = mid;
+            }
+          }
+          break;
+        }
+
+        // Still too large at 0.08 quality -> scale down dimensions slightly
+        bestBlob = lowBlob;
+        finalW = canvas.width;
+        finalH = canvas.height;
+        if (curW <= 80 || curH <= 80) break;
+        curW = Math.round(curW * 0.8);
+        curH = Math.round(curH * 0.8);
+      }
+
+      if (!bestBlob) {
+        statusText.textContent = "Could not process this image. Please try another file.";
+        return;
+      }
+
+      if (outObjectUrl) URL.revokeObjectURL(outObjectUrl);
+      outObjectUrl = URL.createObjectURL(bestBlob);
+
+      outPreview.src = outObjectUrl;
+      const finalKB = (bestBlob.size / 1024).toFixed(1);
+      outMeta.textContent = `${finalKB} KB • ${finalW}×${finalH} px`;
+
+      const baseName = originalFile.name.replace(/\.[^/.]+$/, "");
+      downloadBtn.href = outObjectUrl;
+      downloadBtn.download = `${baseName}-resized.jpg`;
+      downloadBtn.classList.remove("hidden");
+
+      statusText.textContent = `Done! Reduced to ${finalKB} KB (${finalW}×${finalH} px). Ready to download.`;
+    }
+
+    processBtn.addEventListener("click", compressImage);
+
+    resetBtn.addEventListener("click", () => {
+      loadedImage = null;
+      originalFile = null;
+      fileInput.value = "";
+      previewGrid.classList.add("hidden");
+      downloadBtn.classList.add("hidden");
+      processBtn.disabled = true;
+      statusText.textContent = "";
+      presetButtons[0].click();
+    });
+  </script>
+
+</body>
+</html>

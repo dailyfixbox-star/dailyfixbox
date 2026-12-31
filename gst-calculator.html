@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GST &amp; Discount Calculator (Add/Remove GST &amp; Final Price) | DailyFixBox</title>
+  <meta name="description" content="Free online GST and Discount Calculator. Add or remove GST (3%, 5%, 18%, 40% &amp; custom rates), view CGST/SGST/IGST split, and calculate stacked shopping discounts accurately.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mode-switch label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .input-three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group input {
+      flex: 1;
+    }
+
+    .inline-group select {
+      width: 110px;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .ratio-wrap {
+      margin-bottom: 18px;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .ratio-primary {
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .ratio-accent {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-save {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .input-three {
+        grid-template-columns: 1fr;
+      }
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; GST &amp; Discount Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>GST &amp; Discount Calculator</h1>
+      <p style="margin-bottom:0;">Add or remove GST with instant CGST/SGST/IGST breakdown, or calculate final shopping &amp; billing prices after discounts.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabGst">GST Calculator</button>
+        <button type="button" class="tab-btn" id="tabDiscount">Discount &amp; Bill Calculator</button>
+      </div>
+
+      <!-- TAB 1: GST CALCULATOR -->
+      <div id="gstSection">
+        <div class="mode-switch">
+          <label><input type="radio" name="gstMode" value="exclusive" checked> Add GST (GST Exclusive)</label>
+          <label><input type="radio" name="gstMode" value="inclusive"> Remove GST (GST Inclusive)</label>
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick GST Slabs</label>
+        </div>
+        <div class="preset-group" id="gstPresets">
+          <button type="button" class="preset-btn" data-rate="3">3% (Gold)</button>
+          <button type="button" class="preset-btn" data-rate="5">5%</button>
+          <button type="button" class="preset-btn active" data-rate="18">18%</button>
+          <button type="button" class="preset-btn" data-rate="40">40%</button>
+          <button type="button" class="preset-btn" data-rate="12">12% (Old)</button>
+          <button type="button" class="preset-btn" data-rate="28">28% (Old)</button>
+        </div>
+
+        <div class="input-three">
+          <div class="field">
+            <label for="gstAmount" id="gstAmountLabel">Net Price / Base Amount (₹)</label>
+            <input type="number" id="gstAmount" value="1000" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="gstRate">GST Rate (%)</label>
+            <input type="number" id="gstRate" value="18" min="0" max="200" step="0.01">
+          </div>
+          <div class="field">
+            <label for="gstSupply">Supply Type</label>
+            <select id="gstSupply">
+              <option value="intra" selected>Intra-State (CGST + SGST)</option>
+              <option value="inter">Inter-State (IGST)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-row" style="margin-bottom:18px;">
+          <div class="field">
+            <label for="gstQty">Quantity (Optional)</label>
+            <input type="number" id="gstQty" value="1" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="gstPreDisc">Pre-Tax Discount % (Exclusive Mode Only)</label>
+            <input type="number" id="gstPreDisc" value="0" min="0" max="100" step="0.1">
+          </div>
+        </div>
+
+        <div id="gstError" class="error-msg"></div>
+
+        <div id="gstResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label" id="gstBannerLabel">Total Payable Amount (Incl. GST)</div>
+            <div class="highlight-value" id="gstBannerValue">₹0.00</div>
+            <div class="highlight-sub" id="gstBannerSub">Total GST: ₹0.00</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-primary" id="gstBarBase" style="width:85%;"></div>
+              <div class="ratio-accent" id="gstBarTax" style="width:15%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>Taxable Value: <strong id="gstBasePct">0%</strong></span>
+              <span><span class="dot" style="background:#f59e0b;"></span>GST Component: <strong id="gstTaxPct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="gstResultGrid"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DISCOUNT & BILL CALCULATOR -->
+      <div id="discountSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Discount Presets</label>
+        </div>
+        <div class="preset-group" id="discPresets">
+          <button type="button" class="preset-btn" data-disc="5">5% Off</button>
+          <button type="button" class="preset-btn" data-disc="10">10% Off</button>
+          <button type="button" class="preset-btn" data-disc="15">15% Off</button>
+          <button type="button" class="preset-btn active" data-disc="20">20% Off</button>
+          <button type="button" class="preset-btn" data-disc="25">25% Off</button>
+          <button type="button" class="preset-btn" data-disc="50">50% Off</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="discPrice">Original Price / MRP (₹)</label>
+            <input type="number" id="discPrice" value="2000" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="discValue">Primary Discount</label>
+            <div class="inline-group">
+              <input type="number" id="discValue" value="20" min="0" step="any">
+              <select id="discType">
+                <option value="percent" selected>% Off</option>
+                <option value="flat">₹ Flat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="extraDisc">Extra / Coupon Discount (% Optional)</label>
+            <input type="number" id="extraDisc" value="0" min="0" max="100" step="0.1" placeholder="e.g., 10">
+          </div>
+          <div class="field">
+            <label for="discGst">Add GST After Discount (% Optional)</label>
+            <input type="number" id="discGst" value="0" min="0" max="200" step="0.1" placeholder="e.g., 5 or 18">
+          </div>
+        </div>
+
+        <div id="discError" class="error-msg"></div>
+
+        <div id="discResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Final Payable Price</div>
+            <div class="highlight-value" id="discFinalValue">₹0.00</div>
+            <div class="highlight-sub" id="discSaveSub">You Save: ₹0.00 (0% Off)</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-primary" id="discBarPay" style="width:80%;"></div>
+              <div class="ratio-save" id="discBarSave" style="width:20%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:var(--primary);"></span>After Discount: <strong id="discPayPct">0%</strong></span>
+              <span><span class="dot" style="background:#16a34a;"></span>Total Savings: <strong id="discSavePct">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="discResultGrid"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>GST Calculation Formulas &amp; Tax Slabs</h2>
+      <ul>
+        <li><strong>Add GST (Exclusive):</strong> <code>GST Amount = (Base Price × GST%) ÷ 100</code>, and <code>Total Price = Base Price + GST Amount</code>.</li>
+        <li><strong>Remove GST (Inclusive):</strong> <code>Base Price = Total Price ÷ (1 + GST% ÷ 100)</code>, and <code>GST Amount = Total Price − Base Price</code>.</li>
+        <li><strong>CGST, SGST &amp; IGST:</strong> For sales within the same state (intra-state), GST splits equally into <strong>CGST</strong> and <strong>SGST</strong> (for example, 18% GST = 9% CGST + 9% SGST). For inter-state sales, the full tax is charged as <strong>IGST</strong>.</li>
+        <li><strong>India GST Rate Slabs:</strong> Following India's September 2025 GST rate rationalization, primary slabs are <strong>0% (Exempt), 5%, 18%, and 40%</strong> (plus special concessional rates like <strong>3%</strong> on gold/jewellery and <strong>0.25%</strong> on rough diamonds). Legacy 12% and 28% presets remain available for older invoices, and you can type any custom tax or VAT rate.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Billing Note:</strong> Applicable GST rates depend on the exact HSN/SAC code and latest CBIC notifications. For official invoices and GST returns, always verify the notified tax rate for your specific product or service.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How do I extract 18% GST from a ₹1,180 inclusive bill?</summary>
+        <p>Select "Remove GST (GST Inclusive)", enter 1180, and pick 18%. Using 1180 ÷ 1.18, the base price is ₹1,000 and the GST component is ₹180 (₹90 CGST + ₹90 SGST).</p>
+      </details>
+      <details>
+        <summary>Is a "20% + 10% extra discount" the same as 30% off?</summary>
+        <p>No. A stacked 20% + 10% discount first reduces the price by 20% (leaving 80%), and then takes 10% off that remaining 80% (another 8% of the original price), resulting in a <strong>28% effective discount</strong>, not 30%.</p>
+      </details>
+      <details>
+        <summary>Can I use this calculator for non-Indian VAT or Sales Tax?</summary>
+        <p>Yes. You can enter any custom percentage (such as 7.5%, 10%, 15%, or 20%) in the GST Rate field to add or extract tax quickly.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabGst = document.getElementById("tabGst");
+    const tabDiscount = document.getElementById("tabDiscount");
+    const gstSection = document.getElementById("gstSection");
+    const discountSection = document.getElementById("discountSection");
+    let activeTab = "gst";
+
+    // GST elements
+    const gstModeRadios = document.querySelectorAll('input[name="gstMode"]');
+    const gstPresets = document.querySelectorAll("#gstPresets .preset-btn");
+    const gstAmountLabel = document.getElementById("gstAmountLabel");
+    const gstAmount = document.getElementById("gstAmount");
+    const gstRate = document.getElementById("gstRate");
+    const gstSupply = document.getElementById("gstSupply");
+    const gstQty = document.getElementById("gstQty");
+    const gstPreDisc = document.getElementById("gstPreDisc");
+    const gstError = document.getElementById("gstError");
+    const gstResultsWrap = document.getElementById("gstResultsWrap");
+    const gstBannerLabel = document.getElementById("gstBannerLabel");
+    const gstBannerValue = document.getElementById("gstBannerValue");
+    const gstBannerSub = document.getElementById("gstBannerSub");
+    const gstBarBase = document.getElementById("gstBarBase");
+    const gstBarTax = document.getElementById("gstBarTax");
+    const gstBasePct = document.getElementById("gstBasePct");
+    const gstTaxPct = document.getElementById("gstTaxPct");
+    const gstResultGrid = document.getElementById("gstResultGrid");
+
+    // Discount elements
+    const discPresets = document.querySelectorAll("#discPresets .preset-btn");
+    const discPrice = document.getElementById("discPrice");
+    const discValue = document.getElementById("discValue");
+    const discType = document.getElementById("discType");
+    const extraDisc = document.getElementById("extraDisc");
+    const discGst = document.getElementById("discGst");
+    const discError = document.getElementById("discError");
+    const discResultsWrap = document.getElementById("discResultsWrap");
+    const discFinalValue = document.getElementById("discFinalValue");
+    const discSaveSub = document.getElementById("discSaveSub");
+    const discBarPay = document.getElementById("discBarPay");
+    const discBarSave = document.getElementById("discBarSave");
+    const discPayPct = document.getElementById("discPayPct");
+    const discSavePct = document.getElementById("discSavePct");
+    const discResultGrid = document.getElementById("discResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num) {
+      if (!isFinite(num)) return "₹0.00";
+      return "₹" + num.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Tab switching
+    tabGst.addEventListener("click", () => {
+      activeTab = "gst";
+      tabGst.classList.add("active");
+      tabDiscount.classList.remove("active");
+      gstSection.classList.remove("hidden");
+      discountSection.classList.add("hidden");
+      calculateGST();
+    });
+
+    tabDiscount.addEventListener("click", () => {
+      activeTab = "discount";
+      tabDiscount.classList.add("active");
+      tabGst.classList.remove("active");
+      discountSection.classList.remove("hidden");
+      gstSection.classList.add("hidden");
+      calculateDiscount();
+    });
+
+    // GST mode toggle
+    gstModeRadios.forEach(radio => {
+      radio.addEventListener("change", () => {
+        const isInc = radio.value === "inclusive";
+        gstAmountLabel.textContent = isInc
+          ? "Total Bill / MRP Amount (Incl. GST) (₹)"
+          : "Net Price / Base Amount (₹)";
+        gstPreDisc.disabled = isInc;
+        if (isInc) gstPreDisc.value = "0";
+        calculateGST();
+      });
+    });
+
+    // GST Calculation
+    function calculateGST() {
+      const mode = document.querySelector('input[name="gstMode"]:checked').value;
+      const amt = parseFloat(gstAmount.value);
+      const rate = parseFloat(gstRate.value);
+      const qty = parseInt(gstQty.value, 10);
+      const preDisc = mode === "exclusive" ? (parseFloat(gstPreDisc.value) || 0) : 0;
+      const supply = gstSupply.value;
+
+      if (isNaN(amt) || amt < 0 || isNaN(rate) || rate < 0 || isNaN(qty) || qty < 1) {
+        gstError.textContent = "Please enter valid non-negative numbers for Amount, GST Rate, and Quantity (at least 1).";
+        gstError.style.display = "block";
+        gstResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (preDisc < 0 || preDisc > 100) {
+        gstError.textContent = "Pre-Tax Discount must be between 0% and 100%.";
+        gstError.style.display = "block";
+        gstResultsWrap.style.display = "none";
+        return;
+      }
+
+      gstError.style.display = "none";
+      gstResultsWrap.style.display = "block";
+
+      const grossInput = amt * qty;
+      let discountAmt = 0;
+      let taxableValue = 0;
+      let taxAmount = 0;
+      let finalTotal = 0;
+
+      if (mode === "exclusive") {
+        discountAmt = grossInput * (preDisc / 100);
+        taxableValue = grossInput - discountAmt;
+        taxAmount = taxableValue * (rate / 100);
+        finalTotal = taxableValue + taxAmount;
+
+        gstBannerLabel.textContent = "Total Payable Amount (Incl. GST)";
+        gstBannerValue.textContent = formatINR(finalTotal);
+        gstBannerSub.textContent = `Total GST (${rate}%): ${formatINR(taxAmount)}${discountAmt > 0 ? ` • Discount Saved: ${formatINR(discountAmt)}` : ""}`;
+      } else {
+        finalTotal = grossInput;
+        taxableValue = finalTotal / (1 + rate / 100);
+        taxAmount = finalTotal - taxableValue;
+
+        gstBannerLabel.textContent = "Net Base Amount (Excl. GST)";
+        gstBannerValue.textContent = formatINR(taxableValue);
+        gstBannerSub.textContent = `Included GST (${rate}%): ${formatINR(taxAmount)} out of ${formatINR(finalTotal)}`;
+      }
+
+      const basePct = finalTotal > 0 ? (taxableValue / finalTotal) * 100 : 100;
+      const taxPct = 100 - basePct;
+
+      gstBarBase.style.width = `${basePct.toFixed(1)}%`;
+      gstBarTax.style.width = `${taxPct.toFixed(1)}%`;
+      gstBasePct.textContent = `${basePct.toFixed(1)}%`;
+      gstTaxPct.textContent = `${taxPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Taxable Value (Before GST)", value: formatINR(taxableValue) },
+        { label: `Total GST (${rate}%)`, value: formatINR(taxAmount) }
+      ];
+
+      if (supply === "intra") {
+        const halfRate = Number((rate / 2).toFixed(2));
+        items.push({ label: `CGST (${halfRate}%)`, value: formatINR(taxAmount / 2) });
+        items.push({ label: `SGST (${halfRate}%)`, value: formatINR(taxAmount / 2) });
+      } else {
+        items.push({ label: `IGST (${rate}%)`, value: formatINR(taxAmount) });
+      }
+
+      items.push({ label: "Final Payable Amount", value: formatINR(finalTotal) });
+
+      if (discountAmt > 0) {
+        items.push({ label: `Pre-Tax Discount (${preDisc}%)`, value: `− ${formatINR(discountAmt)}` });
+      }
+
+      if (qty > 1) {
+        items.push({ label: `Per Unit Final Price (÷ ${qty})`, value: formatINR(finalTotal / qty) });
+      }
+
+      gstResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Discount Calculation
+    function calculateDiscount() {
+      const orig = parseFloat(discPrice.value);
+      const dVal = parseFloat(discValue.value) || 0;
+      const dType = discType.value;
+      const extraPct = parseFloat(extraDisc.value) || 0;
+      const gstPct = parseFloat(discGst.value) || 0;
+
+      if (isNaN(orig) || orig < 0 || dVal < 0 || extraPct < 0 || extraPct > 100 || gstPct < 0) {
+        discError.textContent = "Please enter valid non-negative numbers (Extra Discount must be 0–100%).";
+        discError.style.display = "block";
+        discResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (dType === "percent" && dVal > 100) {
+        discError.textContent = "Discount percentage cannot exceed 100%.";
+        discError.style.display = "block";
+        discResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (dType === "flat" && dVal > orig) {
+        discError.textContent = "Flat discount amount cannot be greater than the Original Price.";
+        discError.style.display = "block";
+        discResultsWrap.style.display = "none";
+        return;
+      }
+
+      discError.style.display = "none";
+      discResultsWrap.style.display = "block";
+
+      const firstDiscAmt = dType === "percent" ? orig * (dVal / 100) : dVal;
+      const afterFirst = orig - firstDiscAmt;
+      const secondDiscAmt = afterFirst * (extraPct / 100);
+      const totalSavings = firstDiscAmt + secondDiscAmt;
+      const priceAfterDiscount = afterFirst - secondDiscAmt;
+      const gstAdded = priceAfterDiscount * (gstPct / 100);
+      const finalPayable = priceAfterDiscount + gstAdded;
+      const effDiscPct = orig > 0 ? (totalSavings / orig) * 100 : 0;
+
+      const payRatio = orig > 0 ? (priceAfterDiscount / orig) * 100 : 100;
+      const saveRatio = 100 - payRatio;
+
+      discFinalValue.textContent = formatINR(finalPayable);
+      discSaveSub.textContent = `You Save: ${formatINR(totalSavings)} (${effDiscPct.toFixed(2)}% Effective Discount)`;
+
+      discBarPay.style.width = `${payRatio.toFixed(1)}%`;
+      discBarSave.style.width = `${saveRatio.toFixed(1)}%`;
+      discPayPct.textContent = `${payRatio.toFixed(1)}%`;
+      discSavePct.textContent = `${saveRatio.toFixed(1)}%`;
+
+      const items = [
+        { label: "Original Price / MRP", value: formatINR(orig) },
+        { label: "Total Savings", value: formatINR(totalSavings) },
+        { label: "Price After Discount", value: formatINR(priceAfterDiscount) },
+        { label: "Effective Discount %", value: `${effDiscPct.toFixed(2)}%` }
+      ];
+
+      if (extraPct > 0) {
+        items.push({ label: "Primary Discount", value: formatINR(firstDiscAmt) });
+        items.push({ label: `Extra Discount (${extraPct}%)`, value: formatINR(secondDiscAmt) });
+      }
+
+      if (gstPct > 0) {
+        items.push({ label: `GST Added (${gstPct}%)`, value: formatINR(gstAdded) });
+        items.push({ label: "Final Bill (Incl. GST)", value: formatINR(finalPayable) });
+      }
+
+      discResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Presets
+    gstPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        gstPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        gstRate.value = btn.dataset.rate;
+        calculateGST();
+      });
+    });
+
+    discPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        discPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        discType.value = "percent";
+        discValue.value = btn.dataset.disc;
+        calculateDiscount();
+      });
+    });
+
+    // Live listeners
+    [gstAmount, gstRate, gstSupply, gstQty, gstPreDisc].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === gstRate) gstPresets.forEach(b => b.classList.remove("active"));
+        calculateGST();
+      });
+    });
+
+    [discPrice, discValue, discType, extraDisc, discGst].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === discValue || el === discType) discPresets.forEach(b => b.classList.remove("active"));
+        calculateDiscount();
+      });
+    });
+
+    // Copy button
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      if (activeTab === "gst") {
+        lines.push("DailyFixBox GST Calculation:");
+        lines.push(`- ${gstBannerLabel.textContent}: ${gstBannerValue.textContent}`);
+        gstResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      } else {
+        lines.push("DailyFixBox Discount Calculation:");
+        lines.push(`- Final Payable Price: ${discFinalValue.textContent}`);
+        discResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Result"), 1800);
+      });
+    });
+
+    // Reset button
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "gst") {
+        document.querySelector('input[name="gstMode"][value="exclusive"]').checked = true;
+        gstAmountLabel.textContent = "Net Price / Base Amount (₹)";
+        gstAmount.value = "1000";
+        gstSupply.value = "intra";
+        gstQty.value = "1";
+        gstPreDisc.disabled = false;
+        gstPreDisc.value = "0";
+        gstPresets[2].click(); // 18%
+      } else {
+        discPrice.value = "2000";
+        discType.value = "percent";
+        extraDisc.value = "0";
+        discGst.value = "0";
+        discPresets[3].click(); // 20%
+      }
+    });
+
+    // Init
+    calculateGST();
+    calculateDiscount();
+  </script>
+
+</body>
+</html>

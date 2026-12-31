@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cut-Off Date Age Calculator (Years, Months, Days) | DailyFixBox</title>
+  <meta name="description" content="Free online Cut-Off Date Age Calculator. Calculate your exact age in years, months, and days as on any exam notification cut-off date, plus check age limit eligibility.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .eligibility-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .eligibility-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .age-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .age-banner-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .age-banner-value {
+      font-size: clamp(1.45rem, 3.5vw, 2rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .eligibility-banner {
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .eligibility-banner.ok {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+
+    .eligibility-banner.warn {
+      display: block;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Cut-Off Date Age Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Cut-Off Date Age Calculator</h1>
+      <p style="margin-bottom:0;">Find your exact age in years, months, and days as on today or any exam notification cut-off date.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="input-row">
+        <div class="field">
+          <label for="dobInput">Date of Birth</label>
+          <input type="date" id="dobInput" value="2000-01-01">
+        </div>
+        <div class="field">
+          <label for="cutoffInput">Age as on (Cut-Off Date)</label>
+          <input type="date" id="cutoffInput">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Cut-Off Presets</label>
+      </div>
+      <div class="preset-group" id="presetGroup">
+        <button type="button" class="preset-btn active" data-date="today">Today</button>
+        <button type="button" class="preset-btn" data-date="2027-01-01">1 Jan 2027</button>
+        <button type="button" class="preset-btn" data-date="2027-08-01">1 Aug 2027</button>
+        <button type="button" class="preset-btn" data-date="2026-01-01">1 Jan 2026</button>
+      </div>
+
+      <div class="eligibility-wrap">
+        <div class="eligibility-title">Optional: Check Exam Age Limit</div>
+        <div class="input-row" style="margin-bottom:0;">
+          <div class="field">
+            <label for="minAgeInput">Minimum Age (Years)</label>
+            <input type="number" id="minAgeInput" min="0" max="100" placeholder="e.g., 21">
+          </div>
+          <div class="field">
+            <label for="maxAgeInput">Maximum Age (Years)</label>
+            <input type="number" id="maxAgeInput" min="0" max="100" placeholder="e.g., 38">
+          </div>
+        </div>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+
+      <div id="resultsWrap">
+        <div class="age-banner">
+          <div class="age-banner-label" id="bannerLabel">Exact Age</div>
+          <div class="age-banner-value" id="exactAgeText">–</div>
+        </div>
+
+        <div id="eligibilityBanner" class="eligibility-banner"></div>
+
+        <div class="result-grid" id="resultGrid"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Result</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How Cut-Off Date Age Calculation Works</h2>
+      <p>Government recruitment notices (such as OSSC, OSSSC, OPSC, SSC, UPSC, RRB, and banking exams) specify a fixed <strong>cut-off date</strong>—often 1 January or 1 August of the exam year—to determine whether a candidate meets the minimum and maximum age limits.</p>
+      <ul>
+        <li><strong>Exact Calendar Calculation:</strong> This calculator accounts for varying month lengths (28, 29, 30, and 31 days) as well as leap years when calculating your age in years, months, and days.</li>
+        <li><strong>Total Days &amp; Weeks:</strong> Useful for school admissions, medical milestones, retirement planning, and document verification.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Eligibility Note:</strong> Recruitment rules vary across exams—some boards treat the upper age limit as strictly "must not have attained" while others include the exact boundary date, and upper age relaxations apply for reserved categories. Always verify against the exact "born not earlier than / not later than" dates printed in the official notification.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How do I check my age for an upcoming recruitment exam?</summary>
+        <p>Enter your Date of Birth (as printed on your 10th/Matriculation certificate), select the cut-off date mentioned in the recruitment advertisement, and optionally enter the minimum and maximum age limits to see your exact age instantly.</p>
+      </details>
+      <details>
+        <summary>Why do different months affect the day count?</summary>
+        <p>Because months have 28, 29, 30, or 31 days, calendar age counts complete months first and then adds the remaining days from the previous month so the result matches standard official age calculations.</p>
+      </details>
+      <details>
+        <summary>Does this tool save my date of birth?</summary>
+        <p>No. Everything is calculated directly inside your web browser using JavaScript—nothing is sent to or stored on any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; 2026 DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const dobInput = document.getElementById("dobInput");
+    const cutoffInput = document.getElementById("cutoffInput");
+    const minAgeInput = document.getElementById("minAgeInput");
+    const maxAgeInput = document.getElementById("maxAgeInput");
+    const presetButtons = document.querySelectorAll(".preset-btn");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultsWrap = document.getElementById("resultsWrap");
+    const bannerLabel = document.getElementById("bannerLabel");
+    const exactAgeText = document.getElementById("exactAgeText");
+    const eligibilityBanner = document.getElementById("eligibilityBanner");
+    const resultGrid = document.getElementById("resultGrid");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISO(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return { y, m, d, date: dt, utc: Date.UTC(y, m - 1, d) };
+    }
+
+    function formatReadable(p) {
+      return `${String(p.d).padStart(2, "0")} ${monthNames[p.m - 1]} ${p.y}`;
+    }
+
+    function plural(n, word) {
+      return `${n} ${word}${n === 1 ? "" : "s"}`;
+    }
+
+    function getNextBirthdayInfo(dob, target) {
+      // Check if target date is the birthday
+      if (dob.m === target.m && dob.d === target.d) {
+        return { text: "Today (Birthday!)", sub: dayNames[target.date.getDay()] };
+      }
+
+      let nextYear = target.y;
+      let nextBday = new Date(nextYear, dob.m - 1, dob.d);
+      let nextUTC = Date.UTC(nextBday.getFullYear(), nextBday.getMonth(), nextBday.getDate());
+
+      if (nextUTC <= target.utc) {
+        nextYear += 1;
+        nextBday = new Date(nextYear, dob.m - 1, dob.d);
+        nextUTC = Date.UTC(nextBday.getFullYear(), nextBday.getMonth(), nextBday.getDate());
+      }
+
+      const diffDays = Math.round((nextUTC - target.utc) / 86400000);
+      return {
+        text: `${diffDays.toLocaleString("en-IN")} ${diffDays === 1 ? "day" : "days"}`,
+        sub: `${String(nextBday.getDate()).padStart(2, "0")} ${monthNames[nextBday.getMonth()]} ${nextBday.getFullYear()} (${dayNames[nextBday.getDay()]})`
+      };
+    }
+
+    function calculateAge() {
+      const dob = parseISO(dobInput.value);
+      const target = parseISO(cutoffInput.value);
+
+      if (!dob || !target) {
+        errorMsg.textContent = "Please select both a valid Date of Birth and Cut-Off Date.";
+        errorMsg.style.display = "block";
+        resultsWrap.style.display = "none";
+        return;
+      }
+
+      if (dob.utc > target.utc) {
+        errorMsg.textContent = "Date of Birth cannot be after the Cut-Off Date.";
+        errorMsg.style.display = "block";
+        resultsWrap.style.display = "none";
+        return;
+      }
+
+      errorMsg.style.display = "none";
+      resultsWrap.style.display = "block";
+
+      // Exact calendar Y/M/D calculation
+      let years = target.y - dob.y;
+      let months = target.m - dob.m;
+      let days = target.d - dob.d;
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(target.y, target.m - 1, 0).getDate();
+        const effectiveDobDay = Math.min(dob.d, prevMonthDays);
+        days = target.d + (prevMonthDays - effectiveDobDay);
+      }
+
+      if (months < 0) {
+        months += 12;
+        years -= 1;
+      }
+
+      const totalDays = Math.round((target.utc - dob.utc) / 86400000);
+      const totalWeeks = Math.floor(totalDays / 7);
+      const remWeekDays = totalDays % 7;
+      const totalMonths = years * 12 + months;
+      const totalHours = totalDays * 24;
+      const birthDayOfWeek = dayNames[dob.date.getDay()];
+      const nextBday = getNextBirthdayInfo(dob, target);
+
+      bannerLabel.textContent = `Exact Age as on ${formatReadable(target)}`;
+      exactAgeText.textContent = `${plural(years, "Year")}, ${plural(months, "Month")}, ${plural(days, "Day")}`;
+
+      // Optional eligibility check
+      const minVal = minAgeInput.value.trim() === "" ? null : parseFloat(minAgeInput.value);
+      const maxVal = maxAgeInput.value.trim() === "" ? null : parseFloat(maxAgeInput.value);
+
+      eligibilityBanner.className = "eligibility-banner";
+      eligibilityBanner.textContent = "";
+
+      if ((minVal !== null && !isNaN(minVal)) || (maxVal !== null && !isNaN(maxVal))) {
+        const underMin = minVal !== null && !isNaN(minVal) && years < minVal;
+        const overMax = maxVal !== null && !isNaN(maxVal) && (years > maxVal || (years === maxVal && (months > 0 || days > 0)));
+
+        if (minVal !== null && maxVal !== null && minVal > maxVal) {
+          eligibilityBanner.classList.add("warn");
+          eligibilityBanner.textContent = "Minimum Age cannot be greater than Maximum Age.";
+        } else if (underMin) {
+          eligibilityBanner.classList.add("warn");
+          eligibilityBanner.textContent = `Underage: Below the minimum age limit of ${minVal} years as on ${formatReadable(target)}.`;
+        } else if (overMax) {
+          eligibilityBanner.classList.add("warn");
+          eligibilityBanner.textContent = `Above Limit: Exceeds ${maxVal} years as on ${formatReadable(target)} (verify any category age relaxation in official notice).`;
+        } else {
+          eligibilityBanner.classList.add("ok");
+          eligibilityBanner.textContent = `Within Age Limit: Meets the entered age criteria as on ${formatReadable(target)}.`;
+        }
+      }
+
+      const items = [
+        { label: "Total Months", value: `${totalMonths.toLocaleString("en-IN")} mos, ${days} days` },
+        { label: "Total Weeks", value: `${totalWeeks.toLocaleString("en-IN")} wks, ${remWeekDays} days` },
+        { label: "Total Days", value: `${totalDays.toLocaleString("en-IN")} days` },
+        { label: "Total Hours (approx)", value: `${totalHours.toLocaleString("en-IN")} hrs` },
+        { label: "Born On", value: `${birthDayOfWeek}` },
+        { label: "Next Birthday (from Cut-Off)", value: `${nextBday.text}`, sub: nextBday.sub }
+      ];
+
+      resultGrid.innerHTML = items.map(item => `
+        <div class="result-item">
+          <div class="result-label">${item.label}</div>
+          <div class="result-value">${item.value}</div>
+          ${item.sub ? `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;">${item.sub}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // Preset clicks
+    presetButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        presetButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        cutoffInput.value = btn.dataset.date === "today" ? getTodayISO() : btn.dataset.date;
+        calculateAge();
+      });
+    });
+
+    cutoffInput.addEventListener("input", () => {
+      presetButtons.forEach(b => b.classList.remove("active"));
+      calculateAge();
+    });
+
+    dobInput.addEventListener("input", calculateAge);
+    minAgeInput.addEventListener("input", calculateAge);
+    maxAgeInput.addEventListener("input", calculateAge);
+
+    copyBtn.addEventListener("click", () => {
+      const dob = parseISO(dobInput.value);
+      const target = parseISO(cutoffInput.value);
+      if (!dob || !target || dob.utc > target.utc) return;
+
+      const lines = [
+        `DailyFixBox Age Calculation:`,
+        `- Date of Birth: ${formatReadable(dob)}`,
+        `- Cut-Off Date: ${formatReadable(target)}`,
+        `- Exact Age: ${exactAgeText.textContent}`
+      ];
+
+      if (eligibilityBanner.textContent) {
+        lines.push(`- Limit Check: ${eligibilityBanner.textContent}`);
+      }
+
+      document.querySelectorAll(".result-item").forEach(item => {
+        const label = item.querySelector(".result-label").innerText;
+        const val = item.querySelector(".result-value").innerText;
+        lines.push(`- ${label}: ${val}`);
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Result"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      dobInput.value = "2000-01-01";
+      minAgeInput.value = "";
+      maxAgeInput.value = "";
+      presetButtons[0].click();
+    });
+
+    // Initialize with today's date
+    cutoffInput.value = getTodayISO();
+    calculateAge();
+  </script>
+
+</body>
+</html>

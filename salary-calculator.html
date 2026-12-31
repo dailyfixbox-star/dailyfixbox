@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salary, DA &amp; HRA Calculator (Gross, NPS &amp; Net In-Hand) | DailyFixBox</title>
+  <meta name="description" content="Free online Salary, DA, HRA &amp; DA Arrear Calculator for Government and Office Employees. Calculate Gross Salary, NPS/GPF/EPF, Professional Tax, and Net In-Hand Salary instantly.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .group-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .group-heading.ded {
+      color: #b45309;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .mini-chip {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .ratio-wrap {
+      margin-bottom: 18px;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .ratio-net {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-ded {
+      background: #f59e0b;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .payslip-box {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .payslip-header {
+      background: #f1f5f9;
+      padding: 11px 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .payslip-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .payslip-col {
+      padding: 12px 15px;
+    }
+
+    .payslip-col:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .payslip-col h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .slip-row.total {
+      border-bottom: none;
+      border-top: 1.5px solid var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 660px) {
+      .tab-bar,
+      .input-grid-2,
+      .payslip-cols {
+        grid-template-columns: 1fr;
+      }
+      .payslip-col:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media print {
+      header, footer, .breadcrumb, .tab-bar, .preset-group, .group-card, .actions, .info-section, .ratio-wrap {
+        display: none !important;
+      }
+      .tool-box {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Salary, DA &amp; HRA Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Salary, DA &amp; HRA Calculator</h1>
+      <p style="margin-bottom:0;">Calculate monthly Gross Salary, Net In-Hand pay after NPS/PF &amp; Tax deductions, or estimate DA Hike arrears in seconds.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabSalary">Monthly Salary (Gross &amp; Net)</button>
+        <button type="button" class="tab-btn" id="tabArrear">DA Hike &amp; Arrear Estimator</button>
+      </div>
+
+      <!-- TAB 1: MONTHLY SALARY CALCULATOR -->
+      <div id="salarySection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Employee Presets</label>
+        </div>
+        <div class="preset-group" id="salPresets">
+          <button type="button" class="preset-btn active" data-basic="25500" data-da="63" data-hra="12" data-other="0" data-ret="nps" data-pt="200">Odisha Govt (DA 63% • HRA 12%)</button>
+          <button type="button" class="preset-btn" data-basic="35400" data-da="63" data-hra="16" data-other="0" data-ret="nps" data-pt="200">Odisha Metro / BBSR (HRA 16%)</button>
+          <button type="button" class="preset-btn" data-basic="35400" data-da="63" data-hra="30" data-other="3600" data-ret="nps" data-pt="200">Central Govt 7th CPC (X-City 30%)</button>
+          <button type="button" class="preset-btn" data-basic="25000" data-da="0" data-hra="40" data-other="5000" data-ret="epf" data-pt="200">Private Office (EPF 12%)</button>
+        </div>
+
+        <!-- EARNINGS -->
+        <div class="group-card">
+          <div class="group-heading">1. Monthly Earnings</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="basicPay">Basic Pay (₹)</label>
+              <input type="number" id="basicPay" value="25500" min="0" step="100">
+            </div>
+            <div class="field">
+              <label for="daRate">Dearness Allowance — DA (%)</label>
+              <input type="number" id="daRate" value="63" min="0" max="200" step="1">
+              <div class="mini-chips">
+                <button type="button" class="mini-chip" data-target="daRate" data-val="0">0%</button>
+                <button type="button" class="mini-chip" data-target="daRate" data-val="58">58%</button>
+                <button type="button" class="mini-chip" data-target="daRate" data-val="60">60%</button>
+                <button type="button" class="mini-chip" data-target="daRate" data-val="63">63%</button>
+                <button type="button" class="mini-chip" data-target="daRate" data-val="68">68%</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="hraRate">House Rent Allowance — HRA (%)</label>
+              <input type="number" id="hraRate" value="12" min="0" max="100" step="1">
+              <div class="mini-chips">
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="0">0% Qtr</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="4">4%</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="8">8%</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="12">12%</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="16">16%</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="20">20%</button>
+                <button type="button" class="mini-chip" data-target="hraRate" data-val="30">30%</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="otherAllow">Other Allowances (TA / Medical / Special ₹)</label>
+              <input type="number" id="otherAllow" value="0" min="0" step="50">
+            </div>
+          </div>
+        </div>
+
+        <!-- DEDUCTIONS -->
+        <div class="group-card">
+          <div class="group-heading ded">2. Monthly Deductions</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="retType">NPS / PF / GPF Deduction</label>
+              <select id="retType">
+                <option value="nps" selected>NPS (10% of Basic + DA)</option>
+                <option value="epf">EPF (12% of Basic Pay)</option>
+                <option value="custom">GPF / Custom Fixed Amount (₹)</option>
+                <option value="none">None (₹0)</option>
+              </select>
+            </div>
+            <div class="field hidden" id="customRetWrap">
+              <label for="customRetAmt">Custom GPF / PF Amount (₹)</label>
+              <input type="number" id="customRetAmt" value="3000" min="0" step="100">
+            </div>
+            <div class="field">
+              <label for="profTax">Professional Tax (₹ / Month)</label>
+              <input type="number" id="profTax" value="200" min="0" step="25">
+              <div class="mini-chips">
+                <button type="button" class="mini-chip" data-target="profTax" data-val="0">₹0</button>
+                <button type="button" class="mini-chip" data-target="profTax" data-val="125">₹125</button>
+                <button type="button" class="mini-chip" data-target="profTax" data-val="200">₹200</button>
+                <button type="button" class="mini-chip" data-target="profTax" data-val="300">₹300 (Mar)</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="incomeTax">Monthly Income Tax / TDS (₹)</label>
+              <input type="number" id="incomeTax" value="0" min="0" step="100">
+            </div>
+            <div class="field">
+              <label for="otherDed">Other Deductions (GIS / Quarter / Loan ₹)</label>
+              <input type="number" id="otherDed" value="0" min="0" step="50">
+            </div>
+          </div>
+        </div>
+
+        <div id="salError" class="error-msg"></div>
+
+        <div id="salResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated Monthly Net In-Hand Salary</div>
+            <div class="highlight-value" id="netSalaryVal">₹0</div>
+            <div class="highlight-sub" id="grossDedSub">Gross: ₹0 • Total Deductions: ₹0</div>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-bar">
+              <div class="ratio-net" id="barNet" style="width:88%;"></div>
+              <div class="ratio-ded" id="barDed" style="width:12%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span><span class="dot" style="background:#16a34a;"></span>Net In-Hand: <strong id="netPctText">0%</strong></span>
+              <span><span class="dot" style="background:#f59e0b;"></span>Total Deductions: <strong id="dedPctText">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="result-grid" id="salResultGrid"></div>
+
+          <!-- PAYSLIP TABLE -->
+          <div class="payslip-box">
+            <div class="payslip-header">
+              <span>Monthly Pay Slip Breakdown (Rounded to Nearest ₹)</span>
+              <span id="slipNetBadge" style="color:#166534;">Net: ₹0</span>
+            </div>
+            <div class="payslip-cols">
+              <div class="payslip-col">
+                <h3>Earnings</h3>
+                <div id="slipEarnings"></div>
+              </div>
+              <div class="payslip-col">
+                <h3>Deductions</h3>
+                <div id="slipDeductions"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DA HIKE & ARREAR ESTIMATOR -->
+      <div id="arrearSection" class="hidden">
+        <div class="group-card">
+          <div class="group-heading">Estimate DA Hike &amp; Arrears</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="arrBasic">Basic Pay (₹)</label>
+              <input type="number" id="arrBasic" value="25500" min="0" step="100">
+            </div>
+            <div class="field">
+              <label for="arrMonths">Number of Arrear Months</label>
+              <input type="number" id="arrMonths" value="4" min="1" max="36" step="1">
+            </div>
+            <div class="field">
+              <label for="arrOldDa">Existing / Old DA (%)</label>
+              <input type="number" id="arrOldDa" value="63" min="0" max="200" step="1">
+            </div>
+            <div class="field">
+              <label for="arrNewDa">Revised / New DA (%)</label>
+              <input type="number" id="arrNewDa" value="68" min="0" max="200" step="1">
+            </div>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="arrNpsCheck" checked>
+            Deduct 10% Employee NPS on DA Increase &amp; Arrears
+          </label>
+        </div>
+
+        <div id="arrError" class="error-msg"></div>
+
+        <div id="arrResultsWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label" id="arrBannerLabel">Estimated Net Arrear In-Hand</div>
+            <div class="highlight-value" id="arrNetValue">₹0</div>
+            <div class="highlight-sub" id="arrSubText">Monthly Net Hike: +₹0/month</div>
+          </div>
+          <div class="result-grid" id="arrResultGrid"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+        <button type="button" class="btn btn-secondary" id="printBtn">Print Pay Slip</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Standard Salary, DA, HRA &amp; NPS Reference</h2>
+      <ul>
+        <li><strong>Dearness Allowance (DA):</strong> Calculated as a percentage of Basic Pay (<code>DA = Basic Pay × DA% ÷ 100</code>). Both Central Government and Odisha State Government revised DA to <strong>63%</strong> effective 1 July 2026; you can edit the DA% box anytime for future revisions or pay commissions.</li>
+        <li><strong>Odisha State Govt HRA Slabs (ORSP):</strong> <strong>16%</strong> in Municipal Corporations (Bhubaneswar, Cuttack, Berhampur, Rourkela, Sambalpur), <strong>12%</strong> in designated District Hqrs &amp; Municipalities (such as Puri, Balasore, Baripada, Bhadrak, Jatni, Paradeep), <strong>8%</strong> in other District Hqrs/Municipalities, <strong>4%</strong> in other areas, and <strong>0%</strong> if occupying Government quarters.</li>
+        <li><strong>Central Govt 7th CPC HRA Slabs (DA ≥ 50%):</strong> <strong>30%</strong> (X-Class cities), <strong>20%</strong> (Y-Class cities), and <strong>10%</strong> (Z-Class cities).</li>
+        <li><strong>NPS Contribution:</strong> Under NPS, the employee contributes <strong>10% of (Basic Pay + DA)</strong>, deducted from Gross Salary, while the Government contributes an additional <strong>14% of (Basic Pay + DA)</strong> directly into the employee's NPS account.</li>
+        <li><strong>Odisha Professional Tax (PT):</strong> Typically NIL up to ₹13,304/month, ₹125/month for ₹13,305–₹25,000, and ₹200/month for 11 months (₹300 in the 12th month) above ₹25,000/month.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Note:</strong> Pay rules, allowances (such as Transport Allowance, GIS, Health Scheme, or Festival Advance recoveries), and Income Tax/TDS depend on your exact pay matrix, service cadre, and chosen tax regime. Always cross-check final figures with your DDO or official salary slip.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is Employer NPS (14%) deducted from my Gross Salary?</summary>
+        <p>No. Only your <strong>10% employee share</strong> of (Basic + DA) is deducted from Gross Salary. The 14% Government/Employer contribution is paid over and above your Gross Pay into your PRAN/NPS corpus.</p>
+      </details>
+      <details>
+        <summary>How is HRA calculated—on Basic Pay or on (Basic + DA)?</summary>
+        <p>Under both Central 7th CPC and Odisha ORSP rules, HRA is calculated strictly on <strong>Basic Pay</strong> (<code>Basic Pay × HRA% ÷ 100</code>), not on DA.</p>
+      </details>
+      <details>
+        <summary>Is my salary information stored anywhere?</summary>
+        <p>No. All calculations happen locally in your browser—none of your salary figures or deductions are sent to any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabSalary = document.getElementById("tabSalary");
+    const tabArrear = document.getElementById("tabArrear");
+    const salarySection = document.getElementById("salarySection");
+    const arrearSection = document.getElementById("arrearSection");
+    let activeTab = "salary";
+
+    // Salary elements
+    const salPresets = document.querySelectorAll("#salPresets .preset-btn");
+    const miniChips = document.querySelectorAll(".mini-chip");
+    const basicPay = document.getElementById("basicPay");
+    const daRate = document.getElementById("daRate");
+    const hraRate = document.getElementById("hraRate");
+    const otherAllow = document.getElementById("otherAllow");
+    const retType = document.getElementById("retType");
+    const customRetWrap = document.getElementById("customRetWrap");
+    const customRetAmt = document.getElementById("customRetAmt");
+    const profTax = document.getElementById("profTax");
+    const incomeTax = document.getElementById("incomeTax");
+    const otherDed = document.getElementById("otherDed");
+
+    const salError = document.getElementById("salError");
+    const salResultsWrap = document.getElementById("salResultsWrap");
+    const netSalaryVal = document.getElementById("netSalaryVal");
+    const grossDedSub = document.getElementById("grossDedSub");
+    const barNet = document.getElementById("barNet");
+    const barDed = document.getElementById("barDed");
+    const netPctText = document.getElementById("netPctText");
+    const dedPctText = document.getElementById("dedPctText");
+    const salResultGrid = document.getElementById("salResultGrid");
+    const slipNetBadge = document.getElementById("slipNetBadge");
+    const slipEarnings = document.getElementById("slipEarnings");
+    const slipDeductions = document.getElementById("slipDeductions");
+
+    // Arrear elements
+    const arrBasic = document.getElementById("arrBasic");
+    const arrMonths = document.getElementById("arrMonths");
+    const arrOldDa = document.getElementById("arrOldDa");
+    const arrNewDa = document.getElementById("arrNewDa");
+    const arrNpsCheck = document.getElementById("arrNpsCheck");
+    const arrError = document.getElementById("arrError");
+    const arrResultsWrap = document.getElementById("arrResultsWrap");
+    const arrBannerLabel = document.getElementById("arrBannerLabel");
+    const arrNetValue = document.getElementById("arrNetValue");
+    const arrSubText = document.getElementById("arrSubText");
+    const arrResultGrid = document.getElementById("arrResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num) {
+      if (!isFinite(num)) return "₹0";
+      const sign = num < 0 ? "−" : "";
+      return sign + "₹" + Math.abs(Math.round(num)).toLocaleString("en-IN");
+    }
+
+    // Tab switching
+    tabSalary.addEventListener("click", () => {
+      activeTab = "salary";
+      tabSalary.classList.add("active");
+      tabArrear.classList.remove("active");
+      salarySection.classList.remove("hidden");
+      arrearSection.classList.add("hidden");
+      printBtn.classList.remove("hidden");
+      calculateSalary();
+    });
+
+    tabArrear.addEventListener("click", () => {
+      activeTab = "arrear";
+      tabArrear.classList.add("active");
+      tabSalary.classList.remove("active");
+      arrearSection.classList.remove("hidden");
+      salarySection.classList.add("hidden");
+      printBtn.classList.add("hidden");
+      arrBasic.value = basicPay.value || "25500";
+      calculateArrear();
+    });
+
+    // Monthly Salary Calculation
+    function calculateSalary() {
+      const basic = parseFloat(basicPay.value);
+      const daPct = parseFloat(daRate.value);
+      const hraPct = parseFloat(hraRate.value);
+      const otherA = parseFloat(otherAllow.value) || 0;
+      const pt = parseFloat(profTax.value) || 0;
+      const it = parseFloat(incomeTax.value) || 0;
+      const otherD = parseFloat(otherDed.value) || 0;
+      const rMode = retType.value;
+
+      customRetWrap.classList.toggle("hidden", rMode !== "custom");
+
+      if (
+        isNaN(basic) || basic < 0 ||
+        isNaN(daPct) || daPct < 0 ||
+        isNaN(hraPct) || hraPct < 0 ||
+        otherA < 0 || pt < 0 || it < 0 || otherD < 0
+      ) {
+        salError.textContent = "Please enter valid non-negative values for salary, percentages, and deductions.";
+        salError.style.display = "block";
+        salResultsWrap.style.display = "none";
+        return;
+      }
+
+      salError.style.display = "none";
+      salResultsWrap.style.display = "block";
+
+      const basicRounded = Math.round(basic);
+      const daAmt = Math.round(basic * (daPct / 100));
+      const hraAmt = Math.round(basic * (hraPct / 100));
+      const otherAllowRounded = Math.round(otherA);
+      const gross = basicRounded + daAmt + hraAmt + otherAllowRounded;
+
+      let retDed = 0;
+      let retLabel = "NPS / PF";
+      let govtNps = 0;
+
+      if (rMode === "nps") {
+        retDed = Math.round((basicRounded + daAmt) * 0.10);
+        govtNps = Math.round((basicRounded + daAmt) * 0.14);
+        retLabel = "Employee NPS (10% of Basic+DA)";
+      } else if (rMode === "epf") {
+        retDed = Math.round(basicRounded * 0.12);
+        retLabel = "Employee EPF (12% of Basic)";
+      } else if (rMode === "custom") {
+        retDed = Math.max(0, Math.round(parseFloat(customRetAmt.value) || 0));
+        retLabel = "GPF / Custom PF";
+      } else {
+        retDed = 0;
+        retLabel = "PF / NPS";
+      }
+
+      const ptRounded = Math.round(pt);
+      const itRounded = Math.round(it);
+      const otherDedRounded = Math.round(otherD);
+      const totalDed = retDed + ptRounded + itRounded + otherDedRounded;
+      const net = gross - totalDed;
+
+      const netPct = gross > 0 ? Math.max(0, Math.min(100, (net / gross) * 100)) : 0;
+      const dedPct = gross > 0 ? Math.max(0, Math.min(100, (totalDed / gross) * 100)) : 0;
+
+      netSalaryVal.textContent = formatINR(net);
+      grossDedSub.textContent = `Gross Salary: ${formatINR(gross)} • Total Deductions: ${formatINR(totalDed)}`;
+      slipNetBadge.textContent = `Net In-Hand: ${formatINR(net)}`;
+
+      barNet.style.width = `${netPct.toFixed(1)}%`;
+      barDed.style.width = `${(100 - netPct).toFixed(1)}%`;
+      netPctText.textContent = `${netPct.toFixed(1)}%`;
+      dedPctText.textContent = `${dedPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Gross Monthly Salary", value: formatINR(gross) },
+        { label: `DA Amount (${daPct}%)`, value: formatINR(daAmt) },
+        { label: `HRA Amount (${hraPct}%)`, value: formatINR(hraAmt) },
+        { label: "Total Monthly Deductions", value: formatINR(totalDed) },
+        { label: "Annual Gross Salary (×12)", value: formatINR(gross * 12) },
+        { label: "Annual Net In-Hand (×12)", value: formatINR(net * 12) }
+      ];
+
+      if (rMode === "nps") {
+        items.push({ label: "Govt/Employer NPS (14% Extra)", value: formatINR(govtNps) });
+        items.push({ label: "Total Monthly NPS Deposit", value: formatINR(retDed + govtNps) });
+      }
+
+      salResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+
+      // Pay Slip Breakdown
+      const earnRows = [
+        { label: "Basic Pay", val: basicRounded },
+        { label: `DA (${daPct}%)`, val: daAmt },
+        { label: `HRA (${hraPct}%)`, val: hraAmt }
+      ];
+      if (otherAllowRounded > 0) {
+        earnRows.push({ label: "Other Allowances", val: otherAllowRounded });
+      }
+
+      const dedRows = [];
+      if (rMode !== "none") {
+        dedRows.push({ label: retLabel, val: retDed });
+      }
+      dedRows.push({ label: "Professional Tax", val: ptRounded });
+      if (itRounded > 0) {
+        dedRows.push({ label: "Income Tax / TDS", val: itRounded });
+      }
+      if (otherDedRounded > 0) {
+        dedRows.push({ label: "Other Deductions", val: otherDedRounded });
+      }
+
+      slipEarnings.innerHTML =
+        earnRows.map(r => `<div class="slip-row"><span>${r.label}</span><span>${formatINR(r.val)}</span></div>`).join("") +
+        `<div class="slip-row total"><span>Gross Earnings</span><span>${formatINR(gross)}</span></div>`;
+
+      slipDeductions.innerHTML =
+        dedRows.map(r => `<div class="slip-row"><span>${r.label}</span><span>${formatINR(r.val)}</span></div>`).join("") +
+        `<div class="slip-row total"><span>Total Deductions</span><span>${formatINR(totalDed)}</span></div>`;
+    }
+
+    // DA Hike & Arrear Calculation
+    function calculateArrear() {
+      const basic = parseFloat(arrBasic.value);
+      const months = parseInt(arrMonths.value, 10);
+      const oldPct = parseFloat(arrOldDa.value);
+      const newPct = parseFloat(arrNewDa.value);
+      const applyNps = arrNpsCheck.checked;
+
+      if (
+        isNaN(basic) || basic <= 0 ||
+        isNaN(months) || months < 1 || months > 60 ||
+        isNaN(oldPct) || oldPct < 0 ||
+        isNaN(newPct) || newPct < 0
+      ) {
+        arrError.textContent = "Please enter valid values (Basic Pay > 0, Months 1–60, valid DA percentages).";
+        arrError.style.display = "block";
+        arrResultsWrap.style.display = "none";
+        return;
+      }
+
+      if (newPct <= oldPct) {
+        arrError.textContent = "New DA (%) must be higher than Old DA (%) to estimate a DA hike and arrear.";
+        arrError.style.display = "block";
+        arrResultsWrap.style.display = "none";
+        return;
+      }
+
+      arrError.style.display = "none";
+      arrResultsWrap.style.display = "block";
+
+      const hikePct = Number((newPct - oldPct).toFixed(2));
+      const oldDaAmt = Math.round(basic * (oldPct / 100));
+      const newDaAmt = Math.round(basic * (newPct / 100));
+      const monthlyGrossHike = newDaAmt - oldDaAmt;
+      const monthlyNps = applyNps ? Math.round(monthlyGrossHike * 0.10) : 0;
+      const monthlyNetHike = monthlyGrossHike - monthlyNps;
+
+      const grossArrear = monthlyGrossHike * months;
+      const arrearNps = applyNps ? Math.round(grossArrear * 0.10) : 0;
+      const netArrear = grossArrear - arrearNps;
+
+      arrBannerLabel.textContent = `Estimated Net Arrear for ${months} ${months === 1 ? "Month" : "Months"} (+${hikePct}% DA)`;
+      arrNetValue.textContent = formatINR(netArrear);
+      arrSubText.textContent = `Monthly Net Salary Increase: +${formatINR(monthlyNetHike)} / month`;
+
+      const items = [
+        { label: `Old DA (${oldPct}%)`, value: formatINR(oldDaAmt) },
+        { label: `New DA (${newPct}%)`, value: formatINR(newDaAmt) },
+        { label: `Monthly Gross Hike (+${hikePct}%)`, value: `+${formatINR(monthlyGrossHike)}` },
+        { label: `Gross Arrears (${months} mos)`, value: formatINR(grossArrear) }
+      ];
+
+      if (applyNps) {
+        items.push({ label: "10% Employee NPS on Arrears", value: `− ${formatINR(arrearNps)}` });
+        items.push({ label: "Net Arrears In-Hand", value: formatINR(netArrear) });
+      } else {
+        items.push({ label: "Annual Extra Gross (×12)", value: formatINR(monthlyGrossHike * 12) });
+      }
+
+      arrResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Presets
+    salPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        salPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        basicPay.value = btn.dataset.basic;
+        daRate.value = btn.dataset.da;
+        hraRate.value = btn.dataset.hra;
+        otherAllow.value = btn.dataset.other;
+        retType.value = btn.dataset.ret;
+        profTax.value = btn.dataset.pt;
+        incomeTax.value = "0";
+        otherDed.value = "0";
+        calculateSalary();
+      });
+    });
+
+    // Quick Mini Chips
+    miniChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        const target = document.getElementById(chip.dataset.target);
+        if (target) {
+          target.value = chip.dataset.val;
+          salPresets.forEach(b => b.classList.remove("active"));
+          calculateSalary();
+        }
+      });
+    });
+
+    // Input Listeners
+    [basicPay, daRate, hraRate, otherAllow, retType, customRetAmt, profTax, incomeTax, otherDed].forEach(el => {
+      el.addEventListener("input", () => {
+        salPresets.forEach(b => b.classList.remove("active"));
+        calculateSalary();
+      });
+    });
+
+    [arrBasic, arrMonths, arrOldDa, arrNewDa, arrNpsCheck].forEach(el => {
+      el.addEventListener("input", calculateArrear);
+    });
+
+    // Copy Button
+    copyBtn.addEventListener("click", () => {
+      let lines = [];
+      if (activeTab === "salary") {
+        lines.push("DailyFixBox Monthly Salary Summary:");
+        lines.push(`- Net In-Hand Salary: ${netSalaryVal.textContent}`);
+        lines.push(`- ${grossDedSub.textContent}`);
+        salResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      } else {
+        lines.push("DailyFixBox DA Hike & Arrear Estimate:");
+        lines.push(`- ${arrBannerLabel.textContent}: ${arrNetValue.textContent}`);
+        lines.push(`- ${arrSubText.textContent}`);
+        arrResultGrid.querySelectorAll(".result-item").forEach(item => {
+          lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+        });
+      }
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Summary"), 1800);
+      });
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "salary") {
+        salPresets[0].click();
+      } else {
+        arrBasic.value = "25500";
+        arrMonths.value = "4";
+        arrOldDa.value = "63";
+        arrNewDa.value = "68";
+        arrNpsCheck.checked = true;
+        calculateArrear();
+      }
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    calculateSalary();
+    calculateArrear();
+  </script>
+
+</body>
+</html>
