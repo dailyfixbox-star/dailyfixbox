@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dailyfixbox.pages.dev/sitemap.xml
+Sitemap: https://dailyfixbox.dailyfixbox.workers.dev/sitemap.xml
