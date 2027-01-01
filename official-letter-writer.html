@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Letter, Leave Application &amp; Email Writer (English &amp; Odia) | DailyFixBox</title>
+  <meta name="description" content="Write clean official letters, leave applications, and professional emails in English or Odia. Works offline with instant templates plus optional AI polish via Cloudflare Worker, with Word (.doc) and A4 PDF print export.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .container.writer-container {
+      max-width: 1200px;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.91rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mini-btn.primary-mini {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .mini-btn.primary-mini:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    /* AI Config Drawer */
+    .config-drawer {
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .config-drawer.open {
+      display: block;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .form-card,
+    .output-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .section-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .field textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: #ffffff;
+      resize: vertical;
+    }
+
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .subject-bar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .subject-bar.show {
+      display: flex;
+    }
+
+    .subject-bar label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .subject-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 2px 4px;
+      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+    }
+
+    .subject-bar input:focus {
+      outline: none;
+    }
+
+    #draftOutput {
+      width: 100%;
+      min-height: 460px;
+      padding: 22px 24px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Noto Sans Oriya", "Nirmala UI", "Segoe UI", Georgia, serif;
+      font-size: 0.98rem;
+      line-height: 1.72;
+      resize: vertical;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    #draftOutput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ai-badge {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-ai {
+      background: #7c3aed;
+    }
+
+    .btn-ai:hover:not(:disabled) {
+      background: #6d28d9;
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Hidden clean print container */
+    #printSheet {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid,
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tab-bar,
+      .input-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      #draftOutput {
+        padding: 16px;
+        min-height: 360px;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 18mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      header,
+      footer,
+      .breadcrumb,
+      .hero,
+      .tool-box,
+      .info-section {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        white-space: pre-wrap;
+        font-family: "Noto Sans Oriya", "Nirmala UI", "Times New Roman", serif;
+        font-size: 12pt;
+        line-height: 1.65;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container writer-container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Official Letter, Leave Application &amp; Email Writer
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 18px; max-width: 100%;">
+      <h1>Official Letter, Leave Application &amp; Email Writer</h1>
+      <p style="margin-bottom:0;">Draft properly formatted Leave Applications, Office Letters, and Professional Emails in <strong>English</strong> or <strong>Odia (ଓଡ଼ିଆ)</strong>—instantly offline with smart templates, or polished with optional AI assistance.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- CATEGORY TABS -->
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-cat="leave">Leave Application</button>
+        <button type="button" class="tab-btn" data-cat="official">Official Letter / Request</button>
+        <button type="button" class="tab-btn" data-cat="email">Professional Email</button>
+      </div>
+
+      <!-- LANGUAGE + TONE + AI CONFIG STRIP -->
+      <div class="top-strip">
+        <div class="seg-group" role="group" aria-label="Document language">
+          <button type="button" class="seg-btn active" id="langEnBtn">English</button>
+          <button type="button" class="seg-btn" id="langOrBtn">ଓଡ଼ିଆ (Odia)</button>
+        </div>
+
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+          <label for="toneSelect" style="font-size:0.83rem; font-weight:700; color:var(--muted);">Tone:</label>
+          <select id="toneSelect" style="width:auto; padding:6px 10px; font-size:0.84rem; font-weight:600;">
+            <option value="formal" selected>Formal / Official</option>
+            <option value="polite">Polite &amp; Respectful</option>
+            <option value="crisp">Short &amp; Crisp</option>
+          </select>
+          <button type="button" class="mini-btn" id="toggleConfigBtn">AI Worker Setup (Optional)</button>
+        </div>
+      </div>
+
+      <!-- OPTIONAL CLOUDFLARE WORKER / AI SETUP DRAWER -->
+      <div class="config-drawer" id="configDrawer">
+        <div class="config-grid">
+          <div class="field">
+            <label for="workerUrlInput">Cloudflare Worker URL (Shared with AI Assistant)</label>
+            <input type="url" id="workerUrlInput" placeholder="https://dailyfixbox-ai.yourname.workers.dev/api/ai-chat">
+            <span class="hint-small">Instant Templates work completely offline. Connect your Worker only if you want AI Polish / Custom AI Writing.</span>
+          </div>
+          <div class="field">
+            <label for="directKeyInput">Optional: Local Test Gemini Key (Browser Session Only)</label>
+            <input type="password" id="directKeyInput" placeholder="Leave blank on live site">
+            <span class="hint-small">Used only for your private local testing; never hardcode API keys in public HTML.</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="mini-btn primary-mini" id="saveConfigBtn">Save AI Setup</button>
+          <button type="button" class="mini-btn" id="closeConfigBtn">Close</button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC QUICK PRESETS -->
+      <div class="preset-group" id="presetGroup"></div>
+
+      <div id="errBox" class="error-msg"></div>
+
+      <div class="workspace-grid">
+        <!-- ==================== LEFT: DETAILS FORM ==================== -->
+        <div class="form-card">
+          <div class="section-heading">
+            <span>1. Enter Application / Letter Details</span>
+            <button type="button" class="mini-btn" id="loadSampleBtn">Fill Sample</button>
+          </div>
+
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="docSubType">Document Purpose</label>
+              <select id="docSubType"></select>
+            </div>
+            <div class="field">
+              <label for="fDate">Date</label>
+              <input type="date" id="fDate">
+            </div>
+            <div class="field">
+              <label for="fToTitle" id="lblToTitle">Recipient Designation / Name</label>
+              <input type="text" id="fToTitle" placeholder="e.g., The Registrar / The Branch Manager">
+            </div>
+            <div class="field">
+              <label for="fToOrg" id="lblToOrg">Office / Organization / Place</label>
+              <input type="text" id="fToOrg" placeholder="e.g., Office Name, Puri, Odisha">
+            </div>
+            <div class="field">
+              <label for="fFromName">Your Full Name</label>
+              <input type="text" id="fFromName" placeholder="e.g., Rajesh Kumar Das">
+            </div>
+            <div class="field">
+              <label for="fFromRole">Your Designation / Class / Account No.</label>
+              <input type="text" id="fFromRole" placeholder="e.g., Junior Assistant / Student / A/c No.">
+            </div>
+          </div>
+
+          <!-- LEAVE-SPECIFIC FIELDS -->
+          <div class="input-grid-2" id="leaveFieldsWrap" style="margin-top:11px;">
+            <div class="field">
+              <label for="fFromDate">Leave From Date</label>
+              <input type="date" id="fFromDate">
+            </div>
+            <div class="field">
+              <label for="fToDate">Leave To Date</label>
+              <input type="date" id="fToDate">
+            </div>
+          </div>
+
+          <!-- ADVANCE / OFFICIAL EXTRA FIELD -->
+          <div class="input-grid-2 hidden" id="amountFieldWrap" style="margin-top:11px;">
+            <div class="field">
+              <label for="fAmount">Estimated Amount / Ref. No. (Optional)</label>
+              <input type="text" id="fAmount" placeholder="e.g., ₹5,000 or Ref No. 123">
+            </div>
+            <div class="field">
+              <label for="fThrough">Through Proper Channel (Optional)</label>
+              <input type="text" id="fThrough" placeholder="e.g., Head of Department / Accounts Officer">
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:11px;">
+            <label for="fContact">Mobile Number / Email (Optional)</label>
+            <input type="text" id="fContact" placeholder="e.g., +91 98765 43210">
+          </div>
+
+          <div class="field" style="margin-top:11px;">
+            <label for="fReason">Reason / Key Points / Custom Instructions</label>
+            <textarea id="fReason" placeholder="Write the exact reason or key points you want included (e.g., urgent family work at home, fever &amp; doctor advised 3 days rest, or purchase of office items)..."></textarea>
+            <span class="hint-small">Instant Draft uses these points directly. Click <strong>Polish with AI</strong> to rewrite naturally in polished English or Odia.</span>
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button type="button" class="btn" id="genInstantBtn">Generate Instant Draft</button>
+            <button type="button" class="btn btn-ai" id="aiPolishBtn">Polish / Rewrite with AI</button>
+          </div>
+        </div>
+
+        <!-- ==================== RIGHT: LIVE EDITABLE DOCUMENT ==================== -->
+        <div class="output-card">
+          <div class="section-heading">
+            <span>2. Ready-to-Use Draft (Editable)</span>
+            <span class="ai-badge" id="draftModeBadge">Instant Offline Draft</span>
+          </div>
+
+          <!-- EMAIL SUBJECT STRIP -->
+          <div class="subject-bar" id="subjectBar">
+            <label for="emailSubject">Subject:</label>
+            <input type="text" id="emailSubject" placeholder="Email subject line...">
+            <button type="button" class="mini-btn" id="copySubjectBtn">Copy Subject</button>
+          </div>
+
+          <textarea id="draftOutput" spellcheck="true" aria-label="Generated letter or email draft"></textarea>
+
+          <div class="output-meta">
+            <span id="draftStats">0 words &bull; 0 characters</span>
+            <span>You can edit any word directly above before copying or downloading</span>
+          </div>
+
+          <div class="actions" style="margin-top:0;">
+            <button type="button" class="btn btn-success" id="copyDraftBtn">Copy Draft</button>
+            <button type="button" class="btn" id="downloadDocBtn">Download Word (.DOC)</button>
+            <button type="button" class="btn btn-secondary" id="downloadTxtBtn">Download .TXT</button>
+            <button type="button" class="btn btn-secondary" id="printPdfBtn">Print / Save PDF</button>
+          </div>
+          <div id="statusNote" class="status-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Tips for Clean Official Applications &amp; Emails</h2>
+      <ul>
+        <li><strong>Instant Offline Mode vs. AI Polish:</strong> The <strong>Generate Instant Draft</strong> button creates a structured, ready-to-print English or Odia letter locally inside your browser without needing any API key. If you have connected your Cloudflare Worker, <strong>Polish / Rewrite with AI</strong> refines wording for complex or custom situations.</li>
+        <li><strong>Printing Official Letters on A4:</strong> Click <strong>Print / Save PDF</strong> to print only the formatted letter on a clean A4 page without website menus or footers, or click <strong>Download Word (.DOC)</strong> to add your office letterhead or logo in Microsoft Word.</li>
+        <li><strong>Need to Convert Your Odia Letter to Akruti Font for DTP?</strong> Copy the Odia Unicode draft from above and paste it into our <a href="odia-unicode-akruti.html" style="color:var(--primary); font-weight:700;">Odia Unicode &harr; Akruti Converter</a>.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Review &amp; Privacy Note:</strong> Always verify names, dates, reference numbers, and official rules before submitting any formal letter or email. Instant drafts remain entirely inside your browser; when using the optional AI Polish button, only the fields you enter are sent to your configured Worker / Gemini endpoint. Avoid entering sensitive passwords, PINs, or confidential ID numbers.
+      </div>
+    </section>
+  </main>
+
+  <!-- CLEAN A4 PRINT LAYER -->
+  <div id="printSheet"></div>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CFG_KEY = "dailyfixbox_ai_config_v1";
+    const SESSION_API_KEY = "dailyfixbox_temp_gemini_key";
+    const DEFAULT_WORKER_URL = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat
+";
+
+    // DOM Elements
+    const catBtns = document.querySelectorAll(".tab-bar .tab-btn");
+    const langEnBtn = document.getElementById("langEnBtn");
+    const langOrBtn = document.getElementById("langOrBtn");
+    const toneSelect = document.getElementById("toneSelect");
+    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+    const configDrawer = document.getElementById("configDrawer");
+    const workerUrlInput = document.getElementById("workerUrlInput");
+    const directKeyInput = document.getElementById("directKeyInput");
+    const saveConfigBtn = document.getElementById("saveConfigBtn");
+    const closeConfigBtn = document.getElementById("closeConfigBtn");
+
+    const presetGroup = document.getElementById("presetGroup");
+    const errBox = document.getElementById("errBox");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+
+    const docSubType = document.getElementById("docSubType");
+    const fDate = document.getElementById("fDate");
+    const lblToTitle = document.getElementById("lblToTitle");
+    const lblToOrg = document.getElementById("lblToOrg");
+    const fToTitle = document.getElementById("fToTitle");
+    const fToOrg = document.getElementById("fToOrg");
+    const fFromName = document.getElementById("fFromName");
+    const fFromRole = document.getElementById("fFromRole");
+    const leaveFieldsWrap = document.getElementById("leaveFieldsWrap");
+    const fFromDate = document.getElementById("fFromDate");
+    const fToDate = document.getElementById("fToDate");
+    const amountFieldWrap = document.getElementById("amountFieldWrap");
+    const fAmount = document.getElementById("fAmount");
+    const fThrough = document.getElementById("fThrough");
+    const fContact = document.getElementById("fContact");
+    const fReason = document.getElementById("fReason");
+
+    const genInstantBtn = document.getElementById("genInstantBtn");
+    const aiPolishBtn = document.getElementById("aiPolishBtn");
+    const draftModeBadge = document.getElementById("draftModeBadge");
+    const subjectBar = document.getElementById("subjectBar");
+    const emailSubject = document.getElementById("emailSubject");
+    const copySubjectBtn = document.getElementById("copySubjectBtn");
+    const draftOutput = document.getElementById("draftOutput");
+    const draftStats = document.getElementById("draftStats");
+    const copyDraftBtn = document.getElementById("copyDraftBtn");
+    const downloadDocBtn = document.getElementById("downloadDocBtn");
+    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+    const printPdfBtn = document.getElementById("printPdfBtn");
+    const statusNote = document.getElementById("statusNote");
+    const printSheet = document.getElementById("printSheet");
+
+    let activeCat = "leave"; // "leave" | "official" | "email"
+    let activeLang = "en";   // "en" | "or"
+    let workerUrl = DEFAULT_WORKER_URL;
+    let isBusy = false;
+
+    const SUBTYPES = {
+      leave: [
+        { id: "casual", en: "Casual Leave (CL) Application", or: "ଆକସ୍ମିକ ଛୁଟି (CL) ଦରଖାସ୍ତ" },
+        { id: "medical", en: "Medical / Sick Leave Application", or: "ଅସୁସ୍ଥତା / ଚିକିତ୍ସା ଜନିତ ଛୁଟି ଦରଖାସ୍ତ" },
+        { id: "earned", en: "Earned / Personal Leave Application", or: "ବ୍ୟକ୍ତିଗତ / ଅର୍ଜିତ ଛୁଟି (EL) ଦରଖାସ୍ତ" },
+        { id: "student", en: "Student School / College Leave", or: "ଛାତ୍ରଛାତ୍ରୀ ଛୁଟି ଦରଖାସ୍ତ" }
+      ],
+      official: [
+        { id: "advance", en: "Advance / Purchase Sanction Request", or: "ଅଗ୍ରିମ ଟଙ୍କା / କ୍ରୟ ଅନୁମତି ଦରଖାସ୍ତ" },
+        { id: "noc", en: "Experience Certificate / NOC Request", or: "ଅଭିଜ୍ଞତା ପ୍ରମାଣପତ୍ର / NOC ଆବେଦନ" },
+        { id: "bank", en: "Bank KYC / Mobile Number Update", or: "ବ୍ୟାଙ୍କ୍ KYC / ମୋବାଇଲ୍ ନମ୍ବର୍ ଅପଡେଟ୍" },
+        { id: "grievance", en: "Public Grievance / General Official Request", or: "ସାଧାରଣ ଅଭିଯୋଗ / ସରକାରୀ ଆବେଦନ" }
+      ],
+      email: [
+        { id: "leave_email", en: "Leave Request Email to Manager/Office", or: "ଛୁଟି ଅନୁରୋଧ ଇମେଲ୍" },
+        { id: "followup", en: "Polite Status Follow-Up Email", or: "ଅନୁସନ୍ଧାନ / ଫଲୋ-ଅପ୍ ଇମେଲ୍" },
+        { id: "job", en: "Job Application / Resume Email", or: "ଚାକିରି ଆବେଦନ ଇମେଲ୍" },
+        { id: "general_email", en: "Official Submission / Document Email", or: "ଡକ୍ୟୁମେଣ୍ଟ୍ ଦାଖଲ / ଅଫିସ୍ ଇମେଲ୍" }
+      ]
+    };
+
+    const ODIA_DIGITS = ["୦", "୧", "୨", "୩", "୪", "୫", "୬", "୭", "୮", "୯"];
+    function toOdiaDigits(str) {
+      return String(str).replace(/[0-9]/g, d => ODIA_DIGITS[Number(d)]);
+    }
+
+    function formatDateHuman(isoDate, lang) {
+      if (!isoDate) return lang === "or" ? "___________" : "___________";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      if (!y || !m || !d) return isoDate;
+      if (lang === "or") {
+        return toOdiaDigits(`${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`);
+      }
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function calcInclusiveDays(fromIso, toIso) {
+      if (!fromIso || !toIso) return 1;
+      const a = new Date(fromIso + "T00:00:00");
+      const b = new Date(toIso + "T00:00:00");
+      const diff = Math.round((b - a) / 86400000) + 1;
+      return diff >= 1 ? diff : 1;
+    }
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = msg ? "block" : "none";
+    }
+
+    function updateDraftStats() {
+      const val = draftOutput.value;
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      draftStats.textContent = `${words.toLocaleString("en-IN")} words • ${val.length.toLocaleString("en-IN")} characters`;
+    }
+
+    // ==================== SAMPLES ====================
+    function applySampleForCurrentContext() {
+      const today = new Date();
+      const tomorrow = new Date(today.getTime() + 86400000);
+      const next2 = new Date(today.getTime() + 2 * 86400000);
+      const toIso = d => d.toISOString().split("T")[0];
+
+      fDate.value = toIso(today);
+      fFromDate.value = toIso(tomorrow);
+      fToDate.value = toIso(next2);
+
+      const sub = docSubType.value;
+
+      if (activeLang === "or") {
+        if (activeCat === "leave") {
+          fToTitle.value = sub === "student" ? "ମାନ୍ୟବର ପ୍ରଧାନ ଶିକ୍ଷକ / ଅଧ୍ୟକ୍ଷ" : "ମାନ୍ୟବର କୁଳସଚିବ / କାର୍ଯ୍ୟାଳୟ ମୁଖ୍ୟ";
+          fToOrg.value = sub === "student" ? "ସରକାରୀ ଉଚ୍ଚ ବିଦ୍ୟାଳୟ, ପୁରୀ" : "କାର୍ଯ୍ୟାଳୟ ନାମ, ପୁରୀ, ଓଡ଼ିଶା";
+          fFromName.value = "ରାଜେଶ କୁମାର ଦାସ";
+          fFromRole.value = sub === "student" ? "ଦଶମ ଶ୍ରେଣୀ, ରୋଲ୍ ନଂ - ୧୨" : "କନିଷ୍ଠ ସହାୟକ (Accounts)";
+          fContact.value = "୯୮୭୬୫ ୪୩୨୧୦";
+          fReason.value = sub === "medical"
+            ? "ହଠାତ୍ ଜ୍ୱର ଓ ଶାରୀରିକ ଅସୁସ୍ଥତା ହେତୁ ଡାକ୍ତର ମୋତେ ୨ ଦିନ ବିଶ୍ରାମ ନେବାକୁ ପରାମର୍ଶ ଦେଇଛନ୍ତି।"
+            : "ଘରେ ଏକ ଅତି ଜରୁରୀ ପାରିବାରିକ କାର୍ଯ୍ୟ ଥିବାରୁ ମୁଁ କାର୍ଯ୍ୟାଳୟରେ ଉପସ୍ଥିତ ରହିପାରିବି ନାହିଁ।";
+        } else if (activeCat === "official") {
+          fToTitle.value = sub === "bank" ? "ମାନ୍ୟବର ଶାଖା ପରିଚାଳକ (Branch Manager)" : "ମାନ୍ୟବର କୁଳସଚିବ / ଅଧିକାରୀ";
+          fToOrg.value = sub === "bank" ? "ଭାରତୀୟ ଷ୍ଟେଟ୍ ବ୍ୟାଙ୍କ୍, ପୁରୀ ଶାଖା" : "ସଂସ୍ଥା / କାର୍ଯ୍ୟାଳୟ ନାମ, ଓଡ଼ିଶା";
+          fFromName.value = "ରାଜେଶ କୁମାର ଦାସ";
+          fFromRole.value = sub === "bank" ? "ଖାତା ସଂଖ୍ୟା: 3045XXXXXX89" : "କାର୍ଯ୍ୟାଳୟ ସହାୟକ";
+          fAmount.value = sub === "advance" ? "₹୫,୦୦୦/-" : "";
+          fThrough.value = sub === "advance" ? "ବିଭାଗୀୟ ମୁଖ୍ୟ / ଅର୍ଥ ଅଧିକାରୀ" : "";
+          fContact.value = "୯୮୭୬୫ ୪୩୨୧୦";
+          fReason.value = sub === "advance"
+            ? "କାର୍ଯ୍ୟାଳୟ ଉଦ୍ୟାନ କାର୍ଯ୍ୟ ପାଇଁ ଫୁଲ ଚାରା, ଜୈବିକ ସାର ଓ ପରିବହନ ବାବଦକୁ ଅଗ୍ରିମ ଟଙ୍କା ଆବଶ୍ୟକ ହେଉଛି।"
+            : sub === "bank"
+            ? "ମୋର ପୁରୁଣା ମୋବାଇଲ୍ ନମ୍ବର୍ ବନ୍ଦ ହୋଇଯାଇଥିବାରୁ ନୂଆ ମୋବାଇଲ୍ ନମ୍ବର୍ ଓ KYC ତଥ୍ୟ ଖାତାରେ ଅପଡେଟ୍ କରିବାକୁ ଅନୁରୋଧ କରୁଛି।"
+            : sub === "noc"
+            ? "ଉଚ୍ଚତର ପଦବୀରେ ଆବେଦନ କରିବା ପାଇଁ ମୋତେ ଏକ ଅଭିଜ୍ଞତା ପ୍ରମାଣପତ୍ର / ଅନାପତ୍ତି ପ୍ରମାଣପତ୍ର (NOC) ପ୍ରଦାନ କରିବାକୁ ଅନୁରୋଧ।"
+            : "ଆମ ଅଞ୍ଚଳରେ ପାନୀୟ ଜଳ ଓ ରାସ୍ତା ଆଲୋକୀକରଣ ସମସ୍ୟାର ଶୀଘ୍ର ସମାଧାନ ନିମନ୍ତେ ବିନମ୍ର ଅନୁରୋଧ।";
+        } else {
+          fToTitle.value = "ମାନ୍ୟବର ଅଧିକାରୀ / ମ୍ୟାନେଜର୍";
+          fToOrg.value = "କାର୍ଯ୍ୟାଳୟ / କମ୍ପାନୀ ନାମ";
+          fFromName.value = "ରାଜେଶ କୁମାର ଦାସ";
+          fFromRole.value = "ଆକାଉଣ୍ଟସ୍ ଆସିଷ୍ଟାଣ୍ଟ";
+          fContact.value = "୯୮୭୬୫ ୪୩୨୧୦";
+          fReason.value = "ଗତ ସପ୍ତାହରେ ଦାଖଲ ହୋଇଥିବା ମାସିକ ବିଲ୍ ଓ ରିପୋର୍ଟ ର ବର୍ତ୍ତମାନ ସ୍ଥିତି ସମ୍ପର୍କରେ ଜଣାଇବାକୁ ଅନୁରୋଧ।";
+        }
+      } else {
+        if (activeCat === "leave") {
+          fToTitle.value = sub === "student" ? "The Principal / Class Teacher" : "The Registrar / Reporting Manager";
+          fToOrg.value = sub === "student" ? "Model Higher Secondary School, Puri" : "Organization / Office Name, Odisha";
+          fFromName.value = "Rajesh Kumar Das";
+          fFromRole.value = sub === "student" ? "Class XII, Roll No. 14" : "Accounts Assistant";
+          fContact.value = "+91 98765 43210";
+          fReason.value = sub === "medical"
+            ? "I am down with viral fever and my doctor has advised two days of complete bed rest."
+            : "I have to attend an urgent personal family matter at my hometown.";
+        } else if (activeCat === "official") {
+          fToTitle.value = sub === "bank" ? "The Branch Manager" : "The Registrar / Competent Authority";
+          fToOrg.value = sub === "bank" ? "State Bank of India, Puri Branch" : "Office / Institution Name, Odisha";
+          fFromName.value = "Rajesh Kumar Das";
+          fFromRole.value = sub === "bank" ? "Account No.: 3045XXXXXX89" : "Accounts Assistant";
+          fAmount.value = sub === "advance" ? "Rs. 5,000/-" : "";
+          fThrough.value = sub === "advance" ? "Comptroller of Finance / HOD" : "";
+          fContact.value = "+91 98765 43210";
+          fReason.value = sub === "advance"
+            ? "An advance amount is required for purchasing office/campus supplies and covering local transport expenses as per the attached estimate."
+            : sub === "bank"
+            ? "I request you to kindly update my new mobile number and KYC details linked to my savings bank account for SMS alerts and UPI access."
+            : sub === "noc"
+            ? "I kindly request the issuance of an Experience Certificate / No Objection Certificate (NOC) for official verification and career progression."
+            : "I am writing to respectfully bring to your attention an urgent matter requiring administrative review and necessary action.";
+        } else {
+          fToTitle.value = "Hiring Manager / Sir / Madam";
+          fToOrg.value = "Organization Name";
+          fFromName.value = "Rajesh Kumar Das";
+          fFromRole.value = "Accounts & Admin Executive";
+          fContact.value = "+91 98765 43210";
+          fReason.value = sub === "job"
+            ? "I have 2+ years of hands-on experience in accounting, GST/TDS compliance, Excel reporting, and official documentation. My resume is attached for your kind review."
+            : sub === "followup"
+            ? "I am following up regarding the sanction proposal / document submitted last week and would appreciate an update on its current status."
+            : "Please find attached the requested monthly statement and supporting vouchers for your kind review and further action.";
+        }
+      }
+
+      generateInstantDraft();
+    }
+
+    // ==================== INSTANT OFFLINE TEMPLATE ENGINE ====================
+    function generateInstantDraft() {
+      showError("");
+      const sub = docSubType.value;
+      const lang = activeLang;
+      const tone = toneSelect.value;
+
+      const dateStr = formatDateHuman(fDate.value, lang);
+      const fromD = formatDateHuman(fFromDate.value, lang);
+      const toD = formatDateHuman(fToDate.value, lang);
+      const daysCount = calcInclusiveDays(fFromDate.value, fToDate.value);
+      const daysStr = lang === "or" ? toOdiaDigits(daysCount) : String(daysCount);
+      const dateSpanEn = (fFromDate.value && fToDate.value && fFromDate.value !== fToDate.value)
+        ? `from ${fromD} to ${toD} (${daysStr} days)`
+        : `on ${fromD} (1 day)`;
+      const dateSpanOr = (fFromDate.value && fToDate.value && fFromDate.value !== fToDate.value)
+        ? `ତା ${fromD} ରିଖ ଠାରୁ ତା ${toD} ରିଖ ପର୍ଯ୍ୟନ୍ତ (${daysStr} ଦିନ)`
+        : `ତା ${fromD} ରିଖ (୧ ଦିନ)`;
+
+      const toTitle = fToTitle.value.trim() || (lang === "or" ? "ମାନ୍ୟବର ଅଧିକାରୀ" : "The Competent Authority");
+      const toOrg = fToOrg.value.trim() || (lang === "or" ? "କାର୍ଯ୍ୟାଳୟ ନାମ, ଓଡ଼ିଶା" : "Office / Organization Name");
+      const fromName = fFromName.value.trim() || (lang === "or" ? "ଆପଣଙ୍କ ନାମ" : "Your Name");
+      const fromRole = fFromRole.value.trim();
+      const amount = fAmount.value.trim();
+      const through = fThrough.value.trim();
+      const contact = fContact.value.trim();
+      const reason = fReason.value.trim();
+
+      let subject = "";
+      let body = "";
+
+      if (lang === "en") {
+        const salutation = tone === "crisp" ? "Dear Sir/Madam," : "Respected Sir/Madam,";
+        const closingLine = tone === "crisp"
+          ? "I request your kind approval for the same."
+          : "I shall remain deeply obliged for your kind consideration and approval.";
+        const signOff = activeCat === "email" ? "Warm regards," : "Yours faithfully,";
+
+        if (activeCat === "leave") {
+          const leaveNames = {
+            casual: "Casual Leave (CL)",
+            medical: "Medical / Sick Leave",
+            earned: "Earned / Personal Leave",
+            student: "Leave of Absence"
+          };
+          const lName = leaveNames[sub] || "Leave";
+          subject = `Application for ${lName} ${dateSpanEn}`;
+
+          const reasonText = reason || (sub === "medical"
+            ? "Due to sudden illness, I have been advised by my doctor to take rest."
+            : "Due to an unavoidable personal matter, I will not be able to attend duty.");
+
+          const extraLine = sub === "student"
+            ? "I assure you that I will complete all missed classwork and assignments upon returning."
+            : "I have coordinated my urgent pending tasks so that regular office work is not disrupted during my absence.";
+
+          body = `To,\n${toTitle},\n${toOrg}\n\nDate: ${dateStr}\n\nSubject: ${subject}\n\n${salutation}\n\nWith due respect, I would like to request you to kindly grant me ${lName} ${dateSpanEn}. ${reasonText}\n\n${extraLine} ${closingLine}\n\nThanking you.\n\n${signOff}\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nContact: ${contact}` : ""}`;
+        } else if (activeCat === "official") {
+          const subjMap = {
+            advance: `Request for Sanction of Advance${amount ? ` of ${amount}` : ""}`,
+            noc: "Request for Issuance of Experience Certificate / NOC",
+            bank: "Request for Updating Mobile Number & KYC Details",
+            grievance: "Request for Necessary Administrative Action"
+          };
+          subject = subjMap[sub] || "Official Application";
+          const throughBlock = through ? `\nThrough: ${through}\n` : "";
+
+          const mainPara = reason || "I am submitting this application for your kind perusal and necessary approval regarding the matter cited above.";
+          const extraOfficial = sub === "advance"
+            ? `It is respectfully requested that an advance${amount ? ` of ${amount}` : ""} may kindly be sanctioned in my favour. I undertake to submit all original vouchers and adjust the advance account promptly after completion of the work.`
+            : sub === "bank"
+            ? "I have enclosed self-attested copies of my Aadhaar/PAN card for identity verification. Kindly update my records at the earliest."
+            : "Necessary supporting documents are enclosed herewith for your kind reference.";
+
+          body = `To,\n${toTitle},\n${toOrg}${throughBlock}\nDate: ${dateStr}\n\nSubject: ${subject}\n\n${salutation}\n\nWith reference to the subject cited above, ${mainPara}\n\n${extraOfficial} ${closingLine}\n\nThanking you.\n\n${signOff}\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nContact: ${contact}` : ""}`;
+        } else {
+          // Professional Email (English)
+          const subjMap = {
+            leave_email: `Leave Request – ${fromName} (${dateSpanEn})`,
+            followup: `Follow-Up: Status Update Request – ${fromName}`,
+            job: `Application for Suitable Position – ${fromName}`,
+            general_email: `Submission of Official Document – ${fromName}`
+          };
+          subject = subjMap[sub] || `Regarding Official Matter – ${fromName}`;
+          const emailSal = toTitle && !toTitle.toLowerCase().startsWith("the ") ? `Dear ${toTitle},` : "Dear Sir/Madam,";
+          const mainPara = reason || "I hope this email finds you well. I am writing regarding the subject mentioned above and kindly request your review.";
+          const endLine = sub === "job"
+            ? "I would welcome the opportunity to discuss how my skills and background can contribute to your team. Thank you for your time and consideration."
+            : "Please let me know if any additional information is required from my end. Looking forward to your kind response.";
+
+          body = `${emailSal}\n\nI hope you are doing well.\n\n${mainPara}\n\n${endLine}\n\n${signOff}\n${fromName}${fromRole ? `\n${fromRole}` : ""}${toOrg ? `\n${toOrg}` : ""}${contact ? `\nMobile: ${contact}` : ""}`;
+        }
+      } else {
+        // ==================== ODIA TEMPLATES ====================
+        const salutation = "ମହାଶୟ / ମହାଶୟା,";
+        const closingLine = tone === "crisp"
+          ? "ଅତଏବ, ମୋର ଆବେଦନକୁ ମଞ୍ଜୁର କରିବାକୁ ବିନମ୍ର ଅନୁରୋଧ।"
+          : "ଅତଏବ, ଦୟାପୂର୍ବକ ମୋର ଏହି ଆବେଦନକୁ ସଦୟ ବିଚାର କରି ମଞ୍ଜୁର କଲେ ମୁଁ ଆପଣଙ୍କ ନିକଟରେ ଚିରକୃତଜ୍ଞ ରହିବି।";
+
+        if (activeCat === "leave") {
+          const leaveNamesOr = {
+            casual: "ଆକସ୍ମିକ ଛୁଟି (CL)",
+            medical: "ଅସୁସ୍ଥତା ଜନିତ ଛୁଟି",
+            earned: "ବ୍ୟକ୍ତିଗତ / ଅର୍ଜିତ ଛୁଟି",
+            student: "ଛୁଟି"
+          };
+          const lName = leaveNamesOr[sub] || "ଛୁଟି";
+          subject = `${lName} ମଞ୍ଜୁର ନିମନ୍ତେ ଆବେଦନ।`;
+          const reasonText = reason || "ଜରୁରୀ ବ୍ୟକ୍ତିଗତ କାରଣ ହେତୁ ମୁଁ ଉକ୍ତ ଦିନମାନଙ୍କରେ ଉପସ୍ଥିତ ରହିପାରିବି ନାହିଁ।";
+          const extraOr = sub === "student"
+            ? "ଫେରିବା ପରେ ସମସ୍ତ ଛାଡ଼ିଯାଇଥିବା ପାଠ୍ୟକ୍ରମ ପୂରଣ କରିବି ବୋଲି ପ୍ରତିଶ୍ରୁତି ଦେଉଛି।"
+            : "ମୋର ଅନୁପସ୍ଥିତିରେ କାର୍ଯ୍ୟାଳୟର ଜରୁରୀ କାର୍ଯ୍ୟ ଯେପରି ବାଧାପ୍ରାପ୍ତ ନ ହୁଏ, ସେଥିପାଇଁ ଆବଶ୍ୟକୀୟ ସମନ୍ୱୟ ରଖାଯାଇଛି।";
+
+          body = `ପ୍ରତି,\n${toTitle},\n${toOrg}\n\nତାରିଖ: ${dateStr}\n\nବିଷୟ: ${subject}\n\n${salutation}\n\nବିନୀତ ନିବେଦନ ଏହି କି ଯେ, ମୁଁ ${fromName}${fromRole ? ` (${fromRole})` : ""} ଆପଣଙ୍କୁ ଜଣାଇବାକୁ ଚାହେଁ ଯେ ${reasonText} ତେଣୁ ମୋତେ ${dateSpanOr} ପର୍ଯ୍ୟନ୍ତ ${lName} ପ୍ରଦାନ କରିବାକୁ ବିନମ୍ର ଅନୁରୋଧ କରୁଛି।\n\n${extraOr} ${closingLine}\n\nଧନ୍ୟବାଦ ସହ,\n\nଆପଣଙ୍କ ବିଶ୍ୱସ୍ତ,\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nମୋବାଇଲ୍: ${contact}` : ""}`;
+        } else if (activeCat === "official") {
+          const subjMapOr = {
+            advance: `${amount ? `${amount} ଟଙ୍କାର ` : ""}ଅଗ୍ରିମ (Advance) ମଞ୍ଜୁର ନିମନ୍ତେ ଆବେଦନ।`,
+            noc: "ଅଭିଜ୍ଞତା ପ୍ରମାଣପତ୍ର / ଅନାପତ୍ତି ପ୍ରମାଣପତ୍ର (NOC) ପ୍ରଦାନ ନିମନ୍ତେ ଆବେଦନ।",
+            bank: "ବ୍ୟାଙ୍କ୍ ଖାତାରେ ମୋବାଇଲ୍ ନମ୍ବର୍ ଓ KYC ଅପଡେଟ୍ ନିମନ୍ତେ ଆବେଦନ।",
+            grievance: "ଆବଶ୍ୟକୀୟ ପଦକ୍ଷେପ ଗ୍ରହଣ ନିମନ୍ତେ ବିନମ୍ର ନିବେଦନ।"
+          };
+          subject = subjMapOr[sub] || "ଆନୁଷ୍ଠାନିକ ଆବେଦନ ପତ୍ର।";
+          const throughBlock = through ? `\nମାଧ୍ୟମ: ${through}\n` : "";
+          const mainPara = reason || "ଉପରୋକ୍ତ ବିଷୟ ପ୍ରତି ଆପଣଙ୍କ ସଦୟ ଦୃଷ୍ଟି ଆକର୍ଷଣ ପୂର୍ବକ ଆବଶ୍ୟକୀୟ ପଦକ୍ଷେପ ଗ୍ରହଣ କରିବାକୁ ବିନମ୍ର ଅନୁରୋଧ କରୁଛି।";
+          const extraOfficialOr = sub === "advance"
+            ? `ଏଣୁ ଉକ୍ତ କାର୍ଯ୍ୟର ସୁପରିଚାଳନା ପାଇଁ ମୋ ନାମରେ ${amount ? `${amount} ଟଙ୍କାର ` : ""}ଅଗ୍ରିମ ରାଶି ମଞ୍ଜୁର କରିବାକୁ ଅନୁରୋଧ କରୁଛି। କାର୍ଯ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ହେବା ପରେ ସମସ୍ତ ଅସଲି ବିଲ୍ ଓ ଭାଉଚର୍ ଦାଖଲ କରି ହିସାବ ସମନ୍ୱୟ କରିବି।`
+            : sub === "bank"
+            ? "ପରିଚୟ ପ୍ରମାଣପତ୍ର ସ୍ୱରୂପ ମୋର ଆଧାର ଓ ପ୍ୟାନ୍ କାର୍ଡର ସ୍ୱ-ପ୍ରମାଣିତ ନକଲ ଏହା ସହ ସଂଲଗ୍ନ କରିଛି।"
+            : "ଆବଶ୍ୟକୀୟ ପ୍ରମାଣପତ୍ର ଏହା ସହିତ ସଂଲଗ୍ନ କରାଯାଇଛି।";
+
+          body = `ପ୍ରତି,\n${toTitle},\n${toOrg}${throughBlock}\nତାରିଖ: ${dateStr}\n\nବିଷୟ: ${subject}\n\n${salutation}\n\nସସମ୍ମାନ ନିବେଦନ ଏହି କି ଯେ, ${mainPara}\n\n${extraOfficialOr} ${closingLine}\n\nଧନ୍ୟବାଦ ସହ,\n\nଆପଣଙ୍କ ବିଶ୍ୱସ୍ତ,\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nମୋବାଇଲ୍: ${contact}` : ""}`;
+        } else {
+          // Professional Email (Odia)
+          const subjMapOr = {
+            leave_email: `ଛୁଟି ଅନୁରୋଧ – ${fromName}`,
+            followup: `ବର୍ତ୍ତମାନ ସ୍ଥିତି ସମ୍ପର୍କରେ ଅନୁରୋଧ – ${fromName}`,
+            job: `ଚାକିରି ପଦବୀ ପାଇଁ ଆବେଦନ – ${fromName}`,
+            general_email: `ଆନୁଷ୍ଠାନିକ ତଥ୍ୟ / ଡକ୍ୟୁମେଣ୍ଟ୍ ପ୍ରେରଣ – ${fromName}`
+          };
+          subject = subjMapOr[sub] || `ଆନୁଷ୍ଠାନିକ ଅନୁରୋଧ – ${fromName}`;
+          const mainPara = reason || "ଉପରୋକ୍ତ ବିଷୟ ସମ୍ପର୍କରେ ଆପଣଙ୍କ ସଦୟ ଦୃଷ୍ଟି ଆକର୍ଷଣ କରୁଛି।";
+          body = `ମାନ୍ୟବର ${toTitle},\n\nନମସ୍କାର। ଆଶା କରୁଛି ଆପଣ ଭଲରେ ଥିବେ।\n\n${mainPara}\n\nଏହି ବିଷୟରେ ଆପଣଙ୍କ ସଦୟ ମତାମତ ଓ ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ ଅପେକ୍ଷାରେ ରହିଲି। ଅନ୍ୟ କୌଣସି ତଥ୍ୟ ଆବଶ୍ୟକ ହେଲେ ଦୟାକରି ଜଣାଇବେ।\n\nଧନ୍ୟବାଦ ଓ ଶୁଭେଚ୍ଛା ସହ,\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nମୋବାଇଲ୍: ${contact}` : ""}`;
+        }
+      }
+
+      emailSubject.value = subject;
+      draftOutput.value = body;
+      draftModeBadge.textContent = "Instant Offline Draft";
+      updateDraftStats();
+    }
+
+    // ==================== OPTIONAL AI POLISH / REWRITE ====================
+    async function polishWithAI() {
+      if (isBusy) return;
+      showError("");
+      statusNote.textContent = "";
+
+      const currentDraft = draftOutput.value.trim();
+      if (!currentDraft) generateInstantDraft();
+
+      const langName = activeLang === "or" ? "natural, respectful formal Odia (ଓଡ଼ିଆ Unicode)" : "clear, polished Indian formal English";
+      const docTypeName = docSubType.options[docSubType.selectedIndex]?.text || activeCat;
+      const toneLabel = toneSelect.options[toneSelect.selectedIndex]?.text || "Formal";
+
+      const systemPrompt = [
+        `You are an expert official letter and professional email writer for India and Odisha.`,
+        `Rewrite and polish the user's draft in ${langName} with a "${toneLabel}" tone.`,
+        `Document type: ${activeCat.toUpperCase()} — ${docTypeName}.`,
+        `Keep all names, dates, amounts, and factual details accurate. Do not add placeholder notes or explanations before/after the letter.`,
+        activeCat === "email"
+          ? `Start the first line with "Subject: <clear subject line>", followed by a blank line and the email body.`
+          : `Output ONLY the complete ready-to-print letter/application.`
+      ].join("\n");
+
+      const userPrompt = `Details:\n- Recipient: ${fToTitle.value}, ${fToOrg.value}\n- Sender: ${fFromName.value} (${fFromRole.value})\n- Key points/reason: ${fReason.value}\n\nCurrent Draft to Polish:\n${draftOutput.value}`;
+
+      isBusy = true;
+      aiPolishBtn.disabled = true;
+      aiPolishBtn.textContent = "Polishing with AI...";
+
+      try {
+        const tempKey = directKeyInput.value.trim();
+        let aiReply = "";
+
+        if (tempKey) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(tempKey)}`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `Gemini API Error (${res.status})`);
+          aiReply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+        } else {
+          const endpoint = (workerUrl || DEFAULT_WORKER_URL).trim();
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemPrompt,
+              messages: [{ role: "user", text: userPrompt }]
+            })
+          });
+          const ct = res.headers.get("content-type") || "";
+          if (!ct.includes("application/json")) {
+            throw new Error(
+              "AI Worker is not connected yet. You can continue using 'Generate Instant Draft' offline for free, or click 'AI Worker Setup' above to add your Cloudflare Worker URL."
+            );
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error || `Worker Error (${res.status})`);
+          aiReply = data.reply || "";
+        }
+
+        aiReply = aiReply.trim();
+        if (!aiReply) throw new Error("Empty response returned by AI.");
+
+        if (activeCat === "email") {
+          const subjMatch = aiReply.match(/^Subject:\s*(.+)\r?\n+/i);
+          if (subjMatch) {
+            emailSubject.value = subjMatch[1].trim();
+            aiReply = aiReply.replace(/^Subject:\s*.+\r?\n+/i, "").trim();
+          }
+        }
+
+        draftOutput.value = aiReply;
+        draftModeBadge.textContent = "AI Polished Draft";
+        updateDraftStats();
+        statusNote.textContent = "Draft polished with AI! Review names and dates before sending or printing.";
+      } catch (err) {
+        showError(err.message || "Could not connect to AI backend. Instant Offline Draft remains ready to use.");
+        if ((err.message || "").includes("not connected")) {
+          configDrawer.classList.add("open");
+        }
+      } finally {
+        isBusy = false;
+        aiPolishBtn.disabled = false;
+        aiPolishBtn.textContent = "Polish / Rewrite with AI";
+      }
+    }
+
+    // ==================== CATEGORY & UI SYNC ====================
+    function populateSubtypesAndPresets() {
+      const list = SUBTYPES[activeCat];
+      docSubType.innerHTML = list.map(item =>
+        `<option value="${item.id}">${activeLang === "or" ? item.or : item.en}</option>`
+      ).join("");
+
+      presetGroup.innerHTML = list.map((item, idx) =>
+        `<button type="button" class="preset-btn${idx === 0 ? " active" : ""}" data-sub="${item.id}">${activeLang === "or" ? item.or : item.en}</button>`
+      ).join("");
+
+      presetGroup.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          presetGroup.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          docSubType.value = btn.dataset.sub;
+          updateContextFields();
+          applySampleForCurrentContext();
+        });
+      });
+
+      updateContextFields();
+    }
+
+    function updateContextFields() {
+      const isLeave = activeCat === "leave";
+      const isOfficial = activeCat === "official";
+      const isEmail = activeCat === "email";
+
+      leaveFieldsWrap.classList.toggle("hidden", !isLeave && docSubType.value !== "leave_email");
+      amountFieldWrap.classList.toggle("hidden", !isOfficial);
+      subjectBar.classList.toggle("show", isEmail);
+
+      lblToTitle.textContent = isEmail ? "Recipient Name / Title" : "Recipient Designation / Authority";
+      lblToOrg.textContent = isEmail ? "Company / Organization (Optional)" : "Office / Institution / Address";
+    }
+
+    // ==================== CONFIG LOAD/SAVE ====================
+    function loadConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+        if (cfg && cfg.workerUrl) workerUrl = cfg.workerUrl;
+      } catch (e) {}
+      workerUrlInput.value = workerUrl;
+      try {
+        directKeyInput.value = sessionStorage.getItem(SESSION_API_KEY) || "";
+      } catch (e) {}
+    }
+
+    saveConfigBtn.addEventListener("click", () => {
+      workerUrl = workerUrlInput.value.trim() || DEFAULT_WORKER_URL;
+      try {
+        const prev = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        localStorage.setItem(CFG_KEY, JSON.stringify({ ...prev, workerUrl }));
+      } catch (e) {}
+      try {
+        const k = directKeyInput.value.trim();
+        if (k) sessionStorage.setItem(SESSION_API_KEY, k);
+        else sessionStorage.removeItem(SESSION_API_KEY);
+      } catch (e) {}
+      configDrawer.classList.remove("open");
+      showError("");
+      statusNote.textContent = "AI setup saved.";
+    });
+
+    toggleConfigBtn.addEventListener("click", () => configDrawer.classList.toggle("open"));
+    closeConfigBtn.addEventListener("click", () => configDrawer.classList.remove("open"));
+
+    // ==================== EVENTS ====================
+    catBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        catBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        populateSubtypesAndPresets();
+        applySampleForCurrentContext();
+      });
+    });
+
+    function setLang(lang) {
+      activeLang = lang;
+      langEnBtn.classList.toggle("active", lang === "en");
+      langOrBtn.classList.toggle("active", lang === "or");
+      populateSubtypesAndPresets();
+      applySampleForCurrentContext();
+    }
+
+    langEnBtn.addEventListener("click", () => setLang("en"));
+    langOrBtn.addEventListener("click", () => setLang("or"));
+
+    docSubType.addEventListener("change", () => {
+      presetGroup.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.sub === docSubType.value);
+      });
+      updateContextFields();
+      generateInstantDraft();
+    });
+
+    [toneSelect, fDate, fToTitle, fToOrg, fFromName, fFromRole, fFromDate, fToDate, fAmount, fThrough, fContact, fReason].forEach(el => {
+      el.addEventListener("input", generateInstantDraft);
+    });
+
+    draftOutput.addEventListener("input", updateDraftStats);
+    loadSampleBtn.addEventListener("click", applySampleForCurrentContext);
+    genInstantBtn.addEventListener("click", () => {
+      generateInstantDraft();
+      statusNote.textContent = "Instant draft refreshed from your details.";
+    });
+    aiPolishBtn.addEventListener("click", polishWithAI);
+
+    // ==================== COPY & EXPORT ====================
+    copySubjectBtn.addEventListener("click", () => {
+      if (!emailSubject.value) return;
+      navigator.clipboard.writeText(emailSubject.value).then(() => {
+        copySubjectBtn.textContent = "Copied!";
+        setTimeout(() => (copySubjectBtn.textContent = "Copy Subject"), 1500);
+      });
+    });
+
+    copyDraftBtn.addEventListener("click", () => {
+      const fullText = activeCat === "email" && emailSubject.value.trim()
+        ? `Subject: ${emailSubject.value.trim()}\n\n${draftOutput.value}`
+        : draftOutput.value;
+      if (!fullText.trim()) return;
+      navigator.clipboard.writeText(fullText).then(() => {
+        copyDraftBtn.textContent = "Copied!";
+        statusNote.textContent = "Draft copied to clipboard!";
+        setTimeout(() => (copyDraftBtn.textContent = "Copy Draft"), 1800);
+      });
+    });
+
+    downloadTxtBtn.addEventListener("click", () => {
+      const fullText = activeCat === "email" && emailSubject.value.trim()
+        ? `Subject: ${emailSubject.value.trim()}\n\n${draftOutput.value}`
+        : draftOutput.value;
+      if (!fullText.trim()) return;
+      const blob = new Blob([fullText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dailyfixbox-${activeCat}-${activeLang}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = "Downloaded .TXT file.";
+    });
+
+    downloadDocBtn.addEventListener("click", () => {
+      const fullText = activeCat === "email" && emailSubject.value.trim()
+        ? `Subject: ${emailSubject.value.trim()}\n\n${draftOutput.value}`
+        : draftOutput.value;
+      if (!fullText.trim()) return;
+
+      const escaped = fullText
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br>");
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>Official Letter</title>
+  <style>
+    @page { size: A4; margin: 2cm; }
+    body { font-family: "Nirmala UI", "Noto Sans Oriya", Calibri, "Times New Roman", serif; font-size: 12pt; line-height: 1.65; color: #000000; }
+  </style>
+</head>
+<body>${escaped}</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dailyfixbox-${activeCat}-${activeLang}.doc`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = "Downloaded Word-compatible .DOC file.";
+    });
+
+    printPdfBtn.addEventListener("click", () => {
+      const fullText = activeCat === "email" && emailSubject.value.trim()
+        ? `Subject: ${emailSubject.value.trim()}\n\n${draftOutput.value}`
+        : draftOutput.value;
+      printSheet.textContent = fullText;
+      window.print();
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    loadConfig();
+    populateSubtypesAndPresets();
+    applySampleForCurrentContext();
+  </script>
+
+</body>
+</html>

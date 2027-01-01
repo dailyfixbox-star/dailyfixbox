@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English to Odia Phonetic Typing Pad (Free Online Odia Keyboard) | DailyFixBox</title>
+  <meta name="description" content="Free English to Odia Phonetic Typing Pad. Type Odia easily using your English keyboard (e.g., namaskar → ନମସ୍କାର) with smart suggestions, auto-save, and Copy / Word (.doc) / TXT export—100% offline &amp; private.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .top-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .size-select {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Live Phonetic Suggestions Bar */
+    .suggest-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 46px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .suggest-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-right: 4px;
+    }
+
+    .suggest-chip {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      font-family: "Noto Sans Oriya", "Kalinga", "Nirmala UI", system-ui, sans-serif;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .suggest-chip:hover {
+      background: #dbeafe;
+      border-color: var(--primary);
+    }
+
+    .suggest-chip.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .suggest-hint {
+      font-size: 0.83rem;
+      color: #475569;
+    }
+
+    /* Editor Textarea */
+    .editor-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    #odiaPad {
+      width: 100%;
+      min-height: 290px;
+      padding: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: "Noto Sans Oriya", "Kalinga", "Nirmala UI", system-ui, sans-serif;
+      font-size: 1.2rem;
+      line-height: 1.75;
+      resize: vertical;
+    }
+
+    #odiaPad:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .saved-pill {
+      color: #166534;
+      background: #dcfce7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Quick Special Character Strip */
+    .char-strip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .char-strip-head {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .char-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .char-key {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: "Noto Sans Oriya", "Kalinga", "Nirmala UI", system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .char-key:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .cheat-table th,
+    .cheat-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .cheat-table th {
+      background: var(--bg);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .code-tag {
+      font-family: ui-monospace, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    @media print {
+      header, footer, .breadcrumb, .hero, .top-bar, .suggest-bar, .stats-row, .char-strip, .actions, .status-note, .info-section {
+        display: none !important;
+      }
+      .tool-box {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #odiaPad {
+        border: none !important;
+        box-shadow: none !important;
+        min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; English to Odia Phonetic Typing Pad
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>English to Odia Phonetic Typing Pad</h1>
+      <p style="margin-bottom:0;">Type Odia naturally using your normal English keyboard (e.g., type <strong>namaskar</strong> + Space &rarr; <strong>ନମସ୍କାର</strong>). Works 100% locally in your browser with smart suggestions, auto-save, and Word/TXT download.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- TOP CONTROLS -->
+      <div class="top-bar">
+        <div class="mode-switch" role="group" aria-label="Typing language mode">
+          <button type="button" class="lang-btn active" id="btnOdiaMode">ଓଡ଼ିଆ (Odia)</button>
+          <button type="button" class="lang-btn" id="btnEngMode">English</button>
+        </div>
+
+        <div class="top-options">
+          <label class="check-row" title="Convert 0-9 into ୦-୯ in Odia mode">
+            <input type="checkbox" id="odiaDigitsCheck" checked>
+            Odia Digits (୦-୯)
+          </label>
+          <label class="check-row" title="Convert full stop (.) to Odia Purna Chheda (।)">
+            <input type="checkbox" id="odiaDandaCheck" checked>
+            Full Stop &rarr; ।
+          </label>
+          <select id="fontSizeSelect" class="size-select" aria-label="Editor font size">
+            <option value="1.02rem">Font: Small</option>
+            <option value="1.22rem" selected>Font: Medium</option>
+            <option value="1.45rem">Font: Large</option>
+            <option value="1.7rem">Font: Extra Large</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- LIVE SUGGESTIONS BAR -->
+      <div class="suggest-bar" id="suggestBar">
+        <span class="suggest-hint">Start typing in English below (e.g., <strong>namaskar odisha</strong>) and press <strong>Space</strong> &bull; Press <strong>Ctrl + G</strong> to switch Odia/English anytime.</span>
+      </div>
+
+      <!-- TYPING PAD -->
+      <div class="editor-wrap">
+        <textarea id="odiaPad" spellcheck="false" placeholder="Type here in English... e.g., namaskar, mu odisha ru kahuchi. (Press Space after each word)"></textarea>
+      </div>
+
+      <div class="stats-row">
+        <span id="padStats">0 words &bull; 0 characters &bull; 1 line</span>
+        <span class="saved-pill" id="savedBadge">Draft Auto-Saved Locally</span>
+      </div>
+
+      <!-- QUICK ODIA CHARACTER KEYS -->
+      <div class="char-strip">
+        <div class="char-strip-head">Quick Insert Special Odia Letters, Matras &amp; Symbols</div>
+        <div class="char-keys" id="charKeys">
+          <button type="button" class="char-key" data-ch="ଡ଼">ଡ଼</button>
+          <button type="button" class="char-key" data-ch="ଢ଼">ଢ଼</button>
+          <button type="button" class="char-key" data-ch="ଣ">ଣ</button>
+          <button type="button" class="char-key" data-ch="ଳ">ଳ</button>
+          <button type="button" class="char-key" data-ch="ଞ">ଞ</button>
+          <button type="button" class="char-key" data-ch="ଙ">ଙ</button>
+          <button type="button" class="char-key" data-ch="କ୍ଷ">କ୍ଷ</button>
+          <button type="button" class="char-key" data-ch="ଜ୍ଞ">ଜ୍ଞ</button>
+          <button type="button" class="char-key" data-ch="ଶ">ଶ</button>
+          <button type="button" class="char-key" data-ch="ଷ">ଷ</button>
+          <button type="button" class="char-key" data-ch="ଋ">ଋ</button>
+          <button type="button" class="char-key" data-ch="ଂ">ଂ</button>
+          <button type="button" class="char-key" data-ch="ଁ">ଁ</button>
+          <button type="button" class="char-key" data-ch="ଃ">ଃ</button>
+          <button type="button" class="char-key" data-ch="୍">୍</button>
+          <button type="button" class="char-key" data-ch="।">।</button>
+          <button type="button" class="char-key" data-ch="₹">₹</button>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="actions" style="margin-top:0;">
+        <button type="button" class="btn btn-success" id="copyBtn">Copy Odia Text</button>
+        <button type="button" class="btn" id="convertAllBtn" title="Transliterate any English words pasted in the box">Convert Pasted Text</button>
+        <button type="button" class="btn btn-secondary" id="downloadDocBtn">Download Word (.DOC)</button>
+        <button type="button" class="btn btn-secondary" id="downloadTxtBtn">Download .TXT</button>
+        <button type="button" class="btn btn-secondary" id="printBtn">Print</button>
+        <button type="button" class="btn btn-secondary" id="sampleBtn">Sample</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>Quick English-to-Odia Phonetic Typing Guide</h2>
+      <p>Type words the way they sound in English and press <strong>Space</strong> or <strong>Enter</strong>. Use <strong>Tab</strong> to cycle through suggestions in the blue bar above, or click any suggestion directly. Use <strong>Capital letters</strong> for hard/retroflex Odia letters:</p>
+
+      <div class="cheat-grid">
+        <table class="cheat-table">
+          <thead><tr><th>Type (English)</th><th>Odia Output</th></tr></thead>
+          <tbody>
+            <tr><td><span class="code-tag">a / aa / i / ee / u / oo</span></td><td>ଅ / ଆ / ଇ / ଈ / ଉ / ଊ</td></tr>
+            <tr><td><span class="code-tag">e / ai / o / au</span></td><td>ଏ / ଐ / ଓ / ଔ</td></tr>
+            <tr><td><span class="code-tag">k / kh / g / gh / ng</span></td><td>କ / ଖ / ଗ / ଘ / ଙ</td></tr>
+            <tr><td><span class="code-tag">ch / chh / j / jh / ny</span></td><td>ଚ / ଛ / ଜ / ଝ / ଞ</td></tr>
+          </tbody>
+        </table>
+
+        <table class="cheat-table">
+          <thead><tr><th>Type (English)</th><th>Odia Output</th></tr></thead>
+          <tbody>
+            <tr><td><span class="code-tag">T / Th / D / Dh / N</span></td><td>ଟ / ଠ / ଡ / ଢ / ଣ</td></tr>
+            <tr><td><span class="code-tag">t / th / d / dh / n</span></td><td>ତ / ଥ / ଦ / ଧ / ନ</td></tr>
+            <tr><td><span class="code-tag">R / Rh / L</span></td><td>ଡ଼ / ଢ଼ / ଳ</td></tr>
+            <tr><td><span class="code-tag">sh / Sh / s / ksh / gy</span></td><td>ଶ / ଷ / ସ / କ୍ଷ / ଜ୍ଞ</td></tr>
+          </tbody>
+        </table>
+
+        <table class="cheat-table">
+          <thead><tr><th>Example Words</th><th>Odia Result</th></tr></thead>
+          <tbody>
+            <tr><td><span class="code-tag">namaskar</span></td><td>ନମସ୍କାର</td></tr>
+            <tr><td><span class="code-tag">odisha / odia</span></td><td>ଓଡ଼ିଶା / ଓଡ଼ିଆ</td></tr>
+            <tr><td><span class="code-tag">jagannath / puri</span></td><td>ଜଗନ୍ନାଥ / ପୁରୀ</td></tr>
+            <tr><td><span class="code-tag">M / ^ / H / ~</span></td><td>ଂ / ଁ / ଃ / ୍ (Halanta)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <strong>Need Akruti Font for CorelDRAW or PageMaker?</strong> After typing your Odia document here, copy the Unicode text and convert it instantly using our <a href="odia-unicode-akruti.html" style="color:var(--primary); font-weight:700;">Odia Unicode &harr; Akruti Converter</a>. Everything typed in this pad stays 100% private on your device.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How do I type an English word in the middle of an Odia sentence?</summary>
+        <p>Either press <strong>Ctrl + G</strong> to switch temporarily to English mode, or click the last suggestion chip in the blue suggestion bar (which always keeps your original English word as-is).</p>
+      </details>
+      <details>
+        <summary>How do I type conjunct letters (ଯୁକ୍ତାକ୍ଷର) like ପ୍ର, କ୍ର, ସ୍କ, ନ୍ତ?</summary>
+        <p>Simply type two consonants together without a vowel in between—for example, <code>pr</code> gives <strong>ପ୍ର</strong>, <code>kr</code> gives <strong>କ୍ର</strong>, <code>nt</code> gives <strong>ନ୍ତ</strong>, and <code>sw</code> gives <strong>ସ୍ୱ</strong>.</p>
+      </details>
+      <details>
+        <summary>Will my typed text open cleanly in Microsoft Word?</summary>
+        <p>Yes. Click <strong>Copy Odia Text</strong> and paste directly into MS Word, WhatsApp, Facebook, or OSWAS—or click <strong>Download Word (.DOC)</strong> to save a UTF-8 Unicode Word document directly.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "dailyfixbox_odia_typing_draft_v1";
+
+    const btnOdiaMode = document.getElementById("btnOdiaMode");
+    const btnEngMode = document.getElementById("btnEngMode");
+    const odiaDigitsCheck = document.getElementById("odiaDigitsCheck");
+    const odiaDandaCheck = document.getElementById("odiaDandaCheck");
+    const fontSizeSelect = document.getElementById("fontSizeSelect");
+    const suggestBar = document.getElementById("suggestBar");
+    const odiaPad = document.getElementById("odiaPad");
+    const padStats = document.getElementById("padStats");
+    const savedBadge = document.getElementById("savedBadge");
+    const charKeys = document.querySelectorAll("#charKeys .char-key");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const convertAllBtn = document.getElementById("convertAllBtn");
+    const downloadDocBtn = document.getElementById("downloadDocBtn");
+    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+    const printBtn = document.getElementById("printBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let isOdiaMode = true;
+    let activeToken = null; // { start, end, word, candidates, selectedIdx }
+
+    // ==================== BUILT-IN HIGH-FREQUENCY ODIA DICTIONARY ====================
+    const ODIA_DICT = {
+      // Greetings & Common
+      namaskar: ["ନମସ୍କାର", "ନମସ୍କାର୍", "ନମସ୍କର"],
+      namaskara: ["ନମସ୍କାର", "ନମସ୍କର"],
+      pranam: ["ପ୍ରଣାମ", "ପ୍ରଣାମ୍"],
+      dhanyabad: ["ଧନ୍ୟବାଦ", "ଧନ୍ୟବାଦ୍"],
+      dhanyabada: ["ଧନ୍ୟବାଦ"],
+      swagat: ["ସ୍ୱାଗତ", "ସ୍ୱାଗତ୍"],
+      swagatam: ["ସ୍ୱାଗତମ୍", "ସ୍ୱାଗତମ"],
+      subhechha: ["ଶୁଭେଚ୍ଛା"],
+      shubhechha: ["ଶୁଭେଚ୍ଛା"],
+      abhinandan: ["ଅଭିନନ୍ଦନ", "ଅଭିନନ୍ଦନ୍"],
+      abhinandana: ["ଅଭିନନ୍ଦନ"],
+      jay: ["ଜୟ"],
+      jai: ["ଜୟ"],
+      shri: ["ଶ୍ରୀ"],
+      sri: ["ଶ୍ରୀ"],
+      srimati: ["ଶ୍ରୀମତୀ"],
+      shrimati: ["ଶ୍ରୀମତୀ"],
+
+      // Places & Culture
+      odisha: ["ଓଡ଼ିଶା", "ଓଡିଶା"],
+      odia: ["ଓଡ଼ିଆ", "ଓଡିଆ"],
+      oriya: ["ଓଡ଼ିଆ"],
+      puri: ["ପୁରୀ", "ପୁରି"],
+      bhubaneswar: ["ଭୁବନେଶ୍ୱର", "ଭୁବନେଶ୍ଵର"],
+      cuttack: ["କଟକ"],
+      katak: ["କଟକ"],
+      sambalpur: ["ସମ୍ବଲପୁର"],
+      berhampur: ["ବ୍ରହ୍ମପୁର"],
+      brahmapur: ["ବ୍ରହ୍ମପୁର"],
+      rourkela: ["ରାଉରକେଲା"],
+      balasore: ["ବାଲେଶ୍ୱର"],
+      satyabadi: ["ସତ୍ୟବାଦୀ"],
+      sakhigopal: ["ସାକ୍ଷୀଗୋପାଳ"],
+      konark: ["କୋଣାର୍କ"],
+      jagannath: ["ଜଗନ୍ନାଥ"],
+      bharat: ["ଭାରତ"],
+      bharata: ["ଭାରତ"],
+      utkal: ["ଉତ୍କଳ"],
+
+      // Pronouns & Everyday Conversation
+      mu: ["ମୁଁ", "ମୁ"],
+      mo: ["ମୋ"],
+      mora: ["ମୋର"],
+      mate: ["ମୋତେ", "ମତେ"],
+      mote: ["ମୋତେ"],
+      ame: ["ଆମେ"],
+      amara: ["ଆମର"],
+      amaku: ["ଆମକୁ"],
+      tume: ["ତୁମେ"],
+      tumara: ["ତୁମର"],
+      tumaku: ["ତୁମକୁ"],
+      tu: ["ତୁ"],
+      apana: ["ଆପଣ"],
+      apananka: ["ଆପଣଙ୍କ"],
+      apanankara: ["ଆପଣଙ୍କର"],
+      se: ["ସେ"],
+      tanka: ["ତାଙ୍କ", "ଟଙ୍କା"],
+      tankara: ["ତାଙ୍କର"],
+      tanku: ["ତାଙ୍କୁ"],
+      semane: ["ସେମାନେ"],
+      eha: ["ଏହା"],
+      taha: ["ତାହା"],
+      ei: ["ଏହି", "ଏଇ"],
+      ehi: ["ଏହି"],
+      sei: ["ସେହି", "ସେଇ"],
+      sehi: ["ସେହି"],
+      kemiti: ["କେମିତି"],
+      emiti: ["ଏମିତି"],
+      semiti: ["ସେମିତି"],
+      jemiti: ["ଯେମିତି"],
+      kana: ["କଣ", "କ’ଣ"],
+      kaha: ["କାହା", "କହ"],
+      kahinki: ["କାହିଁକି"],
+      kainki: ["କାହିଁକି"],
+      keun: ["କେଉଁ"],
+      jeun: ["ଯେଉଁ"],
+      kebe: ["କେବେ"],
+      kouthi: ["କେଉଁଠି", "କୋଉଠି"],
+      keunthi: ["କେଉଁଠି"],
+      sethi: ["ସେଠି", "ସେଠାରେ"],
+      ethi: ["ଏଠି", "ଏଠାରେ"],
+      ethare: ["ଏଠାରେ"],
+      sethare: ["ସେଠାରେ"],
+      sabubele: ["ସବୁବେଳେ"],
+      sabu: ["ସବୁ"],
+      samasta: ["ସମସ୍ତ"],
+      samastanku: ["ସମସ୍ତଙ୍କୁ"],
+      kichhi: ["କିଛି"],
+      kichi: ["କିଛି"],
+      bahut: ["ବହୁତ"],
+      bhala: ["ଭଲ", "ଭାଲ"],
+      bhalo: ["ଭଲ"],
+      sundar: ["ସୁନ୍ଦର"],
+      sundara: ["ସୁନ୍ଦର"],
+      bada: ["ବଡ଼", "ବଡ"],
+      chhota: ["ଛୋଟ"],
+      nua: ["ନୂଆ"],
+      puruna: ["ପୁରୁଣା"],
+      thik: ["ଠିକ୍", "ଠିକ"],
+      bhul: ["ଭୁଲ୍", "ଭୁଲ"],
+      han: ["ହଁ", "ହାଁ"],
+      ha: ["ହଁ", "ହ"],
+      na: ["ନା", "ନ"],
+      nahi: ["ନାହିଁ"],
+      naahin: ["ନାହିଁ"],
+      nahin: ["ନାହିଁ"],
+      achi: ["ଅଛି"],
+      achhi: ["ଅଛି"],
+      achanti: ["ଅଛନ୍ତି"],
+      achhanti: ["ଅଛନ୍ତି"],
+      acha: ["ଅଛ"],
+      achha: ["ଅଛ"],
+      thila: ["ଥିଲା"],
+      thile: ["ଥିଲେ"],
+      heba: ["ହେବ", "ହେବା"],
+      heuchi: ["ହେଉଛି"],
+      heuchhi: ["ହେଉଛି"],
+      hela: ["ହେଲା"],
+      hoichi: ["ହୋଇଛି"],
+      hoichhi: ["ହୋଇଛି"],
+      kariba: ["କରିବା", "କରିବ"],
+      karuchi: ["କରୁଛି"],
+      karuchhi: ["କରୁଛି"],
+      karantu: ["କରନ୍ତୁ"],
+      karibe: ["କରିବେ"],
+      kara: ["କର"],
+      kala: ["କଲା", "କଳା"],
+      jiba: ["ଯିବା", "ଯିବ"],
+      jauchi: ["ଯାଉଛି"],
+      asiba: ["ଆସିବା", "ଆସିବ"],
+      asuchi: ["ଆସୁଛି"],
+      deba: ["ଦେବା", "ଦେବ"],
+      diantu: ["ଦିଅନ୍ତୁ"],
+      neba: ["ନେବା", "ନେବ"],
+      katha: ["କଥା"],
+      kahuchi: ["କହୁଛି"],
+      kahuchhi: ["କହୁଛି"],
+      lekhiba: ["ଲେଖିବା"],
+      padhiba: ["ପଢ଼ିବା", "ପଢିବା"],
+      dekhiba: ["ଦେଖିବା"],
+      suniba: ["ଶୁଣିବା"],
+      janichi: ["ଜାଣିଛି"],
+      pain: ["ପାଇଁ"],
+      paine: ["ପାଇଁ"],
+      saha: ["ସହ"],
+      sahita: ["ସହିତ"],
+      ebam: ["ଏବଂ"],
+      ebang: ["ଏବଂ"],
+      au: ["ଆଉ"],
+      aau: ["ଆଉ"],
+      kintu: ["କିନ୍ତୁ"],
+      jadi: ["ଯଦି"],
+      tebe: ["ତେବେ"],
+      karana: ["କାରଣ"],
+      madhya: ["ମଧ୍ୟ"],
+      madhyare: ["ମଧ୍ୟରେ"],
+      upare: ["ଉପରେ"],
+      tale: ["ତଳେ"],
+      bhitare: ["ଭିତରେ"],
+      bahare: ["ବାହାରେ"],
+      pakhare: ["ପାଖରେ"],
+      aaji: ["ଆଜି"],
+      aji: ["ଆଜି"],
+      kali: ["କାଲି"],
+      gata: ["ଗତ"],
+      asanta: ["ଆସନ୍ତା"],
+      dina: ["ଦିନ"],
+      rati: ["ରାତି"],
+      sakala: ["ସକାଳ"],
+      sandhya: ["ସନ୍ଧ୍ୟା"],
+      samaya: ["ସମୟ"],
+      barsha: ["ବର୍ଷ"],
+      masa: ["ମାସ"],
+      saptaha: ["ସପ୍ତାହ"],
+      ghara: ["ଘର"],
+      kama: ["କାମ"],
+      pani: ["ପାଣି"],
+      sanga: ["ସାଙ୍ଗ", "ସଙ୍ଗ"],
+      bandhu: ["ବନ୍ଧୁ"],
+      bhai: ["ଭାଇ"],
+      bhauni: ["ଭଉଣୀ"],
+      maa: ["ମାଆ", "ମା"],
+      bapa: ["ବାପା"],
+      paribara: ["ପରିବାର"],
+      jibana: ["ଜୀବନ"],
+      mana: ["ମନ"],
+      prema: ["ପ୍ରେମ"],
+      dharma: ["ଧର୍ମ"],
+      karma: ["କର୍ମ"],
+      satya: ["ସତ୍ୟ"],
+      bhasha: ["ଭାଷା"],
+      sahitya: ["ସାହିତ୍ୟ"],
+
+      // Office, Education & Official Terms
+      sarkar: ["ସରକାର", "ସରକାର୍"],
+      sarkari: ["ସରକାରୀ"],
+      karyalaya: ["କାର୍ଯ୍ୟାଳୟ"],
+      adesh: ["ଆଦେଶ"],
+      adesha: ["ଆଦେଶ"],
+      mahashaya: ["ମହାଶୟ"],
+      mahodaya: ["ମହୋଦୟ"],
+      nibedana: ["ନିବେଦନ"],
+      nibedan: ["ନିବେଦନ"],
+      anurodha: ["ଅନୁରୋଧ"],
+      anurodh: ["ଅନୁରୋଧ"],
+      darakhasta: ["ଦରଖାସ୍ତ"],
+      abedana: ["ଆବେଦନ"],
+      chhuti: ["ଛୁଟି"],
+      chuti: ["ଛୁଟି"],
+      karmachari: ["କର୍ମଚାରୀ"],
+      adhikari: ["ଅଧିକାରୀ"],
+      pradhan: ["ପ୍ରଧାନ"],
+      bisaya: ["ବିଷୟ"],
+      bishaya: ["ବିଷୟ"],
+      tarikh: ["ତାରିଖ"],
+      tarikha: ["ତାରିଖ"],
+      sankhya: ["ସଂଖ୍ୟା"],
+      patra: ["ପତ୍ର"],
+      chithi: ["ଚିଠି"],
+      pramana: ["ପ୍ରମାଣ"],
+      kagaja: ["କାଗଜ"],
+      hisab: ["ହିସାବ"],
+      hisaba: ["ହିସାବ"],
+      tanka: ["ଟଙ୍କା", "ତାଙ୍କ"],
+      paisa: ["ପଇସା"],
+      kharcha: ["ଖର୍ଚ୍ଚ"],
+      betana: ["ବେତନ"],
+      daramaha: ["ଦରମା"],
+      daramah: ["ଦରମା"],
+      vidyalaya: ["ବିଦ୍ୟାଳୟ"],
+      bidyalaya: ["ବିଦ୍ୟାଳୟ"],
+      mahavidyalaya: ["ମହାବିଦ୍ୟାଳୟ"],
+      viswavidyalaya: ["ବିଶ୍ୱବିଦ୍ୟାଳୟ"],
+      vishwavidyalaya: ["ବିଶ୍ୱବିଦ୍ୟାଳୟ"],
+      biswavidyalaya: ["ବିଶ୍ୱବିଦ୍ୟାଳୟ"],
+      shikshaka: ["ଶିକ୍ଷକ"],
+      sikshaka: ["ଶିକ୍ଷକ"],
+      chhatra: ["ଛାତ୍ର"],
+      chhatri: ["ଛାତ୍ରୀ"],
+      pariksha: ["ପରୀକ୍ଷା"],
+      parikshya: ["ପରୀକ୍ଷା"],
+      phala: ["ଫଳ"],
+      gyana: ["ଜ୍ଞାନ"],
+      bigyana: ["ବିଜ୍ଞାନ"],
+      vigyana: ["ବିଜ୍ଞାନ"],
+      jilla: ["ଜିଲ୍ଲା"],
+      rajya: ["ରାଜ୍ୟ"],
+      desha: ["ଦେଶ"],
+      desh: ["ଦେଶ"],
+      grama: ["ଗ୍ରାମ"],
+      sahara: ["ସହର"],
+      baithaka: ["ବୈଠକ"],
+      baithak: ["ବୈଠକ"],
+      krishna: ["କୃଷ୍ଣ"],
+      krushna: ["କୃଷ୍ଣ"],
+      ganesh: ["ଗଣେଶ"],
+      lakshmi: ["ଲକ୍ଷ୍ମୀ"],
+      saraswati: ["ସରସ୍ୱତୀ"],
+      internet: ["ଇଣ୍ଟରନେଟ୍"],
+      computer: ["କମ୍ପ୍ୟୁଟର୍"],
+      mobile: ["ମୋବାଇଲ୍"],
+      website: ["ୱେବସାଇଟ୍"]
+    };
+
+    // ==================== PHONETIC TRANSLITERATION ENGINE ====================
+    const INDEP_VOWELS = [
+      ["aa", "ଆ"], ["A", "ଆ"],
+      ["ee", "ଈ"], ["ii", "ଈ"], ["I", "ଈ"],
+      ["oo", "ଊ"], ["uu", "ଊ"], ["U", "ଊ"],
+      ["ai", "ଐ"], ["au", "ଔ"], ["ou", "ଔ"],
+      ["a", "ଅ"], ["i", "ଇ"], ["u", "ଉ"],
+      ["e", "ଏ"], ["E", "ଏ"], ["o", "ଓ"], ["O", "ଓ"]
+    ];
+
+    const VOWEL_MATRAS = [
+      ["aa", "ା"], ["A", "ା"],
+      ["ee", "ୀ"], ["ii", "ୀ"], ["I", "ୀ"],
+      ["oo", "ୂ"], ["uu", "ୂ"], ["U", "ୂ"],
+      ["ai", "ୈ"], ["au", "ୌ"], ["ou", "ୌ"],
+      ["a", ""], ["i", "ି"], ["u", "ୁ"],
+      ["e", "େ"], ["E", "େ"], ["o", "ୋ"], ["O", "ୋ"]
+    ];
+
+    // Longest-first consonant table
+    const CONSONANTS = [
+      ["ksh", "କ୍ଷ"], ["chh", "ଛ"],
+      ["kh", "ଖ"], ["gh", "ଘ"], ["ng", "ଙ"],
+      ["ch", "ଚ"], ["jh", "ଝ"], ["ny", "ଞ"],
+      ["Th", "ଠ"], ["Dh", "ଢ"], ["Rh", "ଢ଼"],
+      ["th", "ଥ"], ["dh", "ଧ"],
+      ["ph", "ଫ"], ["bh", "ଭ"],
+      ["sh", "ଶ"], ["Sh", "ଷ"],
+      ["gy", "ଜ୍ଞ"], ["jn", "ଜ୍ଞ"],
+      ["k", "କ"], ["g", "ଗ"], ["c", "ଚ"], ["j", "ଜ"],
+      ["T", "ଟ"], ["D", "ଡ"], ["N", "ଣ"],
+      ["t", "ତ"], ["d", "ଦ"], ["n", "ନ"],
+      ["p", "ପ"], ["f", "ଫ"], ["b", "ବ"], ["v", "ବ"], ["w", "ୱ"],
+      ["m", "ମ"], ["y", "ୟ"], ["Y", "ଯ"],
+      ["r", "ର"], ["R", "ଡ଼"], ["l", "ଲ"], ["L", "ଳ"],
+      ["s", "ସ"], ["S", "ଷ"], ["h", "ହ"],
+      ["z", "ଜ"], ["q", "କ"], ["x", "କ୍ଷ"]
+    ];
+
+    const ODIA_DIGITS = ["୦", "୧", "୨", "୩", "୪", "୫", "୬", "୭", "୮", "୯"];
+
+    function toOdiaDigits(str) {
+      if (!odiaDigitsCheck.checked) return str;
+      return str.replace(/[0-9]/g, d => ODIA_DIGITS[Number(d)]);
+    }
+
+    function matchFromTable(str, pos, table) {
+      for (const [key, val] of table) {
+        if (str.startsWith(key, pos)) {
+          return { key, val, len: key.length };
+        }
+      }
+      return null;
+    }
+
+    function phoneticConvertCore(word, opts = {}) {
+      const { finalHalanta = false, useRetroflex = false, useAnusvara = false } = opts;
+      let w = word;
+      if (useRetroflex) {
+        w = w.replace(/t(?!h)/g, "T").replace(/d(?!h)/g, "D").replace(/n/g, "N");
+      }
+
+      let out = "";
+      let i = 0;
+      const len = w.length;
+
+      while (i < len) {
+        const ch = w[i];
+
+        // Special modifiers
+        if (ch === "M") { out += "ଂ"; i++; continue; }
+        if (ch === "^") { out += "ଁ"; i++; continue; }
+        if (ch === "H") { out += "ଃ"; i++; continue; }
+        if (ch === "~") { out += "୍"; i++; continue; }
+
+        // Optional Anusvara assimilation for 'n' before k/g/p/b/s/h
+        if (useAnusvara && ch === "n" && i + 1 < len && /[kgpbsSh]/.test(w[i + 1])) {
+          out += "ଂ";
+          i++;
+          continue;
+        }
+
+        // Try consonant match first
+        const cons = matchFromTable(w, i, CONSONANTS);
+        if (cons) {
+          out += cons.val;
+          i += cons.len;
+
+          // Check for trailing vowel matra
+          const matra = matchFromTable(w, i, VOWEL_MATRAS);
+          if (matra) {
+            out += matra.val;
+            i += matra.len;
+          } else if (i < len) {
+            // Check if next char is another consonant -> insert halanta to form conjunct
+            const nextCons = matchFromTable(w, i, CONSONANTS);
+            if (nextCons) {
+              out += "୍";
+            }
+          } else if (finalHalanta) {
+            out += "୍";
+          }
+          continue;
+        }
+
+        // Try independent vowel
+        const vow = matchFromTable(w, i, INDEP_VOWELS);
+        if (vow) {
+          out += vow.val;
+          i += vow.len;
+          continue;
+        }
+
+        // Digits or passthrough
+        if (/[0-9]/.test(ch)) {
+          out += toOdiaDigits(ch);
+          i++;
+          continue;
+        }
+
+        out += ch;
+        i++;
+      }
+
+      return out;
+    }
+
+    function generateSuggestions(rawWord) {
+      if (!rawWord) return [];
+      const lower = rawWord.toLowerCase();
+      const set = new Set();
+
+      // 1. Dictionary lookup first (exact lowercase match)
+      if (ODIA_DICT[lower]) {
+        ODIA_DICT[lower].forEach(c => set.add(c));
+      }
+
+      // 2. Primary phonetic conversion (case-sensitive so T/D/N/R/L/M work)
+      const primary = phoneticConvertCore(rawWord, { finalHalanta: false });
+      if (primary) set.add(primary);
+
+      // 3. Lowercase phonetic conversion (if user typed Capitalized sentence start like "Namaskar")
+      if (rawWord !== lower) {
+        const lowerConv = phoneticConvertCore(lower, { finalHalanta: false });
+        if (lowerConv) set.add(lowerConv);
+      }
+
+      // 4. Smart variant: nasal 'n' as Anusvara (ଂ) if word contains n + consonant
+      if (/[n][kgpbsSh]/.test(lower)) {
+        set.add(phoneticConvertCore(lower, { useAnusvara: true }));
+      }
+
+      // 5. Smart variant: trailing halanta if word ends in consonant
+      if (/[bcdfghjklmnpqrstvwxyz]$/.test(lower)) {
+        set.add(phoneticConvertCore(rawWord, { finalHalanta: true }));
+      }
+
+      // 6. Smart variant: retroflex t/d/n if applicable
+      if (/[tdn]/.test(lower) && rawWord === lower) {
+        set.add(phoneticConvertCore(lower, { useRetroflex: true }));
+      }
+
+      // Always keep original English word as the final fallback option
+      const list = Array.from(set).filter(Boolean).slice(0, 5);
+      if (!list.includes(rawWord)) {
+        list.push(rawWord);
+      }
+      return list;
+    }
+
+    // ==================== LIVE EDITOR & TOKEN TRACKING ====================
+    function findActiveLatinToken() {
+      if (!isOdiaMode) return null;
+      const pos = odiaPad.selectionStart;
+      if (pos !== odiaPad.selectionEnd) return null;
+
+      const text = odiaPad.value;
+      let start = pos;
+      while (start > 0 && /[A-Za-z0-9~^]/.test(text[start - 1])) {
+        start--;
+      }
+      const word = text.slice(start, pos);
+      if (!word || !/[A-Za-z]/.test(word)) return null;
+
+      return { start, end: pos, word };
+    }
+
+    function renderSuggestBar() {
+      if (!isOdiaMode) {
+        suggestBar.innerHTML =
+          `<span class="suggest-hint"><strong>English Mode Active</strong> &bull; Press <strong>Ctrl + G</strong> or click <strong>ଓଡ଼ିଆ (Odia)</strong> above to resume Odia typing.</span>`;
+        return;
+      }
+
+      if (!activeToken || !activeToken.candidates.length) {
+        suggestBar.innerHTML =
+          `<span class="suggest-hint">Type in English (e.g., <strong>namaskar</strong>, <strong>odisha</strong>) + press <strong>Space</strong> &bull; <strong>Tab</strong> cycles options &bull; <strong>Ctrl + G</strong> switches language.</span>`;
+        return;
+      }
+
+      suggestBar.innerHTML = "";
+      const lbl = document.createElement("span");
+      lbl.className = "suggest-label";
+      lbl.textContent = `"${activeToken.word}" →`;
+      suggestBar.appendChild(lbl);
+
+      activeToken.candidates.forEach((cand, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggest-chip" + (idx === activeToken.selectedIdx ? " selected" : "");
+        btn.textContent = cand;
+        btn.title = idx === activeToken.selectedIdx ? "Press Space or Enter to insert" : "Click to insert";
+        btn.addEventListener("mousedown", e => {
+          e.preventDefault(); // Keep textarea focus
+          commitActiveSuggestion(idx, " ");
+        });
+        suggestBar.appendChild(btn);
+      });
+    }
+
+    function refreshActiveToken() {
+      const tok = findActiveLatinToken();
+      if (!tok) {
+        activeToken = null;
+        renderSuggestBar();
+        return;
+      }
+
+      // Preserve selected index if same word
+      const prevIdx = (activeToken && activeToken.word === tok.word) ? activeToken.selectedIdx : 0;
+      const candidates = generateSuggestions(tok.word);
+      activeToken = {
+        ...tok,
+        candidates,
+        selectedIdx: Math.min(prevIdx, Math.max(0, candidates.length - 1))
+      };
+      renderSuggestBar();
+    }
+
+    function commitActiveSuggestion(idx, trailing = "") {
+      if (!activeToken) return;
+      const chosen = activeToken.candidates[idx] ?? activeToken.candidates[0];
+      const text = odiaPad.value;
+      const before = text.slice(0, activeToken.start);
+      const after = text.slice(activeToken.end);
+      const newVal = before + chosen + trailing + after;
+      const newPos = before.length + chosen.length + trailing.length;
+
+      odiaPad.value = newVal;
+      odiaPad.focus();
+      odiaPad.setSelectionRange(newPos, newPos);
+
+      activeToken = null;
+      renderSuggestBar();
+      updateStatsAndSave();
+    }
+
+    function insertAtCursor(str) {
+      const start = odiaPad.selectionStart;
+      const end = odiaPad.selectionEnd;
+      const val = odiaPad.value;
+      odiaPad.value = val.slice(0, start) + str + val.slice(end);
+      const pos = start + str.length;
+      odiaPad.focus();
+      odiaPad.setSelectionRange(pos, pos);
+      activeToken = null;
+      renderSuggestBar();
+      updateStatsAndSave();
+    }
+
+    // Keyboard interaction
+    odiaPad.addEventListener("keydown", e => {
+      // Ctrl + G toggles Odia <-> English mode
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        setLanguageMode(!isOdiaMode);
+        return;
+      }
+
+      if (!isOdiaMode) return;
+
+      // Cycle suggestions with Tab
+      if (e.key === "Tab" && activeToken && activeToken.candidates.length > 1) {
+        e.preventDefault();
+        activeToken.selectedIdx = (activeToken.selectedIdx + (e.shiftKey ? -1 : 1) + activeToken.candidates.length) % activeToken.candidates.length;
+        renderSuggestBar();
+        return;
+      }
+
+      // Escape cancels suggestion without converting
+      if (e.key === "Escape" && activeToken) {
+        e.preventDefault();
+        activeToken = null;
+        renderSuggestBar();
+        return;
+      }
+
+      // Space, Enter, or punctuation commits active suggestion
+      if (activeToken && (e.key === " " || e.key === "Enter" || [",", ".", "?", "!", ";", ":"].includes(e.key))) {
+        e.preventDefault();
+        let trail = e.key === "Enter" ? "\n" : e.key;
+        if (trail === "." && odiaDandaCheck.checked) trail = "।";
+        commitActiveSuggestion(activeToken.selectedIdx, trail);
+        return;
+      }
+
+      // Direct Odia full stop (।) when typing '.' even without active English word
+      if (!activeToken && e.key === "." && odiaDandaCheck.checked && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        insertAtCursor("।");
+        return;
+      }
+
+      // Direct Odia digits (0-9 -> ୦-୯) when not inside a Latin word
+      if (!activeToken && /^[0-9]$/.test(e.key) && odiaDigitsCheck.checked && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        insertAtCursor(ODIA_DIGITS[Number(e.key)]);
+      }
+    });
+
+    odiaPad.addEventListener("input", () => {
+      refreshActiveToken();
+      updateStatsAndSave();
+    });
+
+    odiaPad.addEventListener("click", refreshActiveToken);
+    odiaPad.addEventListener("keyup", e => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+        refreshActiveToken();
+      }
+    });
+
+    // ==================== PARAGRAPH CONVERT BUTTON ====================
+    convertAllBtn.addEventListener("click", () => {
+      const raw = odiaPad.value;
+      if (!raw.trim()) {
+        statusNote.textContent = "Type or paste some English text first.";
+        return;
+      }
+
+      let converted = raw.replace(/[A-Za-z][A-Za-z~^]*/g, word => {
+        const cands = generateSuggestions(word);
+        return cands[0] || word;
+      });
+
+      if (odiaDigitsCheck.checked) {
+        converted = converted.replace(/[0-9]/g, d => ODIA_DIGITS[Number(d)]);
+      }
+      if (odiaDandaCheck.checked) {
+        converted = converted.replace(/\./g, "।");
+      }
+
+      odiaPad.value = converted;
+      activeToken = null;
+      renderSuggestBar();
+      updateStatsAndSave();
+      statusNote.textContent = "Converted all English words in the box to Odia Unicode!";
+    });
+
+    // ==================== UI CONTROLS & EXPORTS ====================
+    function setLanguageMode(odiaOn) {
+      isOdiaMode = odiaOn;
+      btnOdiaMode.classList.toggle("active", isOdiaMode);
+      btnEngMode.classList.toggle("active", !isOdiaMode);
+      if (!isOdiaMode) activeToken = null;
+      else refreshActiveToken();
+      renderSuggestBar();
+      odiaPad.focus();
+    }
+
+    btnOdiaMode.addEventListener("click", () => setLanguageMode(true));
+    btnEngMode.addEventListener("click", () => setLanguageMode(false));
+
+    fontSizeSelect.addEventListener("change", () => {
+      odiaPad.style.fontSize = fontSizeSelect.value;
+    });
+
+    charKeys.forEach(btn => {
+      btn.addEventListener("click", () => insertAtCursor(btn.dataset.ch));
+    });
+
+    let saveTimer = null;
+    function updateStatsAndSave() {
+      const val = odiaPad.value;
+      const chars = val.length;
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const lines = val ? val.split(/\r\n|\r|\n/).length : 1;
+      padStats.textContent = `${words.toLocaleString("en-IN")} words • ${chars.toLocaleString("en-IN")} characters • ${lines} ${lines === 1 ? "line" : "lines"}`;
+
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, val);
+          savedBadge.textContent = "Draft Auto-Saved Locally";
+        } catch (err) {
+          savedBadge.textContent = "Local Save Unavailable";
+        }
+      }, 250);
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      const val = odiaPad.value;
+      if (!val) {
+        statusNote.textContent = "Nothing to copy yet.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(val);
+        copyBtn.textContent = "Copied!";
+        statusNote.textContent = "Odia Unicode text copied! Paste anywhere (Word, WhatsApp, OSWAS).";
+        setTimeout(() => (copyBtn.textContent = "Copy Odia Text"), 1800);
+      } catch (err) {
+        odiaPad.select();
+        document.execCommand("copy");
+        statusNote.textContent = "Odia text copied to clipboard!";
+      }
+    });
+
+    downloadTxtBtn.addEventListener("click", () => {
+      const val = odiaPad.value;
+      if (!val) return;
+      const blob = new Blob([val], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "odia-document-dailyfixbox.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = "Downloaded UTF-8 .TXT file.";
+    });
+
+    downloadDocBtn.addEventListener("click", () => {
+      const val = odiaPad.value;
+      if (!val) return;
+      const escaped = val
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br>");
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>Odia Document</title>
+  <style>
+    body { font-family: "Nirmala UI", "Kalinga", "Noto Sans Oriya", sans-serif; font-size: 13pt; line-height: 1.65; }
+  </style>
+</head>
+<body>${escaped}</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "odia-document-dailyfixbox.doc";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = "Downloaded Word-compatible .DOC file.";
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    sampleBtn.addEventListener("click", () => {
+      odiaPad.value = "ନମସ୍କାର!\nଏହା DailyFixBox ର ମାଗଣା ଓଡ଼ିଆ ଫୋନେଟିକ୍ ଟାଇପିଂ ପ୍ୟାଡ୍। ଆପଣ ଇଂରାଜୀ କିବୋର୍ଡରେ ସହଜରେ ଓଡ଼ିଆ ଲେଖି କପି କିମ୍ବା Word ଫାଇଲ୍ ଡାଉନଲୋଡ୍ କରିପାରିବେ।\nଜୟ ଜଗନ୍ନାଥ।";
+      activeToken = null;
+      renderSuggestBar();
+      updateStatsAndSave();
+      statusNote.textContent = "Loaded sample Odia text.";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (odiaPad.value && !confirm("Clear all text in the typing pad?")) return;
+      odiaPad.value = "";
+      activeToken = null;
+      renderSuggestBar();
+      updateStatsAndSave();
+      statusNote.textContent = "";
+      odiaPad.focus();
+    });
+
+    // Restore saved draft if any
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) odiaPad.value = saved;
+    } catch (err) {}
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    renderSuggestBar();
+    updateStatsAndSave();
+  </script>
+
+</body>
+</html>

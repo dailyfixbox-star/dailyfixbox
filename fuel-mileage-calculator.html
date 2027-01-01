@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fuel Cost &amp; Mileage Calculator (Bike, Scooty, Car &amp; Commute) | DailyFixBox</title>
+  <meta name="description" content="Free Fuel Cost &amp; Mileage Calculator for India. Calculate trip petrol/diesel/CNG cost, split expenses among riders, check real-world bike or car mileage via odometer, and estimate monthly commute budgets.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .radio-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .radio-pill input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .highlight-sub {
+      font-size: 0.92rem;
+      color: #166534;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .tab-bar,
+      .input-grid-2,
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Fuel Cost &amp; Mileage Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Fuel Cost &amp; Mileage Calculator</h1>
+      <p style="margin-bottom:0;">Estimate petrol, diesel, or CNG trip costs (with cost-splitting), measure your bike or car's real-world mileage from odometer readings, and plan monthly office commute budgets.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" id="tabTrip">Trip Fuel Cost</button>
+        <button type="button" class="tab-btn" id="tabMileage">Check Real Mileage</button>
+        <button type="button" class="tab-btn" id="tabCommute">Monthly Commute</button>
+      </div>
+
+      <!-- ==================== TAB 1: TRIP FUEL COST ==================== -->
+      <div id="tripSection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Vehicle Mileage Presets</label>
+        </div>
+        <div class="preset-group" id="vehiclePresets">
+          <button type="button" class="preset-btn" data-mil="45" data-price="101.5" data-unit="L">Scooty / 110cc (45 km/L)</button>
+          <button type="button" class="preset-btn active" data-mil="48" data-price="101.5" data-unit="L">150–160cc Bike (48 km/L)</button>
+          <button type="button" class="preset-btn" data-mil="62" data-price="101.5" data-unit="L">100–125cc Commuter (62 km/L)</button>
+          <button type="button" class="preset-btn" data-mil="17" data-price="101.5" data-unit="L">Petrol Car (17 km/L)</button>
+          <button type="button" class="preset-btn" data-mil="20" data-price="93.0" data-unit="L">Diesel Car / SUV (20 km/L)</button>
+          <button type="button" class="preset-btn" data-mil="26" data-price="85.0" data-unit="kg">CNG Car (26 km/kg)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">Trip &amp; Vehicle Inputs</div>
+          <div class="input-grid-3">
+            <div class="field">
+              <label for="tripDist">One-Way Distance (km)</label>
+              <input type="number" id="tripDist" value="120" min="0" step="any">
+            </div>
+            <div class="field">
+              <label for="tripType">Trip Type</label>
+              <select id="tripType">
+                <option value="1" selected>One-Way Trip</option>
+                <option value="2">Round Trip (Return × 2)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tripMileage" id="tripMileageLabel">Vehicle Mileage (km / L)</label>
+              <input type="number" id="tripMileage" value="48" min="0.1" step="any">
+            </div>
+            <div class="field">
+              <label for="tripPrice" id="tripPriceLabel">Fuel Price (₹ / L)</label>
+              <input type="number" id="tripPrice" value="101.5" min="0" step="0.1">
+            </div>
+            <div class="field">
+              <label for="tripExtras">Toll / Parking / Other (₹)</label>
+              <input type="number" id="tripExtras" value="0" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="tripRiders">Split Cost Among People</label>
+              <input type="number" id="tripRiders" value="1" min="1" max="50" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div id="tripErr" class="error-msg"></div>
+
+        <div id="tripResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated Total Trip Cost</div>
+            <div class="highlight-value" id="tripTotalVal">₹0</div>
+            <div class="highlight-sub" id="tripTotalSub">Fuel Needed: 0 L &bull; Running Cost: ₹0/km</div>
+          </div>
+          <div class="result-grid" id="tripResultGrid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: ACTUAL MILEAGE CHECK ==================== -->
+      <div id="mileageSection" class="hidden">
+        <div class="group-card">
+          <div class="group-heading">How Do You Want to Enter Distance?</div>
+          <div class="radio-strip">
+            <label class="radio-pill">
+              <input type="radio" name="milMode" value="direct" checked>
+              Enter Distance Driven (km)
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="milMode" value="odo">
+              Use Start &amp; End Odometer Reading
+            </label>
+          </div>
+
+          <div class="input-grid-3">
+            <div class="field" id="directDistWrap">
+              <label for="milDistance">Distance Driven (km)</label>
+              <input type="number" id="milDistance" value="240" min="0" step="any">
+            </div>
+
+            <div class="field hidden" id="odoStartWrap">
+              <label for="odoStart">Previous Odometer (km)</label>
+              <input type="number" id="odoStart" value="12450" min="0" step="any">
+            </div>
+
+            <div class="field hidden" id="odoEndWrap">
+              <label for="odoEnd">Current Odometer (km)</label>
+              <input type="number" id="odoEnd" value="12690" min="0" step="any">
+            </div>
+
+            <div class="field">
+              <label for="milFuel">Fuel Consumed / Filled (Liters or kg)</label>
+              <input type="number" id="milFuel" value="5" min="0.01" step="any">
+              <span class="hint-small">Best measured tank-to-tank (full to full)</span>
+            </div>
+
+            <div class="field">
+              <label for="milFuelPrice">Fuel Price per Liter / kg (₹)</label>
+              <input type="number" id="milFuelPrice" value="101.5" min="0" step="0.1">
+            </div>
+          </div>
+        </div>
+
+        <div id="milErr" class="error-msg"></div>
+
+        <div id="milResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Calculated Real-World Mileage</div>
+            <div class="highlight-value" id="milMainVal">0 km/L</div>
+            <div class="highlight-sub" id="milMainSub">Running Cost: ₹0/km</div>
+          </div>
+          <div class="result-grid" id="milResultGrid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: MONTHLY COMMUTE BUDGET ==================== -->
+      <div id="commuteSection" class="hidden">
+        <div class="group-card">
+          <div class="group-heading">Daily Office / College Commute Details</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="comDist">One-Way Distance to Office / College (km)</label>
+              <input type="number" id="comDist" value="18" min="0" step="any">
+              <span class="hint-small">Tool automatically doubles this for daily round trip</span>
+            </div>
+            <div class="field">
+              <label for="comDays">Commute Days per Month</label>
+              <input type="number" id="comDays" value="24" min="1" max="31" step="1">
+            </div>
+            <div class="field">
+              <label for="comMileage">Vehicle Mileage (km / L or km / kg)</label>
+              <input type="number" id="comMileage" value="45" min="0.1" step="any">
+            </div>
+            <div class="field">
+              <label for="comPrice">Fuel Price (₹ / L or ₹ / kg)</label>
+              <input type="number" id="comPrice" value="101.5" min="0" step="0.1">
+            </div>
+          </div>
+        </div>
+
+        <div id="comErr" class="error-msg"></div>
+
+        <div id="comResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated Monthly Fuel Budget</div>
+            <div class="highlight-value" id="comMainVal">₹0 / month</div>
+            <div class="highlight-sub" id="comMainSub">Yearly Fuel Spend: ₹0</div>
+          </div>
+          <div class="result-grid" id="comResultGrid"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset Active Tab</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Measure Accurate Bike &amp; Car Mileage</h2>
+      <ul>
+        <li><strong>Use the Tank-to-Tank Method:</strong> Fill your fuel tank to auto-cut (or neck level), note the <strong>Odometer Reading</strong>, ride normally until the tank is low, refill to the exact same level, and note both the new odometer reading and liters filled. Enter those values in the <strong>Check Real Mileage</strong> tab above.</li>
+        <li><strong>City vs. Highway Variation:</strong> Real-world mileage typically drops by 10%–25% in heavy stop-and-go city traffic compared to steady 50–70 km/h highway cruising, so consider using a conservative mileage figure when planning long road trips.</li>
+        <li><strong>Simple Ways to Improve Mileage:</strong> Check tire air pressure every 10–15 days, avoid harsh acceleration or riding the clutch on geared bikes, maintain timely engine oil and air-filter service, and turn off the engine at long traffic signals.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Estimation Note:</strong> Fuel prices vary daily by city, state tax, and fuel grade (normal vs. XP95/Power). Update the fuel price field with today's local pump rate for the closest trip or budget estimate. All calculations run locally in your browser.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How is fuel cost per kilometer calculated?</summary>
+        <p><strong>Cost per km = Fuel Price per Liter &divide; Vehicle Mileage (km/L)</strong>. For example, if petrol costs ₹101.50/L and your motorcycle returns 50 km/L, your fuel running cost is <strong>₹2.03 per km</strong>.</p>
+      </details>
+      <details>
+        <summary>Can I use this calculator for CNG cars?</summary>
+        <p>Yes. Click the <strong>CNG Car</strong> preset (or enter your mileage in km/kg and CNG price in ₹/kg)—the math works identically for both liters and kilograms.</p>
+      </details>
+      <details>
+        <summary>How do I split road-trip fuel and toll costs among friends?</summary>
+        <p>In the <strong>Trip Fuel Cost</strong> tab, enter your toll/parking expenses and set <strong>Split Cost Among People</strong> to the total number of riders/passengers to see the exact per-person share.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabTrip = document.getElementById("tabTrip");
+    const tabMileage = document.getElementById("tabMileage");
+    const tabCommute = document.getElementById("tabCommute");
+    const tripSection = document.getElementById("tripSection");
+    const mileageSection = document.getElementById("mileageSection");
+    const commuteSection = document.getElementById("commuteSection");
+
+    // Tab 1: Trip Cost
+    const vehiclePresets = document.querySelectorAll("#vehiclePresets .preset-btn");
+    const tripDist = document.getElementById("tripDist");
+    const tripType = document.getElementById("tripType");
+    const tripMileage = document.getElementById("tripMileage");
+    const tripMileageLabel = document.getElementById("tripMileageLabel");
+    const tripPrice = document.getElementById("tripPrice");
+    const tripPriceLabel = document.getElementById("tripPriceLabel");
+    const tripExtras = document.getElementById("tripExtras");
+    const tripRiders = document.getElementById("tripRiders");
+    const tripErr = document.getElementById("tripErr");
+    const tripResultWrap = document.getElementById("tripResultWrap");
+    const tripTotalVal = document.getElementById("tripTotalVal");
+    const tripTotalSub = document.getElementById("tripTotalSub");
+    const tripResultGrid = document.getElementById("tripResultGrid");
+
+    // Tab 2: Mileage Check
+    const milModeRadios = document.querySelectorAll('input[name="milMode"]');
+    const directDistWrap = document.getElementById("directDistWrap");
+    const odoStartWrap = document.getElementById("odoStartWrap");
+    const odoEndWrap = document.getElementById("odoEndWrap");
+    const milDistance = document.getElementById("milDistance");
+    const odoStart = document.getElementById("odoStart");
+    const odoEnd = document.getElementById("odoEnd");
+    const milFuel = document.getElementById("milFuel");
+    const milFuelPrice = document.getElementById("milFuelPrice");
+    const milErr = document.getElementById("milErr");
+    const milResultWrap = document.getElementById("milResultWrap");
+    const milMainVal = document.getElementById("milMainVal");
+    const milMainSub = document.getElementById("milMainSub");
+    const milResultGrid = document.getElementById("milResultGrid");
+
+    // Tab 3: Commute
+    const comDist = document.getElementById("comDist");
+    const comDays = document.getElementById("comDays");
+    const comMileage = document.getElementById("comMileage");
+    const comPrice = document.getElementById("comPrice");
+    const comErr = document.getElementById("comErr");
+    const comResultWrap = document.getElementById("comResultWrap");
+    const comMainVal = document.getElementById("comMainVal");
+    const comMainSub = document.getElementById("comMainSub");
+    const comResultGrid = document.getElementById("comResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let activeTab = "trip";
+    let tripFuelUnit = "L";
+
+    function formatINR(num, decimals = 0) {
+      if (!isFinite(num)) return "₹0";
+      return "₹" + num.toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatNum(num, decimals = 2) {
+      if (!isFinite(num)) return "0";
+      return num.toLocaleString("en-IN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function renderGrid(container, items) {
+      container.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== TAB 1: TRIP COST ====================
+    function calculateTrip() {
+      const dist = parseFloat(tripDist.value);
+      const mult = parseInt(tripType.value, 10) || 1;
+      const mil = parseFloat(tripMileage.value);
+      const price = parseFloat(tripPrice.value);
+      const extras = parseFloat(tripExtras.value) || 0;
+      const riders = parseInt(tripRiders.value, 10);
+
+      if (
+        isNaN(dist) || dist <= 0 ||
+        isNaN(mil) || mil <= 0 ||
+        isNaN(price) || price < 0 ||
+        extras < 0 ||
+        isNaN(riders) || riders < 1
+      ) {
+        tripErr.textContent = "Please enter valid positive values for distance, mileage, fuel price, and riders.";
+        tripErr.style.display = "block";
+        tripResultWrap.style.display = "none";
+        return;
+      }
+
+      tripErr.style.display = "none";
+      tripResultWrap.style.display = "block";
+
+      const totalDist = dist * mult;
+      const fuelNeeded = totalDist / mil;
+      const fuelCost = fuelNeeded * price;
+      const grandTotal = fuelCost + extras;
+      const fuelCostPerKm = fuelCost / totalDist;
+      const totalCostPerKm = grandTotal / totalDist;
+      const perPerson = grandTotal / riders;
+
+      tripTotalVal.textContent = formatINR(Math.round(grandTotal));
+      tripTotalSub.textContent =
+        `Fuel Needed: ${formatNum(fuelNeeded, 2)} ${tripFuelUnit} • Fuel Cost: ${formatINR(fuelCostPerKm, 2)}/km`;
+
+      const items = [
+        { label: "Total Distance", value: `${formatNum(totalDist, 1)} km` },
+        { label: `Total Fuel Required`, value: `${formatNum(fuelNeeded, 2)} ${tripFuelUnit}` },
+        { label: "Fuel Expense", value: formatINR(Math.round(fuelCost)) },
+        { label: "Toll / Parking / Extras", value: formatINR(Math.round(extras)) },
+        { label: "Total Cost per km", value: `${formatINR(totalCostPerKm, 2)} / km` },
+        { label: riders > 1 ? `Per Person Share (${riders} people)` : "Per Person Cost", value: formatINR(Math.round(perPerson)) }
+      ];
+
+      renderGrid(tripResultGrid, items);
+    }
+
+    vehiclePresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        vehiclePresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        tripMileage.value = btn.dataset.mil;
+        tripPrice.value = btn.dataset.price;
+        tripFuelUnit = btn.dataset.unit || "L";
+        tripMileageLabel.textContent = `Vehicle Mileage (km / ${tripFuelUnit})`;
+        tripPriceLabel.textContent = `Fuel Price (₹ / ${tripFuelUnit})`;
+        calculateTrip();
+      });
+    });
+
+    [tripDist, tripType, tripMileage, tripPrice, tripExtras, tripRiders].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === tripMileage || el === tripPrice) {
+          vehiclePresets.forEach(b => b.classList.remove("active"));
+        }
+        calculateTrip();
+      });
+    });
+
+    // ==================== TAB 2: REAL MILEAGE ====================
+    function getMileageMode() {
+      const checked = document.querySelector('input[name="milMode"]:checked');
+      return checked ? checked.value : "direct";
+    }
+
+    function updateMileageModeUI() {
+      const isOdo = getMileageMode() === "odo";
+      directDistWrap.classList.toggle("hidden", isOdo);
+      odoStartWrap.classList.toggle("hidden", !isOdo);
+      odoEndWrap.classList.toggle("hidden", !isOdo);
+      calculateMileage();
+    }
+
+    milModeRadios.forEach(r => r.addEventListener("change", updateMileageModeUI));
+
+    function calculateMileage() {
+      const isOdo = getMileageMode() === "odo";
+      const fuel = parseFloat(milFuel.value);
+      const price = parseFloat(milFuelPrice.value);
+
+      let dist = 0;
+      if (isOdo) {
+        const s = parseFloat(odoStart.value);
+        const e = parseFloat(odoEnd.value);
+        if (isNaN(s) || isNaN(e) || s < 0 || e <= s) {
+          milErr.textContent = "Current Odometer reading must be greater than the Previous Odometer reading.";
+          milErr.style.display = "block";
+          milResultWrap.style.display = "none";
+          return;
+        }
+        dist = e - s;
+      } else {
+        dist = parseFloat(milDistance.value);
+        if (isNaN(dist) || dist <= 0) {
+          milErr.textContent = "Please enter a valid positive distance driven.";
+          milErr.style.display = "block";
+          milResultWrap.style.display = "none";
+          return;
+        }
+      }
+
+      if (isNaN(fuel) || fuel <= 0 || isNaN(price) || price < 0) {
+        milErr.textContent = "Please enter valid positive values for fuel consumed and fuel price.";
+        milErr.style.display = "block";
+        milResultWrap.style.display = "none";
+        return;
+      }
+
+      milErr.style.display = "none";
+      milResultWrap.style.display = "block";
+
+      const mileage = dist / fuel;
+      const totalSpent = fuel * price;
+      const costPerKm = price > 0 ? price / mileage : 0;
+      const kmPer100Rs = price > 0 ? (100 / price) * mileage : 0;
+      const kmPer500Rs = price > 0 ? (500 / price) * mileage : 0;
+      const cost100Km = costPerKm * 100;
+
+      milMainVal.textContent = `${formatNum(mileage, 2)} km/L`;
+      milMainSub.textContent = price > 0
+        ? `Running Cost: ${formatINR(costPerKm, 2)}/km • ${formatNum(kmPer100Rs, 1)} km per ₹100 fuel`
+        : `Distance: ${formatNum(dist, 1)} km using ${formatNum(fuel, 2)} L`;
+
+      const items = [
+        { label: "Distance Covered", value: `${formatNum(dist, 1)} km` },
+        { label: "Real Mileage", value: `${formatNum(mileage, 2)} km/L` },
+        { label: "Total Fuel Spent", value: formatINR(Math.round(totalSpent)) },
+        { label: "Fuel Cost per km", value: `${formatINR(costPerKm, 2)} / km` },
+        { label: "Cost per 100 km", value: formatINR(Math.round(cost100Km)) },
+        { label: "Range for ₹500 Fuel", value: `${formatNum(kmPer500Rs, 1)} km` }
+      ];
+
+      renderGrid(milResultGrid, items);
+    }
+
+    [milDistance, odoStart, odoEnd, milFuel, milFuelPrice].forEach(el => {
+      el.addEventListener("input", calculateMileage);
+    });
+
+    // ==================== TAB 3: MONTHLY COMMUTE ====================
+    function calculateCommute() {
+      const oneWay = parseFloat(comDist.value);
+      const days = parseInt(comDays.value, 10);
+      const mil = parseFloat(comMileage.value);
+      const price = parseFloat(comPrice.value);
+
+      if (
+        isNaN(oneWay) || oneWay <= 0 ||
+        isNaN(days) || days < 1 || days > 31 ||
+        isNaN(mil) || mil <= 0 ||
+        isNaN(price) || price < 0
+      ) {
+        comErr.textContent = "Please enter valid values (days must be between 1 and 31).";
+        comErr.style.display = "block";
+        comResultWrap.style.display = "none";
+        return;
+      }
+
+      comErr.style.display = "none";
+      comResultWrap.style.display = "block";
+
+      const dailyDist = oneWay * 2;
+      const monthlyDist = dailyDist * days;
+      const yearlyDist = monthlyDist * 12;
+
+      const dailyFuel = dailyDist / mil;
+      const monthlyFuel = monthlyDist / mil;
+      const dailyCost = dailyFuel * price;
+      const monthlyCost = monthlyFuel * price;
+      const yearlyCost = monthlyCost * 12;
+
+      comMainVal.textContent = `${formatINR(Math.round(monthlyCost))} / month`;
+      comMainSub.textContent = `Daily Round Trip: ${formatNum(dailyDist, 1)} km (${formatINR(Math.round(dailyCost))}/day) • Yearly: ${formatINR(Math.round(yearlyCost))}`;
+
+      const items = [
+        { label: "Daily Round Trip", value: `${formatNum(dailyDist, 1)} km` },
+        { label: "Daily Fuel Cost", value: formatINR(Math.round(dailyCost)) },
+        { label: "Monthly Distance", value: `${formatNum(monthlyDist, 0)} km` },
+        { label: "Monthly Fuel Needed", value: `${formatNum(monthlyFuel, 1)} L` },
+        { label: "Yearly Distance", value: `${formatNum(yearlyDist, 0)} km` },
+        { label: "Yearly Fuel Spend", value: formatINR(Math.round(yearlyCost)) }
+      ];
+
+      renderGrid(comResultGrid, items);
+    }
+
+    [comDist, comDays, comMileage, comPrice].forEach(el => {
+      el.addEventListener("input", calculateCommute);
+    });
+
+    // ==================== TAB SWITCHING, COPY & RESET ====================
+    function switchTab(name) {
+      activeTab = name;
+      tabTrip.classList.toggle("active", name === "trip");
+      tabMileage.classList.toggle("active", name === "mileage");
+      tabCommute.classList.toggle("active", name === "commute");
+      tripSection.classList.toggle("hidden", name !== "trip");
+      mileageSection.classList.toggle("hidden", name !== "mileage");
+      commuteSection.classList.toggle("hidden", name !== "commute");
+      statusNote.textContent = "";
+    }
+
+    tabTrip.addEventListener("click", () => switchTab("trip"));
+    tabMileage.addEventListener("click", () => switchTab("mileage"));
+    tabCommute.addEventListener("click", () => switchTab("commute"));
+
+    copyBtn.addEventListener("click", () => {
+      let title = "DailyFixBox Fuel Cost Estimate:";
+      let grid = tripResultGrid;
+      if (activeTab === "mileage") {
+        title = "DailyFixBox Real Mileage Report:";
+        grid = milResultGrid;
+      } else if (activeTab === "commute") {
+        title = "DailyFixBox Monthly Commute Budget:";
+        grid = comResultGrid;
+      }
+
+      const lines = [title];
+      grid.querySelectorAll(".result-item").forEach(item => {
+        lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        statusNote.textContent = "Summary copied to clipboard.";
+        setTimeout(() => (copyBtn.textContent = "Copy Summary"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "trip") {
+        tripDist.value = "120";
+        tripType.value = "1";
+        tripExtras.value = "0";
+        tripRiders.value = "1";
+        vehiclePresets[1].click();
+      } else if (activeTab === "mileage") {
+        document.querySelector('input[name="milMode"][value="direct"]').checked = true;
+        milDistance.value = "240";
+        odoStart.value = "12450";
+        odoEnd.value = "12690";
+        milFuel.value = "5";
+        milFuelPrice.value = "101.5";
+        updateMileageModeUI();
+      } else {
+        comDist.value = "18";
+        comDays.value = "24";
+        comMileage.value = "45";
+        comPrice.value = "101.5";
+        calculateCommute();
+      }
+      statusNote.textContent = "";
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    calculateTrip();
+    calculateMileage();
+    calculateCommute();
+  </script>
+
+</body>
+</html>

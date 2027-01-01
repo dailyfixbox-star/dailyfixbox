@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odia Unicode to Akruti Converter (AkrutiOriSarala &amp; Reverse) | DailyFixBox</title>
+  <meta name="description" content="Free unlimited Odia Unicode to Akruti (AkrutiOriSarala / Sarala-99) and Akruti to Unicode converter for MS Word, CorelDRAW, and PageMaker. 100% browser-based and private.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .swap-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .swap-circle:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      transform: rotate(180deg);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .io-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .io-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .io-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+    }
+
+    .io-stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .io-textarea {
+      width: 100%;
+      min-height: 250px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      resize: vertical;
+      font-family: "Noto Sans Oriya", "Kalinga", "Nirmala UI", system-ui, sans-serif;
+    }
+
+    .io-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .io-textarea.akruti-raw {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.98rem;
+    }
+
+    .io-textarea.akruti-preview {
+      font-family: "AkrutiOriSarala-99", "AkrutiOriSarala", "AkrutiOriSarala-06", "AkrutiOriBudha-99", monospace;
+      font-size: 1.28rem;
+      line-height: 1.65;
+    }
+
+    .io-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .options-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .ref-table th {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .code-chip {
+      font-family: ui-monospace, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 780px) {
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-bar {
+        grid-template-columns: 1fr;
+      }
+      .swap-circle {
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Odia Unicode &harr; Akruti Converter
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Odia Unicode &harr; Akruti Converter</h1>
+      <p style="margin-bottom:0;">Convert modern Odia Unicode text to legacy Akruti (AkrutiOriSarala / Sarala-99) for CorelDRAW, PageMaker, and MS Word—or convert Akruti text back to clean Unicode instantly, free &amp; unlimited.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="mode-bar">
+        <button type="button" class="mode-btn active" id="modeUniToAkr">Unicode Odia &rarr; Akruti (Sarala)</button>
+        <button type="button" class="swap-circle" id="swapBtn" title="Swap direction and text">&harr;</button>
+        <button type="button" class="mode-btn" id="modeAkrToUni">Akruti (Sarala) &rarr; Unicode Odia</button>
+      </div>
+
+      <div class="preset-group">
+        <button type="button" class="preset-btn" id="sampleUniBtn">Load Odia Unicode Sample</button>
+        <button type="button" class="preset-btn" id="sampleOfficeBtn">Load Official Notice Sample</button>
+        <button type="button" class="preset-btn" id="sampleAkrBtn">Load Akruti Sample</button>
+      </div>
+
+      <div class="converter-grid">
+        <!-- INPUT BOX -->
+        <div class="io-card">
+          <div class="io-head">
+            <span class="io-title" id="inputHeading">Input: Unicode Odia</span>
+            <span class="io-stats" id="inputStats">0 chars &bull; 0 words</span>
+          </div>
+          <textarea id="inputText" class="io-textarea" placeholder="Paste or type Odia Unicode text here (e.g., ଓଡ଼ିଶା ସରକାର, ନମସ୍କାର)..."></textarea>
+          <div class="io-footer">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="pasteBtn">Paste</button>
+              <button type="button" class="mini-btn" id="clearBtn">Clear</button>
+            </div>
+            <label class="check-row" style="font-size:0.8rem;">
+              <input type="checkbox" id="autoConvertCheck" checked>
+              Auto-Convert
+            </label>
+          </div>
+        </div>
+
+        <!-- OUTPUT BOX -->
+        <div class="io-card">
+          <div class="io-head">
+            <span class="io-title" id="outputHeading">Output: Akruti (AkrutiOriSarala)</span>
+            <span class="io-stats" id="outputStats">0 chars &bull; 0 words</span>
+          </div>
+          <textarea id="outputText" class="io-textarea akruti-raw" readonly placeholder="Converted output will appear here..."></textarea>
+          <div class="io-footer">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="copyOutBtn">Copy Output</button>
+              <button type="button" class="mini-btn" id="downloadTxtBtn">Download .TXT</button>
+            </div>
+            <label class="check-row" id="previewFontWrap" style="font-size:0.8rem;">
+              <input type="checkbox" id="previewAkrutiFont">
+              Preview in installed Akruti font
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="options-strip">
+        <label class="check-row">
+          <input type="checkbox" id="convertDigitsCheck" checked>
+          Convert Odia &harr; English Digits (୦-୯ &harr; 0-9)
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="altIkaraCheck" checked>
+          Use Sarala alt i-kara (ô) for ଖି, ଥି, ଧି, ମି
+        </label>
+      </div>
+
+      <div class="actions" style="margin-top:0;">
+        <button type="button" class="btn" id="convertNowBtn">Convert Now</button>
+        <button type="button" class="btn btn-success" id="copyPrimaryBtn">Copy Converted Text</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Use Akruti Output in CorelDRAW, PageMaker &amp; MS Word</h2>
+      <ul>
+        <li><strong>Why Does Akruti Text Look Like Random Symbols?</strong> Legacy Akruti fonts map Odia characters onto ASCII keys (for example, <strong>ଓଡ଼ିଆ</strong> becomes <span class="code-chip">IWÿò@û</span>). It looks like English/special symbols in a web browser, which is completely normal.</li>
+        <li><strong>Step to View Correctly in CorelDRAW / MS Word / PageMaker:</strong> Click <strong>Copy Converted Text</strong>, paste it into your document, select the pasted text, and change the font to <strong>AkrutiOriSarala</strong>, <strong>AkrutiOriSarala-99</strong>, <strong>AkrutiOriSarala-06</strong>, or <strong>AkrutiOriBudha-99</strong>.</li>
+        <li><strong>Converting Old Akruti Files to Unicode (for WhatsApp, Websites &amp; OSWAS):</strong> Click <strong>Akruti (Sarala) &rarr; Unicode Odia</strong>, paste your old document text, and copy clean Unicode Odia that works on every phone and browser without installing fonts.</li>
+      </ul>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Unicode Odia</th>
+            <th>Akruti (Sarala) Code</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ଓଡ଼ିଆ</td>
+            <td><span class="code-chip">IWÿò@û</span></td>
+            <td>Standard AkrutiOriSarala encoding</td>
+          </tr>
+          <tr>
+            <td>ନମସ୍କାର</td>
+            <td><span class="code-chip">^ciÑûe</span></td>
+            <td>Includes subjoined ୍କ (Ñ)</td>
+          </tr>
+          <tr>
+            <td>ବିଶ୍ୱବିଦ୍ୟାଳୟ</td>
+            <td><span class="code-chip">aògçaò\ýûkd</span></td>
+            <td>Handles ba-phala (ç) &amp; ja-phala (ý)</td>
+          </tr>
+          <tr>
+            <td>ଧର୍ମ / ପ୍ରେମ</td>
+            <td><span class="code-chip">]cð / ù_âc</span></td>
+            <td>Auto-repositions Reph (ð) &amp; e-kara (ù)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box">
+        <strong>DTP Proofreading Tip:</strong> Because different Akruti releases (Sarala-99, Sarala-06, older Sarala) occasionally vary on a few rare complex conjuncts (ଯୁକ୍ତାକ୍ଷର), always do a quick visual scan after applying the Akruti font in CorelDRAW or PageMaker before final printing. All text stays 100% private inside your browser.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is there any character limit or paid subscription required?</summary>
+        <p>No. Unlike many paid Odia font converters, DailyFixBox converts unlimited Odia paragraphs locally inside your browser completely free.</p>
+      </details>
+      <details>
+        <summary>Will this work for Sreelipi or GIST fonts?</summary>
+        <p>This converter is specifically tuned for the <strong>Akruti Odia (AkrutiOriSarala / Sarala-99)</strong> family. Sreelipi and GIST use different character encoding tables.</p>
+      </details>
+      <details>
+        <summary>Why didn't "Preview in installed Akruti font" show Odia in my browser?</summary>
+        <p>That preview toggle only displays Odia glyphs if an Akruti font (such as <code>AkrutiOriSarala</code> or <code>AkrutiOriSarala-99</code>) is already installed on your Windows PC. On phones or PCs without Akruti fonts installed, the raw ASCII codes remain valid when pasted into a PC that has Akruti fonts.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const modeUniToAkr = document.getElementById("modeUniToAkr");
+    const modeAkrToUni = document.getElementById("modeAkrToUni");
+    const swapBtn = document.getElementById("swapBtn");
+    const sampleUniBtn = document.getElementById("sampleUniBtn");
+    const sampleOfficeBtn = document.getElementById("sampleOfficeBtn");
+    const sampleAkrBtn = document.getElementById("sampleAkrBtn");
+
+    const inputHeading = document.getElementById("inputHeading");
+    const outputHeading = document.getElementById("outputHeading");
+    const inputStats = document.getElementById("inputStats");
+    const outputStats = document.getElementById("outputStats");
+    const inputText = document.getElementById("inputText");
+    const outputText = document.getElementById("outputText");
+
+    const pasteBtn = document.getElementById("pasteBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyOutBtn = document.getElementById("copyOutBtn");
+    const copyPrimaryBtn = document.getElementById("copyPrimaryBtn");
+    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+    const convertNowBtn = document.getElementById("convertNowBtn");
+
+    const autoConvertCheck = document.getElementById("autoConvertCheck");
+    const previewFontWrap = document.getElementById("previewFontWrap");
+    const previewAkrutiFont = document.getElementById("previewAkrutiFont");
+    const convertDigitsCheck = document.getElementById("convertDigitsCheck");
+    const altIkaraCheck = document.getElementById("altIkaraCheck");
+    const statusNote = document.getElementById("statusNote");
+
+    let direction = "uni2akr"; // "uni2akr" | "akr2uni"
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function replaceAllPairs(text, pairs) {
+      let out = text;
+      for (const [src, dst] of pairs) {
+        if (!src) continue;
+        out = out.split(src).join(dst);
+      }
+      return out;
+    }
+
+    // ==================== VERIFIED AKRUTIORISARALA MAPPINGS ====================
+    const ODIA_CONSONANTS_CLASS = "କଖଗଘଙଚଛଜଝଞଟଠଡଡ଼ଢଢ଼ଣତଥଦଧନପଫବଭମଯରଲଳଵଶଷସହୟ";
+    const ODIA_MATRAS_CLASS = "ାିୀୁୂୃେୈୋୌଂଁଃ";
+
+    // Multi-char & Conjuncts (Longest first for Unicode -> Akruti)
+    const UNI_TO_AKR_CONJUNCTS = [
+      ["କ୍ଷ୍ଣ", "Ð"],
+      ["ନ୍ତ୍ର", "ª"],
+      ["କ୍ଷ", "l"],
+      ["ତ୍ତ", "©"],
+      ["ନ୍ତ", "«"],
+      ["ନ୍ଦ", "¦"],
+      ["ନ୍ଧ", "§"],
+      ["୍ମୃ", "á"],
+      ["୍ରୁ", "î"],
+      ["୍ରୂ", "ï"],
+      ["୍ର", "â"],
+      ["୍ୟ", "ý"],
+      ["୍ୱ", "ç"],
+      ["୍ଲ", "ä"],
+      ["୍ଭ", "å"],
+      ["୍ଳ", "æ"],
+      ["୍ମ", "à"],
+      ["୍କ", "Ñ"],
+      ["୍ଖ", "Ò"],
+      ["୍ଗ", "Ó"],
+      ["୍ଚ", "Ô"],
+      ["୍ଜ", "Õ"],
+      ["୍ଟ", "Ö"],
+      ["୍ଠ", "×"],
+      ["୍ଡ", "Ø"],
+      ["୍ଣ", "Ù"],
+      ["୍ଥ", "Ú"],
+      ["୍ଧ", "Û"]
+    ];
+
+    const UNI_TO_AKR_BASE = [
+      // Independent vowels (ଆ before ଅ)
+      ["ଆ", "@û"],
+      ["ଅ", "@"],
+      ["ଇ", "A"],
+      ["ଈ", "B"],
+      ["ଉ", "C"],
+      ["ଊ", "D"],
+      ["ଋ", "E"],
+      ["ୠ", "F"],
+      ["ଏ", "G"],
+      ["ଐ", "H"],
+      ["ଓ", "I"],
+      ["ଔ", "J"],
+
+      // Dotted consonants (both precomposed & decomposed forms)
+      ["ଡ଼", "Wÿ"],
+      ["ଡ\u0B3C", "Wÿ"],
+      ["ଢ଼", "Xÿ"],
+      ["ଢ\u0B3C", "Xÿ"],
+
+      // Consonants
+      ["କ", "K"],
+      ["ଖ", "L"],
+      ["ଗ", "M"],
+      ["ଘ", "N"],
+      ["ଙ", "O"],
+      ["ଚ", "P"],
+      ["ଛ", "Q"],
+      ["ଜ", "R"],
+      ["ଝ", "S"],
+      ["ଞ", "T"],
+      ["ଟ", "U"],
+      ["ଠ", "V"],
+      ["ଡ", "W"],
+      ["ଢ", "X"],
+      ["ଣ", "Y"],
+      ["ତ", "Z"],
+      ["ଥ", "["],
+      ["ଦ", "\\"],
+      ["ଧ", "]"],
+      ["ନ", "^"],
+      ["ପ", "_"],
+      ["ଫ", "`"],
+      ["ବ", "a"],
+      ["ଵ", "a"],
+      ["ଭ", "b"],
+      ["ମ", "c"],
+      ["ଯ", "~"],
+      ["ୟ", "d"],
+      ["ର", "e"],
+      ["ଲ", "f"],
+      ["ଶ", "g"],
+      ["ଷ", "h"],
+      ["ସ", "i"],
+      ["ହ", "j"],
+      ["ଳ", "k"],
+
+      // Vowel signs & modifiers
+      ["ିଁ", "ó"],
+      ["ା", "û"],
+      ["ି", "ò"],
+      ["ୀ", "ú"],
+      ["ୁ", "ê"],
+      ["ୂ", "ì"],
+      ["ୃ", "é"],
+      ["ଁ", "ñ"],
+      ["ଂ", "õ"],
+      ["ଃ", "ü"],
+      ["୍\u200C", "¨"],
+      ["୍", "þ"],
+      ["।", "ö"],
+      ["॥", "öö"]
+    ];
+
+    const UNI_TO_AKR_DIGITS = [
+      ["୦", "0"], ["୧", "1"], ["୨", "2"], ["୩", "3"], ["୪", "4"],
+      ["୫", "5"], ["୬", "6"], ["୭", "7"], ["୮", "8"], ["୯", "9"]
+    ];
+
+    const AKR_TO_UNI_DIGITS = UNI_TO_AKR_DIGITS.map(([u, a]) => [a, u]);
+
+    // ==================== 1. UNICODE ODIA -> AKRUTI ====================
+    function unicodeToAkruti(input) {
+      if (!input) return "";
+      let text = input.normalize("NFC");
+
+      // Normalize decomposed Odia letters if any
+      text = text
+        .replace(/ଡ\u0B3C/g, "ଡ଼")
+        .replace(/ଢ\u0B3C/g, "ଢ଼")
+        .replace(/ଅା/g, "ଆ")
+        .replace(/ୋ/g, "ୋ")
+        .replace(/ୈ/g, "ୈ")
+        .replace(/ୌ/g, "ୌ");
+
+      // Step 1: Move Reph (ର୍ before consonant cluster) -> place marker \uE001 AFTER syllable (+matra)
+      // Matches ର୍ followed by consonant (+ optional halanta+consonant chains) + optional vowel signs
+      const rephRegex = new RegExp(
+        `ର୍([${ODIA_CONSONANTS_CLASS}](?:୍[${ODIA_CONSONANTS_CLASS}])*)(?:([${ODIA_MATRAS_CLASS}]+))?`,
+        "g"
+      );
+      text = text.replace(rephRegex, (_, cluster, matras = "") => {
+        return `${cluster}${matras}\uE001`;
+      });
+
+      // Step 2: Reorder pre-base vowel signs (େ, ୈ, ୋ, ୌ) so \uE002 (ù) moves BEFORE the consonant cluster
+      const preVowelRegex = new RegExp(
+        `([${ODIA_CONSONANTS_CLASS}](?:୍[${ODIA_CONSONANTS_CLASS}])*)([େୈୋୌ])`,
+        "g"
+      );
+      text = text.replace(preVowelRegex, (_, cluster, vowel) => {
+        if (vowel === "େ") return `\uE002${cluster}`;
+        if (vowel === "ୈ") return `\uE002${cluster}\uE003`; // ÷
+        if (vowel === "ୋ") return `\uE002${cluster}ା`;
+        if (vowel === "ୌ") return `\uE002${cluster}\uE004`; // ø
+        return `${cluster}${vowel}`;
+      });
+
+      // Step 3: Optional alternate i-kara (ô) for open-top consonants (ଖି, ଥି, ଧି, ମି)
+      if (altIkaraCheck.checked) {
+        text = text
+          .replace(/ଖି/g, "\uE010")
+          .replace(/ଥି/g, "\uE011")
+          .replace(/ଧି/g, "\uE012")
+          .replace(/ମି/g, "\uE013");
+      }
+
+      // Step 4: Replace conjuncts & phalas first
+      text = replaceAllPairs(text, UNI_TO_AKR_CONJUNCTS);
+
+      // Step 5: Replace base vowels, consonants, matras & punctuation
+      text = replaceAllPairs(text, UNI_TO_AKR_BASE);
+
+      // Step 6: Replace optional digits
+      if (convertDigitsCheck.checked) {
+        text = replaceAllPairs(text, UNI_TO_AKR_DIGITS);
+      }
+
+      // Step 7: Restore placeholders to real Akruti glyphs
+      text = text
+        .replace(/\uE010/g, "Lô")
+        .replace(/\uE011/g, "[ô")
+        .replace(/\uE012/g, "]ô")
+        .replace(/\uE013/g, "cô")
+        .replace(/\uE002/g, "ù")
+        .replace(/\uE003/g, "÷")
+        .replace(/\uE004/g, "ø")
+        .replace(/\uE001/g, "ð");
+
+      return text;
+    }
+
+    // ==================== 2. AKRUTI -> UNICODE ODIA ====================
+    const AKR_TO_UNI_PAIRS = [
+      // Multi-char combos first
+      ["@û", "ଆ"],
+      ["Wÿ", "ଡ଼"],
+      ["Xÿ", "ଢ଼"],
+      ["Lô", "ଖି"],
+      ["[ô", "ଥି"],
+      ["]ô", "ଧି"],
+      ["cô", "ମି"],
+      ["Pÿ", "ଚ"],
+
+      // Conjuncts & phalas
+      ["Ð", "କ୍ଷ୍ଣ"],
+      ["ª", "ନ୍ତ୍ର"],
+      ["l", "କ୍ଷ"],
+      ["©", "ତ୍ତ"],
+      ["«", "ନ୍ତ"],
+      ["¦", "ନ୍ଦ"],
+      ["§", "ନ୍ଧ"],
+      ["á", "୍ମୃ"],
+      ["î", "୍ରୁ"],
+      ["ï", "୍ରୂ"],
+      ["â", "୍ର"],
+      ["ã", "୍ର"],
+      ["ý", "୍ୟ"],
+      ["¥", "୍ୟ"],
+      ["ç", "୍ୱ"],
+      ["ä", "୍ଲ"],
+      ["å", "୍ଭ"],
+      ["æ", "୍ଳ"],
+      ["à", "୍ମ"],
+      ["Ñ", "୍କ"],
+      ["Ò", "୍ଖ"],
+      ["Ó", "୍ଗ"],
+      ["Ô", "୍ଚ"],
+      ["Õ", "୍ଜ"],
+      ["Ö", "୍ଟ"],
+      ["×", "୍ଠ"],
+      ["Ø", "୍ଡ"],
+      ["Ù", "୍ଣ"],
+      ["Ú", "୍ଥ"],
+      ["Û", "୍ଧ"],
+
+      // Independent vowels
+      ["@", "ଅ"],
+      ["A", "ଇ"],
+      ["B", "ଈ"],
+      ["C", "ଉ"],
+      ["D", "ଊ"],
+      ["E", "ଋ"],
+      ["F", "ୠ"],
+      ["G", "ଏ"],
+      ["H", "ଐ"],
+      ["I", "ଓ"],
+      ["J", "ଔ"],
+
+      // Consonants
+      ["K", "କ"],
+      ["L", "ଖ"],
+      ["M", "ଗ"],
+      ["N", "ଘ"],
+      ["O", "ଙ"],
+      ["P", "ଚ"],
+      ["Q", "ଛ"],
+      ["R", "ଜ"],
+      ["S", "ଝ"],
+      ["T", "ଞ"],
+      ["U", "ଟ"],
+      ["V", "ଠ"],
+      ["W", "ଡ"],
+      ["X", "ଢ"],
+      ["Y", "ଣ"],
+      ["Z", "ତ"],
+      ["[", "ଥ"],
+      ["\\", "ଦ"],
+      ["]", "ଧ"],
+      ["^", "ନ"],
+      ["_", "ପ"],
+      ["`", "ଫ"],
+      ["a", "ବ"],
+      ["b", "ଭ"],
+      ["c", "ମ"],
+      ["~", "ଯ"],
+      ["d", "ୟ"],
+      ["e", "ର"],
+      ["f", "ଲ"],
+      ["g", "ଶ"],
+      ["h", "ଷ"],
+      ["i", "ସ"],
+      ["j", "ହ"],
+      ["k", "ଳ"],
+
+      // Matras & signs
+      ["ó", "ିଁ"],
+      ["û", "ା"],
+      ["ò", "ି"],
+      ["ô", "ି"],
+      ["ú", "ୀ"],
+      ["ê", "ୁ"],
+      ["ë", "ୁ"],
+      ["ì", "ୂ"],
+      ["í", "ୂ"],
+      ["é", "ୃ"],
+      ["ñ", "ଁ"],
+      ["õ", "ଂ"],
+      ["ü", "ଃ"],
+      ["¨", "୍\u200C"],
+      ["þ", "୍"],
+      ["ö", "।"],
+      ["ÿ", ""]
+    ];
+
+    function akrutiToUnicode(input) {
+      if (!input) return "";
+      let text = input;
+
+      // Step 1: Map Akruti glyphs to Unicode (keeping ù, ÷, ø, ð intact for reordering)
+      text = replaceAllPairs(text, AKR_TO_UNI_PAIRS);
+
+      // Step 2: Optional digit conversion
+      if (convertDigitsCheck.checked) {
+        text = replaceAllPairs(text, AKR_TO_UNI_DIGITS);
+      }
+
+      // Step 3: Move ù (pre-base e-kara) AFTER the consonant cluster
+      const ekaraRegex = new RegExp(
+        `ù([${ODIA_CONSONANTS_CLASS}](?:୍[${ODIA_CONSONANTS_CLASS}])*)`,
+        "g"
+      );
+      text = text.replace(ekaraRegex, "$1ù");
+
+      // Combine ù with trailing ା / ÷ / ø into ୋ / ୈ / ୌ / େ
+      text = text
+        .replace(/ùା/g, "ୋ")
+        .replace(/ù÷/g, "ୈ")
+        .replace(/ùø/g, "ୌ")
+        .replace(/ù/g, "େ");
+
+      // Step 4: Move ð (reph) BEFORE the preceding consonant cluster (+matras)
+      const akrRephRegex = new RegExp(
+        `([${ODIA_CONSONANTS_CLASS}](?:୍[${ODIA_CONSONANTS_CLASS}])*)(?:([${ODIA_MATRAS_CLASS}]+))?ð`,
+        "g"
+      );
+      text = text.replace(akrRephRegex, "ର୍$1$2");
+      text = text.replace(/ð/g, "ର୍");
+
+      // Step 5: Cleanup accidental spaces before matras or double vowel signs
+      text = text
+        .replace(/ଅା/g, "ଆ")
+        .replace(/ +([ାିୀୁୂୃେୈୋୌଂଁଃ])/g, "$1");
+
+      return text;
+    }
+
+    // ==================== UI CONTROLS ====================
+    function countStats(str) {
+      const chars = str.length;
+      const trimmed = str.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      return `${chars.toLocaleString("en-IN")} chars • ${words.toLocaleString("en-IN")} words`;
+    }
+
+    function applyFontStyles() {
+      const usePreview = previewAkrutiFont.checked;
+      if (direction === "uni2akr") {
+        inputText.className = "io-textarea";
+        outputText.className = "io-textarea " + (usePreview ? "akruti-preview" : "akruti-raw");
+        previewFontWrap.style.display = "inline-flex";
+      } else {
+        inputText.className = "io-textarea " + (usePreview ? "akruti-preview" : "akruti-raw");
+        outputText.className = "io-textarea";
+        previewFontWrap.style.display = "inline-flex";
+      }
+    }
+
+    function runConversion() {
+      const raw = inputText.value;
+      const result = direction === "uni2akr" ? unicodeToAkruti(raw) : akrutiToUnicode(raw);
+      outputText.value = result;
+      inputStats.textContent = countStats(raw);
+      outputStats.textContent = countStats(result);
+    }
+
+    function setDirection(newDir, keepText = false) {
+      direction = newDir;
+      const isU2A = direction === "uni2akr";
+      modeUniToAkr.classList.toggle("active", isU2A);
+      modeAkrToUni.classList.toggle("active", !isU2A);
+
+      if (isU2A) {
+        inputHeading.textContent = "Input: Unicode Odia";
+        outputHeading.textContent = "Output: Akruti (AkrutiOriSarala)";
+        inputText.placeholder = "Paste or type Odia Unicode text here (e.g., ଓଡ଼ିଶା ସରକାର, ନମସ୍କାର)...";
+        outputText.placeholder = "Akruti encoded text will appear here...";
+      } else {
+        inputHeading.textContent = "Input: Akruti (AkrutiOriSarala)";
+        outputHeading.textContent = "Output: Unicode Odia";
+        inputText.placeholder = "Paste Akruti legacy text here (e.g., IWÿò@û, ^ciÑûe)...";
+        outputText.placeholder = "Clean Unicode Odia text will appear here...";
+      }
+
+      applyFontStyles();
+      if (!keepText) statusNote.textContent = "";
+      runConversion();
+    }
+
+    modeUniToAkr.addEventListener("click", () => setDirection("uni2akr"));
+    modeAkrToUni.addEventListener("click", () => setDirection("akr2uni"));
+
+    swapBtn.addEventListener("click", () => {
+      const prevOut = outputText.value;
+      const nextDir = direction === "uni2akr" ? "akr2uni" : "uni2akr";
+      inputText.value = prevOut;
+      setDirection(nextDir, true);
+      statusNote.textContent = "Swapped conversion direction!";
+    });
+
+    inputText.addEventListener("input", () => {
+      inputStats.textContent = countStats(inputText.value);
+      if (autoConvertCheck.checked) runConversion();
+    });
+
+    convertNowBtn.addEventListener("click", () => {
+      runConversion();
+      statusNote.textContent = "Converted successfully!";
+    });
+
+    [convertDigitsCheck, altIkaraCheck].forEach(el => el.addEventListener("change", runConversion));
+    previewAkrutiFont.addEventListener("change", applyFontStyles);
+
+    // Sample buttons
+    sampleUniBtn.addEventListener("click", () => {
+      inputText.value = "ନମସ୍କାର! ଓଡ଼ିଆ ଭାଷା ଓ ସାହିତ୍ୟର ପ୍ରସାର ପାଇଁ ଏହା ଏକ ମାଗଣା ଅନଲାଇନ୍ କନଭର୍ଟର୍।\nଓଡ଼ିଶା, ବିଶ୍ୱବିଦ୍ୟାଳୟ, ଧର୍ମ, ପ୍ରେମ, ୨୦୨୭।";
+      setDirection("uni2akr", true);
+      statusNote.textContent = "Loaded Unicode Odia sample.";
+    });
+
+    sampleOfficeBtn.addEventListener("click", () => {
+      inputText.value = "କାର୍ଯ୍ୟାଳୟ ଆଦେଶ\nସମସ୍ତ କର୍ମଚାରୀମାନଙ୍କୁ ଜଣାଇ ଦିଆଯାଉଛି ଯେ ଆସନ୍ତା ସୋମବାର ପୂର୍ବାହ୍ନ ୧୦ ଘଟିକା ସମୟରେ ଏକ ବୈଠକ ଅନୁଷ୍ଠିତ ହେବ।";
+      setDirection("uni2akr", true);
+      statusNote.textContent = "Loaded official notice sample.";
+    });
+
+    sampleAkrBtn.addEventListener("click", () => {
+      inputText.value = "^ciÑûe! IWÿò@û bûhû I iûjòZýe _âiûe _ûAñ Gjû GK cûMYû @^fûA^þ K^beÖeþö\nIWÿògû, aògçaò\\ýûkd, ]cð, ù_âc, 2027ö";
+      setDirection("akr2uni", true);
+      statusNote.textContent = "Loaded Akruti Sarala sample.";
+    });
+
+    // Clipboard & Download
+    async function copyOutput() {
+      const val = outputText.value;
+      if (!val) {
+        statusNote.textContent = "Nothing to copy yet. Paste some text first.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(val);
+        statusNote.textContent = direction === "uni2akr"
+          ? "Akruti text copied! Paste in Word/CorelDRAW and apply AkrutiOriSarala font."
+          : "Unicode Odia copied! Ready to paste in WhatsApp, Word, or websites.";
+      } catch (err) {
+        outputText.select();
+        document.execCommand("copy");
+        statusNote.textContent = "Output copied to clipboard!";
+      }
+    }
+
+    copyOutBtn.addEventListener("click", copyOutput);
+    copyPrimaryBtn.addEventListener("click", copyOutput);
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        inputText.value = clip;
+        runConversion();
+        statusNote.textContent = "Pasted from clipboard.";
+      } catch (err) {
+        inputText.focus();
+        statusNote.textContent = "Press Ctrl + V inside the input box to paste.";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputText.value = "";
+      outputText.value = "";
+      inputStats.textContent = "0 chars • 0 words";
+      outputStats.textContent = "0 chars • 0 words";
+      statusNote.textContent = "";
+    });
+
+    downloadTxtBtn.addEventListener("click", () => {
+      const val = outputText.value;
+      if (!val) return;
+      const blob = new Blob([val], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = direction === "uni2akr" ? "akruti-odia-output.txt" : "unicode-odia-output.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = "Downloaded text file.";
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    setDirection("uni2akr");
+  </script>
+
+</body>
+</html>

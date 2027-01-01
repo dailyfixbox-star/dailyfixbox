@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Signature Maker (Transparent PNG &amp; JPG) | DailyFixBox</title>
+  <meta name="description" content="Free online Digital Signature Maker. Draw or type your e-signature and download a crisp, auto-cropped Transparent PNG or White-BG JPG for PDFs, MS Word, and exam forms—100% private in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .toolbar-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      transform: scale(1.1);
+    }
+
+    .custom-color-input {
+      width: 34px;
+      height: 30px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .slider-head span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .pad-shell {
+      position: relative;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      margin-bottom: 14px;
+    }
+
+    .pad-shell.white-bg {
+      background-image: none;
+      background-color: #ffffff;
+    }
+
+    #sigCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 320;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .pad-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 16px;
+      transition: opacity 0.15s ease;
+    }
+
+    .pad-hint.hidden-hint {
+      opacity: 0;
+    }
+
+    .pad-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Typed Signature Styles Grid */
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .font-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      overflow: hidden;
+    }
+
+    .font-card:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .font-card.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .font-sample {
+      font-size: 1.95rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .font-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Export Settings & Preview */
+    .export-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 6px;
+    }
+
+    .export-heading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .export-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .preview-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-thumb-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 170px;
+      max-width: 260px;
+      height: 76px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+
+    .preview-thumb-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .preview-placeholder {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .preview-meta {
+      flex: 1;
+      min-width: 190px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .preview-meta strong {
+      color: var(--text);
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .status-note.err {
+      color: #b91c1c;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+      #sigCanvas {
+        aspect-ratio: 900 / 420;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Digital Signature Maker (Transparent PNG)
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Digital Signature Maker</h1>
+      <p style="margin-bottom:0;">Draw your signature with a mouse or finger, or generate a styled typed signature—then download a crisp, auto-cropped Transparent PNG or White-BG JPG privately in your browser.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabDraw">Draw Signature</button>
+        <button type="button" class="tab-btn" id="tabType">Type Signature</button>
+      </div>
+
+      <!-- SHARED INK & STYLE CONTROLS -->
+      <div class="toolbar-card">
+        <div class="toolbar-grid">
+          <div class="field">
+            <label>Ink Color</label>
+            <div class="color-row" id="inkSwatches">
+              <button type="button" class="swatch-btn active" data-color="#0f172a" style="background:#0f172a;" title="Black Ink"></button>
+              <button type="button" class="swatch-btn" data-color="#1d4ed8" style="background:#1d4ed8;" title="Royal Blue Ink"></button>
+              <button type="button" class="swatch-btn" data-color="#1e3a8a" style="background:#1e3a8a;" title="Navy Blue Ink"></button>
+              <button type="button" class="swatch-btn" data-color="#0a2540" style="background:#0a2540;" title="Blue-Black Ink"></button>
+              <button type="button" class="swatch-btn" data-color="#b91c1c" style="background:#b91c1c;" title="Red Ink"></button>
+              <input type="color" id="customColor" class="custom-color-input" value="#0f172a" title="Pick Custom Ink Color">
+            </div>
+          </div>
+
+          <div class="field" id="drawThicknessWrap">
+            <div class="slider-head">
+              <label for="penWidth">Pen Thickness</label>
+              <span id="penWidthVal">3.5 px</span>
+            </div>
+            <input type="range" id="penWidth" min="1.5" max="10" step="0.5" value="3.5">
+          </div>
+
+          <div class="field hidden" id="typeSizeWrap">
+            <div class="slider-head">
+              <label for="typeSize">Signature Size</label>
+              <span id="typeSizeVal">108 px</span>
+            </div>
+            <input type="range" id="typeSize" min="54" max="160" step="2" value="108">
+          </div>
+
+          <div class="field hidden" id="typeSlantWrap">
+            <div class="slider-head">
+              <label for="typeSlant">Tilt / Slant Angle</label>
+              <span id="typeSlantVal">-4&deg;</span>
+            </div>
+            <input type="range" id="typeSlant" min="-15" max="10" step="1" value="-4">
+          </div>
+        </div>
+      </div>
+
+      <!-- DRAW SECTION -->
+      <div id="drawSection">
+        <div class="pad-shell" id="padShell">
+          <canvas id="sigCanvas" width="900" height="320"></canvas>
+          <div class="pad-hint" id="padHint">Sign here using your mouse, touchpad, finger, or stylus</div>
+        </div>
+
+        <div class="pad-controls">
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" id="undoBtn" disabled>&larr; Undo</button>
+            <button type="button" class="mini-btn" id="redoBtn" disabled>Redo &rarr;</button>
+            <button type="button" class="mini-btn" id="clearPadBtn">Clear Pad</button>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="guideLineCheck" checked>
+            Show signing baseline (not exported)
+          </label>
+        </div>
+      </div>
+
+      <!-- TYPE SECTION -->
+      <div id="typeSection" class="hidden">
+        <div class="field">
+          <label for="typedName">Type Your Full Name or Initials</label>
+          <input type="text" id="typedName" placeholder="e.g., A. K. Mohapatra" value="L. Mohapatra" maxlength="48">
+        </div>
+
+        <div class="font-grid" id="fontGrid">
+          <button type="button" class="font-card active" data-font="'Dancing Script', cursive">
+            <div class="font-sample" style="font-family:'Dancing Script', cursive;">L. Mohapatra</div>
+            <div class="font-label">Classic Script</div>
+          </button>
+          <button type="button" class="font-card" data-font="'Great Vibes', cursive">
+            <div class="font-sample" style="font-family:'Great Vibes', cursive;">L. Mohapatra</div>
+            <div class="font-label">Formal Calligraphy</div>
+          </button>
+          <button type="button" class="font-card" data-font="'Alex Brush', cursive">
+            <div class="font-sample" style="font-family:'Alex Brush', cursive;">L. Mohapatra</div>
+            <div class="font-label">Smooth Brush</div>
+          </button>
+          <button type="button" class="font-card" data-font="'Allura', cursive">
+            <div class="font-sample" style="font-family:'Allura', cursive;">L. Mohapatra</div>
+            <div class="font-label">Executive Flow</div>
+          </button>
+          <button type="button" class="font-card" data-font="'Caveat', cursive">
+            <div class="font-sample" style="font-family:'Caveat', cursive;">L. Mohapatra</div>
+            <div class="font-label">Natural Pen</div>
+          </button>
+          <button type="button" class="font-card" data-font="'Sacramento', cursive">
+            <div class="font-sample" style="font-family:'Sacramento', cursive;">L. Mohapatra</div>
+            <div class="font-label">Clean Monoline</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- EXPORT SETTINGS & LIVE OUTPUT PREVIEW -->
+      <div class="export-card">
+        <div class="export-heading">Export Settings &amp; Transparent Preview</div>
+
+        <div class="export-options">
+          <div class="field">
+            <label for="outputSizeMode">Output Dimensions</label>
+            <select id="outputSizeMode">
+              <option value="autocrop" selected>Auto-Crop Tight Fit (Best for PDF/Word)</option>
+              <option value="full">Full HD Pad (900 &times; 320 px)</option>
+              <option value="300x120">Official Form Box (300 &times; 120 px)</option>
+              <option value="140x60">Exam Portal Compact (140 &times; 60 px)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="pngBgMode">PNG Background</label>
+            <select id="pngBgMode">
+              <option value="transparent" selected>Transparent (No Background)</option>
+              <option value="white">Solid White Background</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cropPadSelect">Edge Padding (Auto-Crop)</label>
+            <select id="cropPadSelect">
+              <option value="10">Tight (10 px)</option>
+              <option value="24" selected>Standard (24 px)</option>
+              <option value="44">Spacious (44 px)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-strip">
+          <div class="preview-thumb-box" id="previewBox">
+            <img id="previewImg" alt="Exported signature preview">
+            <span class="preview-placeholder" id="previewEmpty">No signature yet</span>
+          </div>
+          <div class="preview-meta" id="previewMeta">
+            Draw or type your signature above to see exact output dimensions and file size.
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top:0;">
+          <button type="button" class="btn btn-success" id="downloadPngBtn" disabled>Download Transparent PNG</button>
+          <button type="button" class="btn" id="downloadJpgBtn" disabled>Download JPG (White BG)</button>
+          <button type="button" class="btn btn-secondary" id="copyPngBtn" disabled>Copy PNG</button>
+        </div>
+        <div id="statusNote" class="status-note"></div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Use Your Transparent Signature in Word, PDF &amp; Exam Forms</h2>
+      <ul>
+        <li><strong>Microsoft Word &amp; Google Docs:</strong> Download the <strong>Transparent PNG</strong> (with Auto-Crop enabled) or click <strong>Copy PNG</strong> and press <code>Ctrl + V</code> inside your document. Set image wrap to <strong>In Front of Text</strong> so you can place it cleanly right above the signature line without hiding text underneath.</li>
+        <li><strong>PDF Documents:</strong> Open your PDF in Adobe Acrobat Reader, Edge, or any PDF signer and insert the downloaded Transparent PNG directly onto the signature block.</li>
+        <li><strong>Online Government &amp; Exam Portals:</strong> Many exam portals require a small JPG signature on a white background (such as <code>140&times;60 px</code>). Select <strong>Exam Portal Compact (140 &times; 60 px)</strong> and click <strong>Download JPG (White BG)</strong>. If you need a strict KB limit like 10–20 KB, you can fine-tune it with our <a href="photo-resizer.html" style="color:var(--primary); font-weight:600;">Exam Photo &amp; Signature Resizer</a>.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>100% Private &amp; Offline-Safe:</strong> Your drawn or typed signature is rendered entirely on your own device using HTML5 Canvas. No signature image is ever uploaded, logged, or saved on any server. Note that an electronic image signature is different from a cryptographic Digital Signature Certificate (DSC) token required on some government filings.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Why is there a checkerboard pattern behind my signature?</summary>
+        <p>The grey-and-white checkerboard is only a visual indicator showing that the background is <strong>100% transparent</strong>. The checkerboard itself is never included in the downloaded PNG file.</p>
+      </details>
+      <details>
+        <summary>Will the dotted signing baseline appear in my downloaded signature?</summary>
+        <p>No. The faint horizontal baseline is drawn only as a visual guide while you sign and is automatically omitted when exporting your PNG or JPG.</p>
+      </details>
+      <details>
+        <summary>How can I draw a smoother signature on a laptop?</summary>
+        <p>Signing on a smartphone touchscreen with your finger usually produces the most natural strokes. You can open this page on your phone, draw your signature, and download the Transparent PNG in seconds.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PAD_W = 900;
+    const PAD_H = 320;
+
+    // Tabs & Sections
+    const tabDraw = document.getElementById("tabDraw");
+    const tabType = document.getElementById("tabType");
+    const drawSection = document.getElementById("drawSection");
+    const typeSection = document.getElementById("typeSection");
+    const drawThicknessWrap = document.getElementById("drawThicknessWrap");
+    const typeSizeWrap = document.getElementById("typeSizeWrap");
+    const typeSlantWrap = document.getElementById("typeSlantWrap");
+
+    // Color & Stroke Controls
+    const inkSwatches = document.querySelectorAll("#inkSwatches .swatch-btn");
+    const customColor = document.getElementById("customColor");
+    const penWidth = document.getElementById("penWidth");
+    const penWidthVal = document.getElementById("penWidthVal");
+    const typeSize = document.getElementById("typeSize");
+    const typeSizeVal = document.getElementById("typeSizeVal");
+    const typeSlant = document.getElementById("typeSlant");
+    const typeSlantVal = document.getElementById("typeSlantVal");
+
+    // Draw Pad Elements
+    const padShell = document.getElementById("padShell");
+    const sigCanvas = document.getElementById("sigCanvas");
+    const padCtx = sigCanvas.getContext("2d");
+    const padHint = document.getElementById("padHint");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+    const clearPadBtn = document.getElementById("clearPadBtn");
+    const guideLineCheck = document.getElementById("guideLineCheck");
+
+    // Type Elements
+    const typedName = document.getElementById("typedName");
+    const fontCards = document.querySelectorAll("#fontGrid .font-card");
+
+    // Export & Preview Elements
+    const outputSizeMode = document.getElementById("outputSizeMode");
+    const pngBgMode = document.getElementById("pngBgMode");
+    const cropPadSelect = document.getElementById("cropPadSelect");
+    const previewImg = document.getElementById("previewImg");
+    const previewEmpty = document.getElementById("previewEmpty");
+    const previewMeta = document.getElementById("previewMeta");
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const downloadJpgBtn = document.getElementById("downloadJpgBtn");
+    const copyPngBtn = document.getElementById("copyPngBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let activeMode = "draw";
+    let inkColor = "#0f172a";
+    let selectedFont = "'Dancing Script', cursive";
+    let strokes = [];
+    let redoStack = [];
+    let currentStroke = null;
+    let isDrawing = false;
+    let previewUrl = null;
+
+    function setStatus(msg, isErr = false) {
+      statusNote.textContent = msg;
+      statusNote.className = "status-note" + (isErr ? " err" : "");
+    }
+
+    // ==================== DRAWING ENGINE ====================
+    function getCanvasPoint(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const scaleX = sigCanvas.width / rect.width;
+      const scaleY = sigCanvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function drawSingleStroke(ctx, stroke, colorOverride) {
+      const pts = stroke.points;
+      if (!pts.length) return;
+
+      ctx.save();
+      ctx.strokeStyle = colorOverride || stroke.color;
+      ctx.fillStyle = colorOverride || stroke.color;
+      ctx.lineWidth = stroke.width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const midX = (pts[i].x + pts[i + 1].x) / 2;
+        const midY = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderDrawPad() {
+      padCtx.clearRect(0, 0, PAD_W, PAD_H);
+
+      if (guideLineCheck.checked) {
+        padCtx.save();
+        padCtx.strokeStyle = "#cbd5e1";
+        padCtx.lineWidth = 1.5;
+        padCtx.setLineDash([8, 8]);
+        padCtx.beginPath();
+        padCtx.moveTo(45, Math.round(PAD_H * 0.72));
+        padCtx.lineTo(PAD_W - 45, Math.round(PAD_H * 0.72));
+        padCtx.stroke();
+        padCtx.restore();
+      }
+
+      strokes.forEach(st => drawSingleStroke(padCtx, st, inkColor));
+      if (currentStroke) drawSingleStroke(padCtx, currentStroke, inkColor);
+
+      const hasStrokes = strokes.length > 0 || Boolean(currentStroke);
+      padHint.classList.toggle("hidden-hint", hasStrokes);
+      undoBtn.disabled = strokes.length === 0;
+      redoBtn.disabled = redoStack.length === 0;
+    }
+
+    sigCanvas.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      sigCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pt = getCanvasPoint(e);
+      currentStroke = {
+        width: parseFloat(penWidth.value),
+        color: inkColor,
+        points: [pt]
+      };
+      redoStack = [];
+      renderDrawPad();
+    });
+
+    sigCanvas.addEventListener("pointermove", e => {
+      if (!isDrawing || !currentStroke) return;
+      const pt = getCanvasPoint(e);
+      const pts = currentStroke.points;
+      const prev = pts[pts.length - 1];
+      const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+      if (dist >= 1.5) {
+        pts.push(pt);
+        renderDrawPad();
+      }
+    });
+
+    function finishStroke() {
+      if (!isDrawing || !currentStroke) return;
+      strokes.push(currentStroke);
+      currentStroke = null;
+      isDrawing = false;
+      renderDrawPad();
+      updateOutputPreview();
+    }
+
+    sigCanvas.addEventListener("pointerup", finishStroke);
+    sigCanvas.addEventListener("pointercancel", finishStroke);
+
+    undoBtn.addEventListener("click", () => {
+      if (!strokes.length) return;
+      redoStack.push(strokes.pop());
+      renderDrawPad();
+      updateOutputPreview();
+    });
+
+    redoBtn.addEventListener("click", () => {
+      if (!redoStack.length) return;
+      strokes.push(redoStack.pop());
+      renderDrawPad();
+      updateOutputPreview();
+    });
+
+    clearPadBtn.addEventListener("click", () => {
+      strokes = [];
+      redoStack = [];
+      currentStroke = null;
+      setStatus("");
+      renderDrawPad();
+      updateOutputPreview();
+    });
+
+    guideLineCheck.addEventListener("change", renderDrawPad);
+
+    // ==================== RENDER CLEAN SIGNATURE CANVAS ====================
+    function buildRawSignatureCanvas() {
+      const raw = document.createElement("canvas");
+      raw.width = PAD_W;
+      raw.height = PAD_H;
+      const ctx = raw.getContext("2d");
+
+      if (activeMode === "draw") {
+        if (strokes.length === 0) return null;
+        strokes.forEach(st => drawSingleStroke(ctx, st, inkColor));
+        return raw;
+      } else {
+        const text = typedName.value.trim();
+        if (!text) return null;
+
+        const fontSize = parseInt(typeSize.value, 10) || 108;
+        const slantDeg = parseFloat(typeSlant.value) || 0;
+
+        ctx.save();
+        ctx.translate(PAD_W / 2, PAD_H / 2);
+        ctx.rotate((slantDeg * Math.PI) / 180);
+        ctx.fillStyle = inkColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // Auto-shrink font if text exceeds canvas width
+        let fitSize = fontSize;
+        ctx.font = `600 ${fitSize}px ${selectedFont}`;
+        while (ctx.measureText(text).width > PAD_W - 70 && fitSize > 28) {
+          fitSize -= 4;
+          ctx.font = `600 ${fitSize}px ${selectedFont}`;
+        }
+
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+        return raw;
+      }
+    }
+
+    function getInkBounds(canvas) {
+      const ctx = canvas.getContext("2d");
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+
+      let minX = width, minY = height, maxX = -1, maxY = -1;
+      for (let y = 0; y < height; y++) {
+        const rowOffset = y * width * 4;
+        for (let x = 0; x < width; x++) {
+          if (data[rowOffset + x * 4 + 3] > 5) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX === -1) return null;
+      return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    }
+
+    function buildFinalExportCanvas(forceWhiteBg = false) {
+      const raw = buildRawSignatureCanvas();
+      if (!raw) return null;
+
+      const sizeMode = outputSizeMode.value;
+      const pad = parseInt(cropPadSelect.value, 10) || 24;
+      const useWhite = forceWhiteBg || pngBgMode.value === "white";
+
+      const bounds = getInkBounds(raw);
+      if (!bounds) return null;
+
+      const out = document.createElement("canvas");
+      const octx = out.getContext("2d");
+
+      if (sizeMode === "full") {
+        out.width = PAD_W;
+        out.height = PAD_H;
+        if (useWhite) {
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(0, 0, out.width, out.height);
+        }
+        octx.drawImage(raw, 0, 0);
+        return out;
+      }
+
+      if (sizeMode === "autocrop") {
+        out.width = bounds.w + pad * 2;
+        out.height = bounds.h + pad * 2;
+        if (useWhite) {
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(0, 0, out.width, out.height);
+        }
+        octx.drawImage(raw, bounds.x, bounds.y, bounds.w, bounds.h, pad, pad, bounds.w, bounds.h);
+        return out;
+      }
+
+      // Fixed target dimensions (e.g., 300x120 or 140x60)
+      const [targetW, targetH] = sizeMode.split("x").map(Number);
+      out.width = targetW;
+      out.height = targetH;
+
+      if (useWhite) {
+        octx.fillStyle = "#ffffff";
+        octx.fillRect(0, 0, targetW, targetH);
+      }
+
+      const marginX = Math.max(6, Math.round(targetW * 0.06));
+      const marginY = Math.max(4, Math.round(targetH * 0.08));
+      const availW = targetW - marginX * 2;
+      const availH = targetH - marginY * 2;
+      const scale = Math.min(availW / bounds.w, availH / bounds.h);
+      const drawW = Math.round(bounds.w * scale);
+      const drawH = Math.round(bounds.h * scale);
+      const dx = Math.round((targetW - drawW) / 2);
+      const dy = Math.round((targetH - drawH) / 2);
+
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
+      octx.drawImage(raw, bounds.x, bounds.y, bounds.w, bounds.h, dx, dy, drawW, drawH);
+      return out;
+    }
+
+    function updateOutputPreview() {
+      const finalCanvas = buildFinalExportCanvas(false);
+      const hasSig = Boolean(finalCanvas);
+
+      downloadPngBtn.disabled = !hasSig;
+      downloadJpgBtn.disabled = !hasSig;
+      copyPngBtn.disabled = !hasSig;
+
+      const bgLabel = pngBgMode.value === "transparent" ? "Transparent PNG" : "White-BG PNG";
+      downloadPngBtn.textContent = pngBgMode.value === "transparent"
+        ? "Download Transparent PNG"
+        : "Download White-BG PNG";
+      padShell.classList.toggle("white-bg", pngBgMode.value === "white");
+
+      if (!hasSig) {
+        previewImg.style.display = "none";
+        previewEmpty.style.display = "inline";
+        previewMeta.textContent = activeMode === "draw"
+          ? "Draw your signature on the pad above to preview the transparent output."
+          : "Type your name above to generate a signature preview.";
+        return;
+      }
+
+      finalCanvas.toBlob(blob => {
+        if (!blob) return;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(blob);
+        previewImg.src = previewUrl;
+        previewImg.style.display = "block";
+        previewEmpty.style.display = "none";
+
+        const kb = (blob.size / 1024).toFixed(1);
+        previewMeta.innerHTML =
+          `<strong>Ready to Export (${bgLabel})</strong><br>` +
+          `Dimensions: <strong>${finalCanvas.width} &times; ${finalCanvas.height} px</strong> &bull; PNG Size: <strong>${kb} KB</strong>`;
+      }, "image/png");
+    }
+
+    // ==================== TYPE MODE & SHARED UI EVENTS ====================
+    function refreshFontSamples() {
+      const sampleText = typedName.value.trim() || "Your Signature";
+      fontCards.forEach(card => {
+        const sample = card.querySelector(".font-sample");
+        sample.textContent = sampleText;
+        sample.style.color = inkColor;
+      });
+    }
+
+    function switchMode(mode) {
+      activeMode = mode;
+      const isDraw = mode === "draw";
+      tabDraw.classList.toggle("active", isDraw);
+      tabType.classList.toggle("active", !isDraw);
+      drawSection.classList.toggle("hidden", !isDraw);
+      typeSection.classList.toggle("hidden", isDraw);
+      drawThicknessWrap.classList.toggle("hidden", !isDraw);
+      typeSizeWrap.classList.toggle("hidden", isDraw);
+      typeSlantWrap.classList.toggle("hidden", isDraw);
+      setStatus("");
+      if (!isDraw) refreshFontSamples();
+      updateOutputPreview();
+    }
+
+    tabDraw.addEventListener("click", () => switchMode("draw"));
+    tabType.addEventListener("click", () => switchMode("type"));
+
+    inkSwatches.forEach(btn => {
+      btn.addEventListener("click", () => {
+        inkSwatches.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        inkColor = btn.dataset.color;
+        customColor.value = inkColor;
+        renderDrawPad();
+        refreshFontSamples();
+        updateOutputPreview();
+      });
+    });
+
+    customColor.addEventListener("input", () => {
+      inkSwatches.forEach(b => b.classList.remove("active"));
+      inkColor = customColor.value;
+      renderDrawPad();
+      refreshFontSamples();
+      updateOutputPreview();
+    });
+
+    penWidth.addEventListener("input", () => {
+      penWidthVal.textContent = `${penWidth.value} px`;
+    });
+
+    typeSize.addEventListener("input", () => {
+      typeSizeVal.textContent = `${typeSize.value} px`;
+      updateOutputPreview();
+    });
+
+    typeSlant.addEventListener("input", () => {
+      typeSlantVal.textContent = `${typeSlant.value}°`;
+      updateOutputPreview();
+    });
+
+    typedName.addEventListener("input", () => {
+      refreshFontSamples();
+      updateOutputPreview();
+    });
+
+    fontCards.forEach(card => {
+      card.addEventListener("click", () => {
+        fontCards.forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        selectedFont = card.dataset.font;
+        updateOutputPreview();
+      });
+    });
+
+    [outputSizeMode, pngBgMode, cropPadSelect].forEach(el => {
+      el.addEventListener("change", updateOutputPreview);
+    });
+
+    // ==================== EXPORT BUTTONS ====================
+    function triggerDownload(canvas, mime, ext) {
+      const baseName = activeMode === "type" && typedName.value.trim()
+        ? typedName.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+        : "digital-signature";
+      const fileName = `${baseName || "signature"}-dailyfixbox.${ext}`;
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          setStatus("Could not generate image. Please try again.", true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        setStatus(`Downloaded "${fileName}" (${canvas.width}×${canvas.height} px, ${(blob.size / 1024).toFixed(1)} KB).`);
+      }, mime, 0.95);
+    }
+
+    downloadPngBtn.addEventListener("click", () => {
+      const canvas = buildFinalExportCanvas(false);
+      if (canvas) triggerDownload(canvas, "image/png", "png");
+    });
+
+    downloadJpgBtn.addEventListener("click", () => {
+      const canvas = buildFinalExportCanvas(true);
+      if (canvas) triggerDownload(canvas, "image/jpeg", "jpg");
+    });
+
+    copyPngBtn.addEventListener("click", () => {
+      const canvas = buildFinalExportCanvas(false);
+      if (!canvas) return;
+      canvas.toBlob(async blob => {
+        if (!blob) return;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            copyPngBtn.textContent = "Copied!";
+            setStatus("Transparent PNG copied! Press Ctrl + V inside MS Word, Google Docs, or email.");
+            setTimeout(() => (copyPngBtn.textContent = "Copy PNG"), 1800);
+          } else {
+            setStatus("Clipboard image copy isn't supported in this browser—please use Download PNG instead.", true);
+          }
+        } catch (err) {
+          setStatus("Clipboard copy requires HTTPS (live site). Use Download PNG when testing locally.", true);
+        }
+      }, "image/png");
+    });
+
+    // Re-render typed preview once Google Fonts finish loading
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (activeMode === "type") updateOutputPreview();
+      });
+    }
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    renderDrawPad();
+    refreshFontSamples();
+    updateOutputPreview();
+  </script>
+
+</body>
+</html>

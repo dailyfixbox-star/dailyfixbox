@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Resume &amp; Biodata Maker (Free A4 PDF &amp; Word Export) | DailyFixBox</title>
+  <meta name="description" content="Free online Resume and Indian Job Biodata Maker. Build a clean, ATS-friendly A4 Resume or Biodata with optional photo, live preview, local auto-save, and instant Print/PDF or Word (.doc) download.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .container.builder-container {
+      max-width: 1240px;
+    }
+
+    .top-control-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .accent-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .accent-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .accent-swatch.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      transform: scale(1.12);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .saved-pill {
+      margin-left: auto;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Two-column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.08fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+    }
+
+    .form-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .form-card-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--primary-dark);
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .field textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: #ffffff;
+      resize: vertical;
+    }
+
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .photo-mini-preview {
+      width: 52px;
+      height: 62px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      object-fit: cover;
+      display: none;
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mini-btn.add-btn {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--primary-dark);
+    }
+
+    .mini-btn.add-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .mini-btn.del-btn {
+      color: #b91c1c;
+    }
+
+    .mini-btn.del-btn:hover {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .repeat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .repeat-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+    }
+
+    .repeat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Sticky Live Preview Column */
+    .preview-pane {
+      position: sticky;
+      top: 16px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preview-toolbar-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.85rem;
+    }
+
+    /* ==================== A4 RESUME / BIODATA SHEET ==================== */
+    .sheet-frame {
+      background: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    #previewSheet {
+      --accent: #1e3a8a;
+      background: #ffffff;
+      color: #1e293b;
+      width: 100%;
+      min-height: 760px;
+      padding: 32px 34px;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .doc-badge-top {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .rs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .rs-head-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rs-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.18;
+      margin: 0 0 3px;
+      word-break: break-word;
+    }
+
+    .rs-role {
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .rs-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      font-size: 12.2px;
+      color: #334155;
+    }
+
+    .rs-photo {
+      width: 86px;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .rs-section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+
+    .rs-sec-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--accent);
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+      margin-bottom: 8px;
+    }
+
+    .rs-summary {
+      margin: 0;
+      color: #334155;
+      text-align: justify;
+    }
+
+    .rs-entry {
+      margin-bottom: 10px;
+    }
+
+    .rs-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .rs-entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rs-entry-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 13.6px;
+    }
+
+    .rs-entry-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .rs-entry-sub {
+      font-size: 12.6px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .rs-bullets {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      color: #334155;
+    }
+
+    .rs-bullets li {
+      margin-bottom: 2px;
+    }
+
+    .rs-skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rs-skill-tag {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .rs-edu-table,
+    .rs-personal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+    }
+
+    .rs-edu-table th,
+    .rs-edu-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .rs-edu-table th {
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .rs-personal-table td {
+      padding: 4px 6px 4px 0;
+      vertical-align: top;
+    }
+
+    .rs-personal-table td:first-child {
+      width: 36%;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .rs-decl-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .rs-sign-right {
+      text-align: right;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .status-note {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-pane {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .input-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      #previewSheet {
+        padding: 20px 18px;
+      }
+      .rs-header {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+      }
+    }
+
+    /* ==================== CLEAN A4 PRINT / PDF EXPORT ==================== */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header,
+      footer,
+      .breadcrumb,
+      .hero,
+      .top-control-bar,
+      .preset-group,
+      .editor-pane,
+      .preview-toolbar,
+      .status-note,
+      .info-section {
+        display: none !important;
+      }
+      .container,
+      .container.builder-container,
+      .tool-box,
+      .workspace-grid,
+      .preview-pane,
+      .sheet-frame {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      #previewSheet {
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        min-height: auto !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container builder-container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Simple Resume &amp; Biodata Maker
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
+      <h1>Simple Resume &amp; Biodata Maker</h1>
+      <p style="margin-bottom:0;">Create a clean, ATS-friendly A4 Resume or Indian Job Biodata in minutes—with live preview, optional passport photo, local auto-save, and instant PDF Print or Word (.DOC) download.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- TOP BAR: TEMPLATE MODE + ACCENT COLOR -->
+      <div class="top-control-bar">
+        <div class="mode-switch" role="group" aria-label="Document type">
+          <button type="button" class="mode-btn active" id="btnModeResume">Professional Resume</button>
+          <button type="button" class="mode-btn" id="btnModeBiodata">Indian Job Biodata</button>
+        </div>
+
+        <div class="color-picker-row">
+          <span>Accent Color:</span>
+          <button type="button" class="accent-swatch active" data-color="#1e3a8a" style="background:#1e3a8a;" title="Classic Navy"></button>
+          <button type="button" class="accent-swatch" data-color="#0f172a" style="background:#0f172a;" title="Executive Black"></button>
+          <button type="button" class="accent-swatch" data-color="#065f46" style="background:#065f46;" title="Emerald Green"></button>
+          <button type="button" class="accent-swatch" data-color="#7c2d12" style="background:#7c2d12;" title="Formal Maroon"></button>
+          <button type="button" class="accent-swatch" data-color="#334155" style="background:#334155;" title="Slate Gray"></button>
+        </div>
+      </div>
+
+      <!-- PRESETS & AUTO-SAVE STATUS -->
+      <div class="preset-group">
+        <button type="button" class="preset-btn" id="sampleFresherBtn">Load Fresher Resume</button>
+        <button type="button" class="preset-btn" id="sampleExpBtn">Load Experienced Resume</button>
+        <button type="button" class="preset-btn" id="sampleBioBtn">Load Indian Biodata Sample</button>
+        <button type="button" class="preset-btn" id="clearAllBtn" style="color:#b91c1c;">Clear Form</button>
+        <span class="saved-pill" id="savedPill">Auto-Saved Locally</span>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- ==================== LEFT COLUMN: EDITOR FORM ==================== -->
+        <div class="editor-pane">
+          <!-- 1. BASIC HEADER & CONTACT -->
+          <div class="form-card">
+            <div class="form-card-head">
+              <span class="form-card-title">1. Personal &amp; Contact Details</span>
+            </div>
+            <div class="input-grid-2">
+              <div class="field">
+                <label for="fName">Full Name</label>
+                <input type="text" id="fName" placeholder="e.g., Subham Kumar Sahoo">
+              </div>
+              <div class="field">
+                <label for="fRole">Target Job Title / Headline</label>
+                <input type="text" id="fRole" placeholder="e.g., Accounts Assistant / Graduate Fresher">
+              </div>
+              <div class="field">
+                <label for="fPhone">Mobile Number</label>
+                <input type="text" id="fPhone" placeholder="e.g., +91 98765 43210">
+              </div>
+              <div class="field">
+                <label for="fEmail">Email Address</label>
+                <input type="email" id="fEmail" placeholder="e.g., name@email.com">
+              </div>
+              <div class="field">
+                <label for="fLocation">City / State</label>
+                <input type="text" id="fLocation" placeholder="e.g., Bhubaneswar, Odisha">
+              </div>
+              <div class="field">
+                <label for="fLink">LinkedIn / Portfolio (Optional)</label>
+                <input type="text" id="fLink" placeholder="e.g., linkedin.com/in/yourname">
+              </div>
+            </div>
+
+            <div class="photo-row">
+              <img id="miniPhotoThumb" class="photo-mini-preview" alt="Uploaded photo thumbnail">
+              <input type="file" id="photoInput" accept="image/*" class="hidden">
+              <button type="button" class="mini-btn add-btn" id="uploadPhotoBtn">Upload Photo (Optional)</button>
+              <button type="button" class="mini-btn del-btn hidden" id="removePhotoBtn">Remove Photo</button>
+              <label class="check-row" style="font-size:0.8rem;">
+                <input type="checkbox" id="showPhotoCheck" checked>
+                Show photo on sheet
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. CAREER OBJECTIVE / SUMMARY -->
+          <div class="form-card">
+            <div class="form-card-head">
+              <span class="form-card-title">2. Career Objective / Professional Summary</span>
+            </div>
+            <div class="field">
+              <textarea id="fSummary" placeholder="Write 2–3 concise lines highlighting your strengths, qualifications, and career goal..."></textarea>
+            </div>
+          </div>
+
+          <!-- 3. WORK EXPERIENCE / INTERNSHIPS -->
+          <div class="form-card">
+            <div class="form-card-head">
+              <span class="form-card-title">3. Work Experience / Internships</span>
+              <button type="button" class="mini-btn add-btn" id="addExpBtn">+ Add Experience</button>
+            </div>
+            <div class="repeat-list" id="expList"></div>
+            <span class="hint-small">Tip: Leave empty if you are a fresher with no prior work experience—the section will automatically hide.</span>
+          </div>
+
+          <!-- 4. EDUCATION -->
+          <div class="form-card">
+            <div class="form-card-head">
+              <span class="form-card-title">4. Academic Qualifications</span>
+              <button type="button" class="mini-btn add-btn" id="addEduBtn">+ Add Education</button>
+            </div>
+            <div class="repeat-list" id="eduList"></div>
+          </div>
+
+          <!-- 5. SKILLS & LANGUAGES -->
+          <div class="form-card">
+            <div class="form-card-head">
+              <span class="form-card-title">5. Key Skills, Certifications &amp; Languages</span>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="fSkills">Core Skills (Comma Separated)</label>
+              <input type="text" id="fSkills" placeholder="e.g., MS Excel, Tally Prime, GST &amp; TDS, Odia &amp; English Typing">
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="fProjects">Projects / Certifications / Achievements (One per line)</label>
+              <textarea id="fProjects" placeholder="e.g., PGDCA Diploma in Computer Applications (2024)&#10;Built automated Excel salary &amp; GST register tracker"></textarea>
+            </div>
+            <div class="field">
+              <label for="fLanguages">Languages Known</label>
+              <input type="text" id="fLanguages" placeholder="e.g., Odia, English, Hindi">
+            </div>
+          </div>
+
+          <!-- 6. PERSONAL BIODATA DETAILS & DECLARATION -->
+          <div class="form-card" id="biodataExtraCard">
+            <div class="form-card-head">
+              <span class="form-card-title">6. Personal Details &amp; Declaration (Biodata / Optional)</span>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label class="check-row">
+                <input type="checkbox" id="includePersonalCheck">
+                Include Personal Details Table &amp; Declaration on document
+              </label>
+            </div>
+            <div class="input-grid-2">
+              <div class="field">
+                <label for="fFather">Father's Name</label>
+                <input type="text" id="fFather" placeholder="e.g., Sri Ramesh Chandra Sahoo">
+              </div>
+              <div class="field">
+                <label for="fDob">Date of Birth</label>
+                <input type="text" id="fDob" placeholder="e.g., 15 August 2001">
+              </div>
+              <div class="field">
+                <label for="fGender">Gender</label>
+                <input type="text" id="fGender" placeholder="e.g., Male / Female">
+              </div>
+              <div class="field">
+                <label for="fMarital">Marital Status</label>
+                <input type="text" id="fMarital" placeholder="e.g., Unmarried / Married">
+              </div>
+              <div class="field">
+                <label for="fNationality">Nationality</label>
+                <input type="text" id="fNationality" placeholder="Indian">
+              </div>
+              <div class="field">
+                <label for="fPlace">Place (for Declaration)</label>
+                <input type="text" id="fPlace" placeholder="e.g., Puri, Odisha">
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="fAddress">Permanent Address</label>
+              <input type="text" id="fAddress" placeholder="Village/Street, Post, District, State - PIN">
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="fDeclaration">Declaration Text</label>
+              <textarea id="fDeclaration" style="min-height:60px;">I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== RIGHT COLUMN: LIVE A4 PREVIEW ==================== -->
+        <div class="preview-pane">
+          <div class="preview-toolbar">
+            <span class="preview-toolbar-label">Live A4 Document Preview</span>
+            <div class="preview-actions">
+              <button type="button" class="btn btn-success btn-sm" id="printPdfBtn">Print / Save PDF</button>
+              <button type="button" class="btn btn-sm" id="downloadDocBtn">Download Word (.DOC)</button>
+            </div>
+          </div>
+
+          <div class="sheet-frame">
+            <article id="previewSheet" aria-label="Resume or Biodata live preview"></article>
+          </div>
+          <div id="statusNote" class="status-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Tips for Saving a Clean 1-Page A4 PDF Resume</h2>
+      <ul>
+        <li><strong>How to Save as PDF Without Browser Headers/URLs:</strong> Click <strong>Print / Save PDF</strong> above, set Destination to <strong>Save as PDF</strong>, Paper Size to <strong>A4</strong>, and uncheck <strong>Headers and footers</strong> (under More Settings in Chrome/Edge) while keeping <strong>Background graphics</strong> checked so your accent color prints cleanly.</li>
+        <li><strong>Resume vs. Biodata — When to Use Which:</strong> Use <strong>Professional Resume</strong> for private companies, IT/corporate roles, and online job portals (Naukri, LinkedIn, Indeed). Switch to <strong>Indian Job Biodata</strong> when applying to local institutions, schools, colleges, or offices that specifically ask for Father's Name, Date of Birth, Permanent Address, and a signed Declaration.</li>
+        <li><strong>Need a Transparent Signature on Your Resume?</strong> You can create one in seconds using our <a href="signature-maker.html" style="color:var(--primary); font-weight:700;">Digital Signature Maker</a> and insert it inside the downloaded Word (.DOC) file.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>100% Private Local Builder:</strong> Your name, phone number, address, and photo never leave your computer or phone. Draft auto-saving uses only your browser's local storage, and clicking <strong>Clear Form</strong> wipes it immediately.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is this resume layout ATS-friendly?</summary>
+        <p>Yes. It uses a single-column reading flow, standard section headings (Education, Experience, Skills), crisp selectable text, and no heavy decorative graphics that confuse Applicant Tracking Systems.</p>
+      </details>
+      <details>
+        <summary>Can I edit the downloaded Word (.DOC) file in Microsoft Word?</summary>
+        <p>Yes. Click <strong>Download Word (.DOC)</strong> to export a clean Word-compatible document where you can adjust font sizes, spacing, or insert a scanned signature before emailing or printing.</p>
+      </details>
+      <details>
+        <summary>Will my uploaded photo stretch or distort?</summary>
+        <p>No. Uploaded photos are cleanly scaled and cropped with aspect-ratio cover fit inside a standard passport-photo frame, and you can toggle the photo off anytime for photo-free ATS applications.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "dailyfixbox_resume_biodata_v1";
+
+    // Controls
+    const btnModeResume = document.getElementById("btnModeResume");
+    const btnModeBiodata = document.getElementById("btnModeBiodata");
+    const accentSwatches = document.querySelectorAll(".accent-swatch");
+    const sampleFresherBtn = document.getElementById("sampleFresherBtn");
+    const sampleExpBtn = document.getElementById("sampleExpBtn");
+    const sampleBioBtn = document.getElementById("sampleBioBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const savedPill = document.getElementById("savedPill");
+
+    // Static Form Fields
+    const fName = document.getElementById("fName");
+    const fRole = document.getElementById("fRole");
+    const fPhone = document.getElementById("fPhone");
+    const fEmail = document.getElementById("fEmail");
+    const fLocation = document.getElementById("fLocation");
+    const fLink = document.getElementById("fLink");
+    const fSummary = document.getElementById("fSummary");
+    const fSkills = document.getElementById("fSkills");
+    const fProjects = document.getElementById("fProjects");
+    const fLanguages = document.getElementById("fLanguages");
+
+    const includePersonalCheck = document.getElementById("includePersonalCheck");
+    const fFather = document.getElementById("fFather");
+    const fDob = document.getElementById("fDob");
+    const fGender = document.getElementById("fGender");
+    const fMarital = document.getElementById("fMarital");
+    const fNationality = document.getElementById("fNationality");
+    const fPlace = document.getElementById("fPlace");
+    const fAddress = document.getElementById("fAddress");
+    const fDeclaration = document.getElementById("fDeclaration");
+
+    // Photo Controls
+    const photoInput = document.getElementById("photoInput");
+    const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const miniPhotoThumb = document.getElementById("miniPhotoThumb");
+    const showPhotoCheck = document.getElementById("showPhotoCheck");
+
+    // Dynamic List Containers
+    const expList = document.getElementById("expList");
+    const eduList = document.getElementById("eduList");
+    const addExpBtn = document.getElementById("addExpBtn");
+    const addEduBtn = document.getElementById("addEduBtn");
+
+    // Preview & Exports
+    const previewSheet = document.getElementById("previewSheet");
+    const printPdfBtn = document.getElementById("printPdfBtn");
+    const downloadDocBtn = document.getElementById("downloadDocBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    // ==================== PRESET DATA TEMPLATES ====================
+    const SAMPLES = {
+      fresher: {
+        mode: "resume",
+        accent: "#1e3a8a",
+        showPhoto: false,
+        includePersonal: false,
+        name: "Subham Kumar Sahoo",
+        role: "B.Com Graduate | Aspiring Accounts & Office Executive",
+        phone: "+91 98765 43210",
+        email: "subham.sahoo@example.com",
+        location: "Bhubaneswar, Odisha",
+        link: "linkedin.com/in/subham-sahoo",
+        summary: "Detail-oriented Commerce graduate with strong foundations in accounting, GST/TDS compliance, and Microsoft Excel. Seeking an entry-level Accounts or Administrative role to contribute accurate record-keeping and office efficiency.",
+        skills: "MS Excel (VLOOKUP, Pivot Tables), Tally Prime, GST & TDS Basics, MS Word, Odia & English Typing, Data Entry, Filing & Documentation",
+        projects: "Completed PGDCA (Post Graduate Diploma in Computer Applications) with 84% marks\nBuilt an automated monthly expense & invoice reconciliation sheet in MS Excel\nVolunteered in college annual financial audit & event coordination",
+        languages: "English, Odia, Hindi",
+        experiences: [
+          {
+            role: "Accounts Trainee (Internship)",
+            org: "Utkal Chartered Associates, Bhubaneswar",
+            duration: "Jun 2025 – Aug 2025",
+            details: "Assisted in verifying vendor bills, vouchers, and GST input reconciliation.\nMaintained digital filing registers and daily cashbook entries in Tally Prime."
+          }
+        ],
+        educations: [
+          { degree: "B.Com (Accounting Honours)", inst: "Utkal University, Odisha", year: "2025", score: "78.4%" },
+          { degree: "+2 Commerce (CHSE)", inst: "BJB Higher Secondary School", year: "2022", score: "81.0%" },
+          { degree: "10th (BSE Odisha)", inst: "Saraswati Shishu Vidya Mandir", year: "2020", score: "85.5%" }
+        ],
+        father: "Sri Ramesh Chandra Sahoo",
+        dob: "14 May 2004",
+        gender: "Male",
+        marital: "Unmarried",
+        nationality: "Indian",
+        place: "Bhubaneswar",
+        address: "Plot No. 42, Saheed Nagar, Bhubaneswar, Odisha - 751007",
+        declaration: "I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief."
+      },
+      experienced: {
+        mode: "resume",
+        accent: "#0f172a",
+        showPhoto: false,
+        includePersonal: false,
+        name: "Priyanka Mohanty",
+        role: "Senior Accounts & Administrative Assistant",
+        phone: "+91 94370 11223",
+        email: "priyanka.mohanty@example.com",
+        location: "Cuttack, Odisha",
+        link: "linkedin.com/in/priyanka-mohanty",
+        summary: "Results-driven Accounts & Administration professional with 4+ years of experience managing vendor billing, payroll processing, GST/TDS filings, and institutional record digitization. Known for zero-error reconciliation and streamlined office workflows.",
+        skills: "Payroll & Salary Processing, GST & Income Tax TDS, Tally Prime, Advanced MS Excel, Google Workspace & Drive, Official Drafting, Vendor Management",
+        projects: "Digitized and deduplicated 3,500+ institutional financial files into a searchable archive\nCertified in GST Practitioner & Practical Accounting (2023)",
+        languages: "English, Odia, Hindi",
+        experiences: [
+          {
+            role: "Accounts Assistant",
+            org: "Kalinga Institute of Management, Cuttack",
+            duration: "Apr 2023 – Present",
+            details: "Prepared monthly payroll sheets, sanction orders, and vendor payment registers for 85+ staff.\nManaged GST/TDS deductions, advance adjustment registers, and statutory audit files."
+          },
+          {
+            role: "Junior Office & Billing Executive",
+            org: "Odisha Agro Supplies Pvt. Ltd.",
+            duration: "Jul 2021 – Mar 2023",
+            details: "Handled daily invoicing, purchase orders, and bank statement reconciliations.\nReduced monthly closing time by 30% using standardized Excel templates."
+          }
+        ],
+        educations: [
+          { degree: "M.Com (Finance)", inst: "Ravenshaw University, Cuttack", year: "2021", score: "76.2%" },
+          { degree: "B.Com (Honours)", inst: "Ravenshaw University, Cuttack", year: "2019", score: "74.8%" }
+        ],
+        father: "Sri Debendra Nath Mohanty",
+        dob: "22 November 1998",
+        gender: "Female",
+        marital: "Unmarried",
+        nationality: "Indian",
+        place: "Cuttack",
+        address: "Badambadi, Cuttack, Odisha - 753012",
+        declaration: "I hereby declare that the above particulars are true and correct to the best of my knowledge and belief."
+      },
+      biodata: {
+        mode: "biodata",
+        accent: "#065f46",
+        showPhoto: true,
+        includePersonal: true,
+        name: "Bikash Ranjan Panda",
+        role: "Application for Junior Assistant / Office Clerk",
+        phone: "+91 98612 34567",
+        email: "bikash.panda@example.com",
+        location: "Puri, Odisha",
+        link: "",
+        summary: "Sincere, disciplined, and computer-proficient graduate seeking a responsible clerical or administrative position where I can utilize my drafting, typing, and record-management skills effectively.",
+        skills: "MS Office (Word, Excel, PowerPoint), Odia Unicode & Akruti Typing, English Typing (40 WPM), Office File Management, Basic Accounting",
+        projects: "Diploma in Computer Applications (PGDCA) — 2024\nActive NSS Volunteer during graduation",
+        languages: "Odia (Read, Write, Speak), English (Read, Write, Speak), Hindi (Speak)",
+        experiences: [
+          {
+            role: "Data Entry & Office Assistant (Contractual)",
+            org: "District Facilitation Centre, Puri",
+            duration: "Jan 2025 – Dec 2026",
+            details: "Handled citizen application digitization, official notice typing in Odia & English, and monthly dispatch registers."
+          }
+        ],
+        educations: [
+          { degree: "B.A. (Honours)", inst: "SCS Autonomous College, Puri", year: "2024", score: "72.5%" },
+          { degree: "+2 Arts (CHSE)", inst: "SCS Higher Secondary School, Puri", year: "2021", score: "75.0%" },
+          { degree: "10th (BSE Odisha)", inst: "Puri Zilla School", year: "2019", score: "80.2%" }
+        ],
+        father: "Sri Prakash Chandra Panda",
+        dob: "10 March 2003",
+        gender: "Male",
+        marital: "Unmarried",
+        nationality: "Indian",
+        place: "Puri, Odisha",
+        address: "At/Po - Satyabadi, Dist - Puri, Odisha - 752014",
+        declaration: "I hereby declare that all the information furnished above is true, complete, and correct to the best of my knowledge and belief."
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(SAMPLES.fresher));
+    state.photoData = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // ==================== FORM POPULATION & DYNAMIC ROWS ====================
+    function syncStaticInputsFromState() {
+      fName.value = state.name || "";
+      fRole.value = state.role || "";
+      fPhone.value = state.phone || "";
+      fEmail.value = state.email || "";
+      fLocation.value = state.location || "";
+      fLink.value = state.link || "";
+      fSummary.value = state.summary || "";
+      fSkills.value = state.skills || "";
+      fProjects.value = state.projects || "";
+      fLanguages.value = state.languages || "";
+
+      includePersonalCheck.checked = Boolean(state.includePersonal);
+      fFather.value = state.father || "";
+      fDob.value = state.dob || "";
+      fGender.value = state.gender || "";
+      fMarital.value = state.marital || "";
+      fNationality.value = state.nationality || "";
+      fPlace.value = state.place || "";
+      fAddress.value = state.address || "";
+      fDeclaration.value = state.declaration || "";
+
+      showPhotoCheck.checked = state.showPhoto !== false;
+      updatePhotoUI();
+
+      btnModeResume.classList.toggle("active", state.mode === "resume");
+      btnModeBiodata.classList.toggle("active", state.mode === "biodata");
+
+      accentSwatches.forEach(sw => {
+        sw.classList.toggle("active", sw.dataset.color === state.accent);
+      });
+    }
+
+    function updatePhotoUI() {
+      if (state.photoData) {
+        miniPhotoThumb.src = state.photoData;
+        miniPhotoThumb.style.display = "block";
+        removePhotoBtn.classList.remove("hidden");
+      } else {
+        miniPhotoThumb.style.display = "none";
+        removePhotoBtn.classList.add("hidden");
+      }
+    }
+
+    function renderExpFormRows() {
+      expList.innerHTML = "";
+      state.experiences.forEach((exp, idx) => {
+        const card = document.createElement("div");
+        card.className = "repeat-item";
+        card.innerHTML = `
+          <div class="repeat-head">
+            <span>Experience #${idx + 1}</span>
+            <button type="button" class="mini-btn del-btn" data-remove-exp="${idx}">Remove</button>
+          </div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label>Job Title / Role</label>
+              <input type="text" data-exp-field="role" value="${escapeHtml(exp.role)}" placeholder="e.g., Accounts Assistant">
+            </div>
+            <div class="field">
+              <label>Duration</label>
+              <input type="text" data-exp-field="duration" value="${escapeHtml(exp.duration)}" placeholder="e.g., Jan 2024 – Present">
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Organization / Company</label>
+            <input type="text" data-exp-field="org" value="${escapeHtml(exp.org)}" placeholder="e.g., Company Name, City">
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Key Responsibilities (One bullet per line)</label>
+            <textarea data-exp-field="details" placeholder="Managed monthly invoices...">${escapeHtml(exp.details)}</textarea>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-exp-field]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            state.experiences[idx][inp.dataset.expField] = inp.value;
+            renderPreview();
+            scheduleSave();
+          });
+        });
+
+        card.querySelector("[data-remove-exp]").addEventListener("click", () => {
+          state.experiences.splice(idx, 1);
+          renderExpFormRows();
+          renderPreview();
+          scheduleSave();
+        });
+
+        expList.appendChild(card);
+      });
+    }
+
+    function renderEduFormRows() {
+      eduList.innerHTML = "";
+      state.educations.forEach((edu, idx) => {
+        const card = document.createElement("div");
+        card.className = "repeat-item";
+        card.innerHTML = `
+          <div class="repeat-head">
+            <span>Qualification #${idx + 1}</span>
+            <button type="button" class="mini-btn del-btn" data-remove-edu="${idx}">Remove</button>
+          </div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label>Degree / Exam</label>
+              <input type="text" data-edu-field="degree" value="${escapeHtml(edu.degree)}" placeholder="e.g., B.Com / +2 / 10th">
+            </div>
+            <div class="field">
+              <label>Year of Passing</label>
+              <input type="text" data-edu-field="year" value="${escapeHtml(edu.year)}" placeholder="e.g., 2025">
+            </div>
+            <div class="field">
+              <label>University / Board / School</label>
+              <input type="text" data-edu-field="inst" value="${escapeHtml(edu.inst)}" placeholder="e.g., Utkal University">
+            </div>
+            <div class="field">
+              <label>Percentage / CGPA / Division</label>
+              <input type="text" data-edu-field="score" value="${escapeHtml(edu.score)}" placeholder="e.g., 78.5% or 8.2 CGPA">
+            </div>
+          </div>
+        `;
+
+        card.querySelectorAll("[data-edu-field]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            state.educations[idx][inp.dataset.eduField] = inp.value;
+            renderPreview();
+            scheduleSave();
+          });
+        });
+
+        card.querySelector("[data-remove-edu]").addEventListener("click", () => {
+          state.educations.splice(idx, 1);
+          renderEduFormRows();
+          renderPreview();
+          scheduleSave();
+        });
+
+        eduList.appendChild(card);
+      });
+    }
+
+    // ==================== LIVE A4 PREVIEW RENDERER ====================
+    function renderPreview() {
+      previewSheet.style.setProperty("--accent", state.accent || "#1e3a8a");
+
+      const isBio = state.mode === "biodata";
+      const contacts = [state.phone, state.email, state.location, state.link]
+        .map(v => (v || "").trim())
+        .filter(Boolean);
+
+      const skillsArr = (state.skills || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const projLines = (state.projects || "")
+        .split(/\r?\n/)
+        .map(l => l.replace(/^[-•*]\s*/, "").trim())
+        .filter(Boolean);
+
+      const validExp = state.experiences.filter(e =>
+        (e.role || "").trim() || (e.org || "").trim() || (e.details || "").trim()
+      );
+
+      const validEdu = state.educations.filter(e =>
+        (e.degree || "").trim() || (e.inst || "").trim()
+      );
+
+      let html = "";
+
+      if (isBio) {
+        html += `<div class="doc-badge-top">Bio-Data</div>`;
+      }
+
+      // Header
+      const showPic = Boolean(state.photoData) && state.showPhoto !== false;
+      html += `
+        <div class="rs-header">
+          <div class="rs-head-info">
+            <h2 class="rs-name">${escapeHtml(state.name || "Your Full Name")}</h2>
+            ${state.role ? `<div class="rs-role">${escapeHtml(state.role)}</div>` : ""}
+            ${contacts.length ? `<div class="rs-contact">${contacts.map(c => `<span>${escapeHtml(c)}</span>`).join("<span>&bull;</span>")}</div>` : ""}
+          </div>
+          ${showPic ? `<img src="${state.photoData}" alt="Profile Photo" class="rs-photo">` : ""}
+        </div>
+      `;
+
+      // Summary / Career Objective
+      if ((state.summary || "").trim()) {
+        html += `
+          <div class="rs-section">
+            <div class="rs-sec-title">${isBio ? "Career Objective" : "Professional Summary"}</div>
+            <p class="rs-summary">${escapeHtml(state.summary.trim()).replace(/\n/g, "<br>")}</p>
+          </div>
+        `;
+      }
+
+      // Experience
+      if (validExp.length) {
+        html += `<div class="rs-section"><div class="rs-sec-title">Work Experience</div>`;
+        validExp.forEach(e => {
+          const bullets = (e.details || "")
+            .split(/\r?\n/)
+            .map(l => l.replace(/^[-•*]\s*/, "").trim())
+            .filter(Boolean);
+
+          html += `
+            <div class="rs-entry">
+              <div class="rs-entry-top">
+                <span class="rs-entry-title">${escapeHtml(e.role)}</span>
+                ${e.duration ? `<span class="rs-entry-date">${escapeHtml(e.duration)}</span>` : ""}
+              </div>
+              ${e.org ? `<div class="rs-entry-sub">${escapeHtml(e.org)}</div>` : ""}
+              ${bullets.length ? `<ul class="rs-bullets">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // Education (Table format for Biodata, crisp entry list for Resume)
+      if (validEdu.length) {
+        html += `<div class="rs-section"><div class="rs-sec-title">Academic Qualifications</div>`;
+        if (isBio) {
+          html += `
+            <table class="rs-edu-table">
+              <thead>
+                <tr><th>Examination / Degree</th><th>Board / University</th><th>Year</th><th>Score</th></tr>
+              </thead>
+              <tbody>
+                ${validEdu.map(e => `
+                  <tr>
+                    <td><strong>${escapeHtml(e.degree)}</strong></td>
+                    <td>${escapeHtml(e.inst)}</td>
+                    <td>${escapeHtml(e.year)}</td>
+                    <td>${escapeHtml(e.score)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        } else {
+          validEdu.forEach(e => {
+            html += `
+              <div class="rs-entry">
+                <div class="rs-entry-top">
+                  <span class="rs-entry-title">${escapeHtml(e.degree)}</span>
+                  ${e.year ? `<span class="rs-entry-date">${escapeHtml(e.year)}</span>` : ""}
+                </div>
+                <div class="rs-entry-sub">
+                  ${escapeHtml(e.inst)}${e.score ? ` &bull; Score: ${escapeHtml(e.score)}` : ""}
+                </div>
+              </div>
+            `;
+          });
+        }
+        html += `</div>`;
+      }
+
+      // Skills
+      if (skillsArr.length) {
+        html += `
+          <div class="rs-section">
+            <div class="rs-sec-title">Key Skills</div>
+            <div class="rs-skills-wrap">
+              ${skillsArr.map(s => `<span class="rs-skill-tag">${escapeHtml(s)}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Projects / Certifications
+      if (projLines.length) {
+        html += `
+          <div class="rs-section">
+            <div class="rs-sec-title">Certifications, Projects &amp; Achievements</div>
+            <ul class="rs-bullets">
+              ${projLines.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }
+
+      // Languages (if not included in Personal Details table)
+      const showPersonal = Boolean(state.includePersonal);
+      if (!showPersonal && (state.languages || "").trim()) {
+        html += `
+          <div class="rs-section">
+            <div class="rs-sec-title">Languages Known</div>
+            <p class="rs-summary">${escapeHtml(state.languages.trim())}</p>
+          </div>
+        `;
+      }
+
+      // Personal Details & Declaration
+      if (showPersonal) {
+        const pRows = [
+          ["Father's Name", state.father],
+          ["Date of Birth", state.dob],
+          ["Gender", state.gender],
+          ["Marital Status", state.marital],
+          ["Nationality", state.nationality],
+          ["Languages Known", state.languages],
+          ["Permanent Address", state.address]
+        ].filter(([, val]) => (val || "").trim());
+
+        if (pRows.length) {
+          html += `
+            <div class="rs-section">
+              <div class="rs-sec-title">Personal Details</div>
+              <table class="rs-personal-table">
+                <tbody>
+                  ${pRows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>: &nbsp;${escapeHtml(v)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if ((state.declaration || "").trim()) {
+          const todayStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+          html += `
+            <div class="rs-section">
+              <div class="rs-sec-title">Declaration</div>
+              <p class="rs-summary">${escapeHtml(state.declaration.trim())}</p>
+              <div class="rs-decl-sign">
+                <div>
+                  <div><strong>Place:</strong> ${escapeHtml(state.place || state.location || "__________")}</div>
+                  <div><strong>Date:</strong> ${todayStr}</div>
+                </div>
+                <div class="rs-sign-right">
+                  <div style="margin-bottom:4px; color:#64748b; font-weight:500;">(Signature)</div>
+                  <div>${escapeHtml(state.name || "Your Name")}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      previewSheet.innerHTML = html;
+    }
+
+    // ==================== WORD (.DOC) EXPORT ====================
+    function buildWordDocumentHtml() {
+      const accent = state.accent || "#1e3a8a";
+      const isBio = state.mode === "biodata";
+      const contacts = [state.phone, state.email, state.location, state.link]
+        .map(v => (v || "").trim()).filter(Boolean).map(escapeHtml).join(" &nbsp;|&nbsp; ");
+      const showPic = Boolean(state.photoData) && state.showPhoto !== false;
+
+      const skillsArr = (state.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+      const projLines = (state.projects || "").split(/\r?\n/).map(l => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+      const validExp = state.experiences.filter(e => (e.role || "").trim() || (e.org || "").trim() || (e.details || "").trim());
+      const validEdu = state.educations.filter(e => (e.degree || "").trim() || (e.inst || "").trim());
+
+      const secHeading = title =>
+        `<div style="font-size:10.5pt; font-weight:bold; text-transform:uppercase; color:${accent}; border-bottom:1px solid #cbd5e1; padding-bottom:2px; margin:14px 0 6px;">${title}</div>`;
+
+      let body = "";
+      if (isBio) {
+        body += `<div style="text-align:center; font-size:11pt; font-weight:bold; letter-spacing:2px; color:${accent}; margin-bottom:8px;">BIO-DATA</div>`;
+      }
+
+      body += `
+        <table style="width:100%; border-collapse:collapse; border-bottom:2px solid ${accent}; margin-bottom:10px;">
+          <tr>
+            <td style="vertical-align:top; padding-bottom:8px;">
+              <div style="font-size:19pt; font-weight:bold; color:${accent};">${escapeHtml(state.name || "Your Full Name")}</div>
+              ${state.role ? `<div style="font-size:11pt; font-weight:bold; color:#475569; margin:2px 0 5px;">${escapeHtml(state.role)}</div>` : ""}
+              ${contacts ? `<div style="font-size:9.5pt; color:#334155;">${contacts}</div>` : ""}
+            </td>
+            ${showPic ? `<td style="width:92px; text-align:right; vertical-align:top; padding-bottom:8px;"><img src="${state.photoData}" width="82" height="98" style="border:1px solid #cbd5e1;"></td>` : ""}
+          </tr>
+        </table>
+      `;
+
+      if ((state.summary || "").trim()) {
+        body += secHeading(isBio ? "Career Objective" : "Professional Summary");
+        body += `<p style="margin:0 0 8px; text-align:justify;">${escapeHtml(state.summary.trim()).replace(/\n/g, "<br>")}</p>`;
+      }
+
+      if (validExp.length) {
+        body += secHeading("Work Experience");
+        validExp.forEach(e => {
+          const bullets = (e.details || "").split(/\r?\n/).map(l => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+          body += `
+            <table style="width:100%; border-collapse:collapse; margin-top:4px;">
+              <tr>
+                <td style="font-weight:bold; color:#0f172a;">${escapeHtml(e.role)}</td>
+                <td style="text-align:right; font-size:9.5pt; color:#475569;">${escapeHtml(e.duration)}</td>
+              </tr>
+            </table>
+            ${e.org ? `<div style="font-size:9.8pt; color:#475569; font-weight:bold;">${escapeHtml(e.org)}</div>` : ""}
+            ${bullets.length ? `<ul style="margin:3px 0 8px 18px; padding:0;">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+          `;
+        });
+      }
+
+      if (validEdu.length) {
+        body += secHeading("Academic Qualifications");
+        body += `
+          <table style="width:100%; border-collapse:collapse; font-size:9.8pt; margin-bottom:6px;" border="1" cellpadding="5">
+            <tr style="background:#f8fafc;">
+              <th align="left">Degree / Exam</th><th align="left">Board / University</th><th align="left">Year</th><th align="left">Score</th>
+            </tr>
+            ${validEdu.map(e => `
+              <tr>
+                <td><strong>${escapeHtml(e.degree)}</strong></td>
+                <td>${escapeHtml(e.inst)}</td>
+                <td>${escapeHtml(e.year)}</td>
+                <td>${escapeHtml(e.score)}</td>
+              </tr>
+            `).join("")}
+          </table>
+        `;
+      }
+
+      if (skillsArr.length) {
+        body += secHeading("Key Skills");
+        body += `<p style="margin:0 0 8px;">${skillsArr.map(escapeHtml).join(" &bull; ")}</p>`;
+      }
+
+      if (projLines.length) {
+        body += secHeading("Certifications, Projects & Achievements");
+        body += `<ul style="margin:3px 0 8px 18px; padding:0;">${projLines.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`;
+      }
+
+      if (!state.includePersonal && (state.languages || "").trim()) {
+        body += secHeading("Languages Known");
+        body += `<p style="margin:0 0 8px;">${escapeHtml(state.languages.trim())}</p>`;
+      }
+
+      if (state.includePersonal) {
+        const pRows = [
+          ["Father's Name", state.father],
+          ["Date of Birth", state.dob],
+          ["Gender", state.gender],
+          ["Marital Status", state.marital],
+          ["Nationality", state.nationality],
+          ["Languages Known", state.languages],
+          ["Permanent Address", state.address]
+        ].filter(([, val]) => (val || "").trim());
+
+        if (pRows.length) {
+          body += secHeading("Personal Details");
+          body += `<table style="width:100%; border-collapse:collapse; font-size:10pt;">${pRows.map(([k, v]) => `<tr><td style="width:34%; font-weight:bold; padding:3px 0;">${escapeHtml(k)}</td><td style="padding:3px 0;">: ${escapeHtml(v)}</td></tr>`).join("")}</table>`;
+        }
+
+        if ((state.declaration || "").trim()) {
+          const todayStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+          body += secHeading("Declaration");
+          body += `<p style="margin:0 0 14px;">${escapeHtml(state.declaration.trim())}</p>`;
+          body += `
+            <table style="width:100%; border-collapse:collapse; font-size:10pt;">
+              <tr>
+                <td><strong>Place:</strong> ${escapeHtml(state.place || state.location || "__________")}<br><strong>Date:</strong> ${todayStr}</td>
+                <td style="text-align:right; vertical-align:bottom;">(Signature)<br><strong>${escapeHtml(state.name || "Your Name")}</strong></td>
+              </tr>
+            </table>
+          `;
+        }
+      }
+
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(state.name || "Resume")}</title>
+  <style>
+    @page { size: A4; margin: 1.5cm; }
+    body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1e293b; }
+  </style>
+</head>
+<body>${body}</body>
+</html>`;
+    }
+
+    // ==================== LOCAL STORAGE & PHOTO COMPRESSION ====================
+    let saveTimer = null;
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          savedPill.textContent = "Auto-Saved Locally";
+        } catch (err) {
+          savedPill.textContent = "Local Save Full";
+        }
+      }, 300);
+    }
+
+    function compressPhotoFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 280;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    const staticFieldMap = [
+      [fName, "name"], [fRole, "role"], [fPhone, "phone"], [fEmail, "email"],
+      [fLocation, "location"], [fLink, "link"], [fSummary, "summary"],
+      [fSkills, "skills"], [fProjects, "projects"], [fLanguages, "languages"],
+      [fFather, "father"], [fDob, "dob"], [fGender, "gender"], [fMarital, "marital"],
+      [fNationality, "nationality"], [fPlace, "place"], [fAddress, "address"],
+      [fDeclaration, "declaration"]
+    ];
+
+    staticFieldMap.forEach(([el, key]) => {
+      el.addEventListener("input", () => {
+        state[key] = el.value;
+        renderPreview();
+        scheduleSave();
+      });
+    });
+
+    includePersonalCheck.addEventListener("change", () => {
+      state.includePersonal = includePersonalCheck.checked;
+      renderPreview();
+      scheduleSave();
+    });
+
+    showPhotoCheck.addEventListener("change", () => {
+      state.showPhoto = showPhotoCheck.checked;
+      renderPreview();
+      scheduleSave();
+    });
+
+    btnModeResume.addEventListener("click", () => {
+      state.mode = "resume";
+      syncStaticInputsFromState();
+      renderPreview();
+      scheduleSave();
+    });
+
+    btnModeBiodata.addEventListener("click", () => {
+      state.mode = "biodata";
+      state.includePersonal = true;
+      syncStaticInputsFromState();
+      renderPreview();
+      scheduleSave();
+    });
+
+    accentSwatches.forEach(sw => {
+      sw.addEventListener("click", () => {
+        state.accent = sw.dataset.color;
+        accentSwatches.forEach(s => s.classList.remove("active"));
+        sw.classList.add("active");
+        renderPreview();
+        scheduleSave();
+      });
+    });
+
+    addExpBtn.addEventListener("click", () => {
+      state.experiences.push({ role: "", org: "", duration: "", details: "" });
+      renderExpFormRows();
+      renderPreview();
+      scheduleSave();
+    });
+
+    addEduBtn.addEventListener("click", () => {
+      state.educations.push({ degree: "", inst: "", year: "", score: "" });
+      renderEduFormRows();
+      renderPreview();
+      scheduleSave();
+    });
+
+    uploadPhotoBtn.addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        state.photoData = await compressPhotoFile(file);
+        state.showPhoto = true;
+        showPhotoCheck.checked = true;
+        updatePhotoUI();
+        renderPreview();
+        scheduleSave();
+        statusNote.textContent = "Photo added to your resume/biodata.";
+      } catch (err) {
+        statusNote.textContent = "Could not load that image. Please try a JPG or PNG file.";
+      }
+      photoInput.value = "";
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      state.photoData = "";
+      updatePhotoUI();
+      renderPreview();
+      scheduleSave();
+      statusNote.textContent = "Photo removed.";
+    });
+
+    function loadSample(key) {
+      const keptPhoto = state.photoData;
+      state = JSON.parse(JSON.stringify(SAMPLES[key]));
+      state.photoData = keptPhoto;
+      syncStaticInputsFromState();
+      renderExpFormRows();
+      renderEduFormRows();
+      renderPreview();
+      scheduleSave();
+      statusNote.textContent = "Loaded sample template—edit any field to make it yours.";
+    }
+
+    sampleFresherBtn.addEventListener("click", () => loadSample("fresher"));
+    sampleExpBtn.addEventListener("click", () => loadSample("experienced"));
+    sampleBioBtn.addEventListener("click", () => loadSample("biodata"));
+
+    clearAllBtn.addEventListener("click", () => {
+      if (!confirm("Clear all fields and start a blank Resume / Biodata?")) return;
+      state = {
+        mode: state.mode,
+        accent: state.accent,
+        showPhoto: true,
+        photoData: "",
+        includePersonal: state.mode === "biodata",
+        name: "", role: "", phone: "", email: "", location: "", link: "",
+        summary: "", skills: "", projects: "", languages: "",
+        experiences: [],
+        educations: [{ degree: "", inst: "", year: "", score: "" }],
+        father: "", dob: "", gender: "", marital: "", nationality: "Indian",
+        place: "", address: "",
+        declaration: "I hereby declare that all the information furnished above is true and correct to the best of my knowledge and belief."
+      };
+      syncStaticInputsFromState();
+      renderExpFormRows();
+      renderEduFormRows();
+      renderPreview();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+      statusNote.textContent = "Form cleared.";
+    });
+
+    printPdfBtn.addEventListener("click", () => {
+      statusNote.textContent = "Tip: Choose 'Save as PDF' and uncheck 'Headers and footers' in the print dialog for a clean A4 sheet.";
+      window.print();
+    });
+
+    downloadDocBtn.addEventListener("click", () => {
+      const docHtml = buildWordDocumentHtml();
+      const base = (state.name || (state.mode === "biodata" ? "biodata" : "resume"))
+        .trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "resume";
+      const suffix = state.mode === "biodata" ? "biodata" : "resume";
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${base}-${suffix}-dailyfixbox.doc`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      statusNote.textContent = `Downloaded "${base}-${suffix}-dailyfixbox.doc".`;
+    });
+
+    // Restore from localStorage if present
+    try {
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed && typeof parsed === "object") {
+          state = { ...state, ...parsed };
+          if (!Array.isArray(state.experiences)) state.experiences = [];
+          if (!Array.isArray(state.educations)) state.educations = [];
+        }
+      }
+    } catch (err) {}
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    syncStaticInputsFromState();
+    renderExpFormRows();
+    renderEduFormRows();
+    renderPreview();
+  </script>
+
+</body>
+</html>

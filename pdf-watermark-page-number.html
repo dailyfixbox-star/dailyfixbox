@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Watermark &amp; Page Number Adder (Free &amp; Private) | DailyFixBox</title>
+  <meta name="description" content="Add custom text watermarks (English &amp; Odia Unicode), logo stamps, and automatic page numbers to any PDF privately inside your browser—with cover-page skip, tiled mode, and live A4 placement preview.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    .upload-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 26px 18px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .upload-area p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .file-pill-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+
+    .file-pill-bar strong {
+      color: var(--primary-dark);
+    }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-head-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .group-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .switch-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .slider-head span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .color-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-inline input[type="color"] {
+      width: 42px;
+      height: 36px;
+      padding: 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .color-inline span {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .logo-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: none;
+      background: #f8fafc;
+    }
+
+    .logo-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Live A4 Placement Preview Card */
+    .preview-card {
+      position: sticky;
+      top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .preview-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .a4-mock {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      padding: 20px 18px;
+      user-select: none;
+    }
+
+    .mock-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .mock-line {
+      height: 7px;
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+
+    .mock-line.title {
+      height: 12px;
+      width: 62%;
+      background: #475569;
+      margin-bottom: 6px;
+    }
+
+    .mock-line.short { width: 72%; }
+    .mock-line.mid { width: 88%; }
+
+    .mock-wm-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mock-wm-item {
+      position: absolute;
+      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+      font-weight: 800;
+      white-space: nowrap;
+      transform-origin: center center;
+      line-height: 1.15;
+    }
+
+    .mock-wm-img {
+      position: absolute;
+      object-fit: contain;
+      transform-origin: center center;
+    }
+
+    .mock-pg-num {
+      position: absolute;
+      font-family: Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .preview-caption {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 9px;
+      text-align: center;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin: 14px 0 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.18s ease;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .disabled-body {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 860px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-card {
+        position: static;
+      }
+      .a4-mock {
+        max-width: 300px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .input-grid-2,
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; PDF Watermark &amp; Page Number Adder
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
+      <h1>PDF Watermark &amp; Page Number Adder</h1>
+      <p style="margin-bottom:0;">Stamp custom text watermarks (English &amp; Odia Unicode), transparent logos, and clean page numbers onto any PDF—processed locally inside your browser without uploading files.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- PDF UPLOAD AREA -->
+      <div class="upload-area" id="uploadArea">
+        <strong>Click to Choose a PDF File (or Drag &amp; Drop Here)</strong>
+        <p>Ideal for office drafts, notesheets, coaching notes, and project reports &bull; Stays on your device</p>
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" class="hidden">
+      </div>
+
+      <div class="file-pill-bar" id="filePillBar">
+        <div id="filePillInfo">Loaded: <strong>document.pdf</strong></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="mini-btn" id="changePdfBtn">Change PDF</button>
+          <button type="button" class="mini-btn" id="clearPdfBtn">Clear</button>
+        </div>
+      </div>
+
+      <div id="errBox" class="error-msg"></div>
+
+      <div class="workspace-grid">
+        <!-- LEFT: SETTINGS -->
+        <div>
+          <!-- 1. WATERMARK SETTINGS -->
+          <div class="group-card">
+            <div class="group-head-toggle">
+              <h2 class="group-heading">1. Watermark Settings</h2>
+              <label class="switch-label">
+                <input type="checkbox" id="enableWmCheck" checked>
+                Enable Watermark
+              </label>
+            </div>
+
+            <div id="wmControlsBody">
+              <div class="input-grid-2" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="wmType">Watermark Type</label>
+                  <select id="wmType">
+                    <option value="text" selected>Text Watermark (English / Odia)</option>
+                    <option value="image">Image / Logo Watermark (PNG/JPG)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wmPosition">Placement Layout</label>
+                  <select id="wmPosition">
+                    <option value="center" selected>Center Diagonal</option>
+                    <option value="tiled">Tiled Grid (3 &times; 3 Repeating)</option>
+                    <option value="top">Top Center Header</option>
+                    <option value="bottom">Bottom Center Footer</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- TEXT WATERMARK FIELDS -->
+              <div id="wmTextFields">
+                <div class="preset-group" id="wmPresets">
+                  <button type="button" class="preset-btn active" data-text="CONFIDENTIAL" data-color="#dc2626">CONFIDENTIAL</button>
+                  <button type="button" class="preset-btn" data-text="DRAFT" data-color="#475569">DRAFT</button>
+                  <button type="button" class="preset-btn" data-text="OFFICE COPY" data-color="#1d4ed8">OFFICE COPY</button>
+                  <button type="button" class="preset-btn" data-text="DO NOT COPY" data-color="#b91c1c">DO NOT COPY</button>
+                  <button type="button" class="preset-btn" data-text="ଗୋପନୀୟ (CONFIDENTIAL)" data-color="#dc2626">ଗୋପନୀୟ (Odia)</button>
+                </div>
+
+                <div class="field" style="margin-bottom:12px;">
+                  <label for="wmText">Watermark Text (Supports English, Odia &amp; Symbols)</label>
+                  <input type="text" id="wmText" value="CONFIDENTIAL" maxlength="80" placeholder="Type watermark text...">
+                </div>
+
+                <div class="input-grid-2" style="margin-bottom:12px;">
+                  <div class="field">
+                    <div class="slider-head">
+                      <label for="wmFontSize">Text Size</label>
+                      <span id="wmFontSizeVal">46 pt</span>
+                    </div>
+                    <input type="range" id="wmFontSize" min="16" max="110" step="2" value="46">
+                  </div>
+                  <div class="field">
+                    <label for="wmColor">Text Color</label>
+                    <div class="color-inline">
+                      <input type="color" id="wmColor" value="#dc2626">
+                      <span id="wmColorVal">#DC2626</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- IMAGE WATERMARK FIELDS -->
+              <div id="wmImageFields" class="hidden">
+                <div class="logo-upload-row">
+                  <img id="logoThumb" class="logo-thumb" alt="Watermark logo preview">
+                  <div class="logo-meta" id="logoMeta">Upload a transparent PNG or JPG logo to stamp on each page.</div>
+                  <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+                  <button type="button" class="mini-btn" id="uploadLogoBtn">Choose Logo</button>
+                </div>
+
+                <div class="field" style="margin-bottom:12px;">
+                  <div class="slider-head">
+                    <label for="wmImgScale">Logo Width (% of Page Width)</label>
+                    <span id="wmImgScaleVal">32%</span>
+                  </div>
+                  <input type="range" id="wmImgScale" min="10" max="80" step="2" value="32">
+                </div>
+              </div>
+
+              <!-- SHARED OPACITY & ROTATION -->
+              <div class="input-grid-2">
+                <div class="field">
+                  <div class="slider-head">
+                    <label for="wmOpacity">Opacity (Transparency)</label>
+                    <span id="wmOpacityVal">22%</span>
+                  </div>
+                  <input type="range" id="wmOpacity" min="5" max="90" step="1" value="22">
+                </div>
+                <div class="field">
+                  <div class="slider-head">
+                    <label for="wmAngle">Rotation Angle</label>
+                    <span id="wmAngleVal">45&deg;</span>
+                  </div>
+                  <input type="range" id="wmAngle" min="-90" max="90" step="5" value="45">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. PAGE NUMBERING SETTINGS -->
+          <div class="group-card">
+            <div class="group-head-toggle">
+              <h2 class="group-heading">2. Page Number Settings</h2>
+              <label class="switch-label">
+                <input type="checkbox" id="enablePgCheck" checked>
+                Enable Page Numbers
+              </label>
+            </div>
+
+            <div id="pgControlsBody">
+              <div class="input-grid-2" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="pgFormat">Number Format</label>
+                  <select id="pgFormat">
+                    <option value="page_of" selected>Page 1 of 10</option>
+                    <option value="num_only">1</option>
+                    <option value="page_num">Page 1</option>
+                    <option value="slash">1 / 10</option>
+                    <option value="dash">- 1 -</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pgPosition">Position on Page</label>
+                  <select id="pgPosition">
+                    <option value="bottom-right" selected>Bottom Right</option>
+                    <option value="bottom-center">Bottom Center</option>
+                    <option value="bottom-left">Bottom Left</option>
+                    <option value="top-right">Top Right</option>
+                    <option value="top-center">Top Center</option>
+                    <option value="top-left">Top Left</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="input-grid-3">
+                <div class="field">
+                  <label for="pgFontSize">Font Size (pt)</label>
+                  <input type="number" id="pgFontSize" value="11" min="7" max="28" step="1">
+                </div>
+                <div class="field">
+                  <label for="pgStartNum">Start Numbering At</label>
+                  <input type="number" id="pgStartNum" value="1" min="1" max="9999" step="1">
+                </div>
+                <div class="field">
+                  <label for="pgMargin">Edge Margin (pt)</label>
+                  <input type="number" id="pgMargin" value="24" min="10" max="72" step="2">
+                </div>
+              </div>
+
+              <div class="input-grid-2" style="margin-top:12px;">
+                <div class="field">
+                  <label for="pgColor">Page Number Color</label>
+                  <div class="color-inline">
+                    <input type="color" id="pgColor" value="#334155">
+                    <span id="pgColorVal">#334155</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="pageRangeInput">Apply to Pages (Optional)</label>
+                  <input type="text" id="pageRangeInput" placeholder="All (or e.g. 2-8, 10)">
+                  <span class="hint-small">Applies to both watermark &amp; page numbers</span>
+                </div>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="skipFirstCheck">
+                Skip Page 1 (Keep Cover / Title Page Clean)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE VISUAL A4 PREVIEW -->
+        <div class="preview-card">
+          <div class="preview-title">
+            <span>Live A4 Placement Preview</span>
+            <span style="font-size:0.74rem; color:var(--muted);">Guide Only</span>
+          </div>
+
+          <div class="a4-mock" id="a4Mock">
+            <div class="mock-lines">
+              <div class="mock-line title"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line mid"></div>
+              <div class="mock-line short"></div>
+              <div style="height:10px;"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line mid"></div>
+              <div class="mock-line short"></div>
+              <div style="height:10px;"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line mid"></div>
+              <div class="mock-line"></div>
+              <div class="mock-line short"></div>
+            </div>
+            <div class="mock-wm-layer" id="mockWmLayer"></div>
+            <div class="mock-pg-num" id="mockPgNum">Page 1 of 10</div>
+          </div>
+
+          <div class="preview-caption" id="previewCaption">
+            Watermark: Center Diagonal &bull; Page No: Bottom Right
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS & ACTIONS -->
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-label">
+          <span id="progressText">Applying stamps to PDF...</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:6px;">
+        <button type="button" class="btn btn-success" id="applyBtn" disabled>Apply &amp; Download PDF</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset Settings</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>Tips for Clean Office &amp; Study Material PDFs</h2>
+      <ul>
+        <li><strong>Best Watermark Opacity:</strong> Keeping opacity between <strong>15% and 28%</strong> keeps your document text easy to read while clearly marking drafts, confidential copies, or coaching notes.</li>
+        <li><strong>Keeping Cover Pages Clean:</strong> For project reports, seminar papers, or official booklets, check <strong>Skip Page 1</strong> so your front cover stays clean and numbering starts neatly on page 2.</li>
+        <li><strong>Odia &amp; Unicode Watermarks Supported:</strong> Because text watermarks are rasterized into a sharp transparent PNG layer before stamping, Odia, Hindi, and special symbols like <code>&copy;</code> render cleanly without font-encoding errors.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>100% Private Local Processing:</strong> Your PDF files and logo images are edited entirely inside your browser memory using <code>pdf-lib</code>. Files are never uploaded or stored on any external server.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Can I add only page numbers without a watermark (or vice versa)?</summary>
+        <p>Yes! Simply uncheck <strong>Enable Watermark</strong> to add only page numbers, or uncheck <strong>Enable Page Numbers</strong> to stamp only a watermark.</p>
+      </details>
+      <details>
+        <summary>Will existing selectable text inside my PDF stay selectable?</summary>
+        <p>Yes. Unlike flattening tools, this tool stamps the watermark and vector page numbers directly onto your existing PDF pages while preserving your original selectable text and links.</p>
+      </details>
+      <details>
+        <summary>Why did my password-protected PDF fail to load?</summary>
+        <p>Encrypted PDFs that require a password to open or restrict editing cannot be modified directly in the browser without first removing the password lock.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Upload & File State
+    const uploadArea = document.getElementById("uploadArea");
+    const pdfInput = document.getElementById("pdfInput");
+    const filePillBar = document.getElementById("filePillBar");
+    const filePillInfo = document.getElementById("filePillInfo");
+    const changePdfBtn = document.getElementById("changePdfBtn");
+    const clearPdfBtn = document.getElementById("clearPdfBtn");
+    const errBox = document.getElementById("errBox");
+
+    // Watermark Controls
+    const enableWmCheck = document.getElementById("enableWmCheck");
+    const wmControlsBody = document.getElementById("wmControlsBody");
+    const wmType = document.getElementById("wmType");
+    const wmPosition = document.getElementById("wmPosition");
+    const wmTextFields = document.getElementById("wmTextFields");
+    const wmImageFields = document.getElementById("wmImageFields");
+    const wmPresets = document.querySelectorAll("#wmPresets .preset-btn");
+    const wmText = document.getElementById("wmText");
+    const wmFontSize = document.getElementById("wmFontSize");
+    const wmFontSizeVal = document.getElementById("wmFontSizeVal");
+    const wmColor = document.getElementById("wmColor");
+    const wmColorVal = document.getElementById("wmColorVal");
+    const wmOpacity = document.getElementById("wmOpacity");
+    const wmOpacityVal = document.getElementById("wmOpacityVal");
+    const wmAngle = document.getElementById("wmAngle");
+    const wmAngleVal = document.getElementById("wmAngleVal");
+
+    // Image Watermark Controls
+    const logoInput = document.getElementById("logoInput");
+    const uploadLogoBtn = document.getElementById("uploadLogoBtn");
+    const logoThumb = document.getElementById("logoThumb");
+    const logoMeta = document.getElementById("logoMeta");
+    const wmImgScale = document.getElementById("wmImgScale");
+    const wmImgScaleVal = document.getElementById("wmImgScaleVal");
+
+    // Page Number Controls
+    const enablePgCheck = document.getElementById("enablePgCheck");
+    const pgControlsBody = document.getElementById("pgControlsBody");
+    const pgFormat = document.getElementById("pgFormat");
+    const pgPosition = document.getElementById("pgPosition");
+    const pgFontSize = document.getElementById("pgFontSize");
+    const pgStartNum = document.getElementById("pgStartNum");
+    const pgMargin = document.getElementById("pgMargin");
+    const pgColor = document.getElementById("pgColor");
+    const pgColorVal = document.getElementById("pgColorVal");
+    const pageRangeInput = document.getElementById("pageRangeInput");
+    const skipFirstCheck = document.getElementById("skipFirstCheck");
+
+    // Preview & Output Controls
+    const a4Mock = document.getElementById("a4Mock");
+    const mockWmLayer = document.getElementById("mockWmLayer");
+    const mockPgNum = document.getElementById("mockPgNum");
+    const previewCaption = document.getElementById("previewCaption");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressText = document.getElementById("progressText");
+    const progressPct = document.getElementById("progressPct");
+    const progressFill = document.getElementById("progressFill");
+    const applyBtn = document.getElementById("applyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let pdfBytes = null;
+    let pdfFileName = "document";
+    let pdfPageCount = 0;
+    let logoPngBytes = null;
+    let logoDataUrl = "";
+    let isBusy = false;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      const kb = bytes / 1024;
+      if (kb < 1024) return `${kb.toFixed(1)} KB`;
+      return `${(kb / 1024).toFixed(2)} MB`;
+    }
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.style.display = msg ? "block" : "none";
+    }
+
+    function hexToRgbNorm(hex) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16) / 255;
+      const g = parseInt(clean.substring(2, 4), 16) / 255;
+      const b = parseInt(clean.substring(4, 6), 16) / 255;
+      return PDFLib.rgb(r, g, b);
+    }
+
+    function formatPageLabel(num, total, fmt) {
+      switch (fmt) {
+        case "num_only": return `${num}`;
+        case "page_num": return `Page ${num}`;
+        case "slash": return `${num} / ${total}`;
+        case "dash": return `- ${num} -`;
+        default: return `Page ${num} of ${total}`;
+      }
+    }
+
+    function parsePageRange(str, total) {
+      const cleaned = (str || "").trim();
+      if (!cleaned || cleaned.toLowerCase() === "all") {
+        return new Set(Array.from({ length: total }, (_, i) => i + 1));
+      }
+      const set = new Set();
+      for (const part of cleaned.split(",")) {
+        const tok = part.trim();
+        if (!tok) continue;
+        if (/^\d+$/.test(tok)) {
+          const n = parseInt(tok, 10);
+          if (n < 1 || n > total) return null;
+          set.add(n);
+        } else if (/^\d+\s*-\s*\d+$/.test(tok)) {
+          let [a, b] = tok.split("-").map(s => parseInt(s.trim(), 10));
+          if (a < 1 || b < 1 || a > total || b > total) return null;
+          if (a > b) [a, b] = [b, a];
+          for (let p = a; p <= b; p++) set.add(p);
+        } else {
+          return null;
+        }
+      }
+      return set.size ? set : null;
+    }
+
+    // ==================== PDF LOADING ====================
+    async function loadPdfFile(file) {
+      showError("");
+      statusNote.textContent = "";
+      if (!file) return;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        showError("Please select a valid .pdf file.");
+        return;
+      }
+      if (!window.PDFLib) {
+        showError("PDF engine failed to load. Please check your internet connection and reload.");
+        return;
+      }
+
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const doc = await PDFLib.PDFDocument.load(bytes);
+        pdfBytes = bytes;
+        pdfPageCount = doc.getPageCount();
+        pdfFileName = file.name.replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]+/g, "-") || "document";
+
+        uploadArea.style.display = "none";
+        filePillBar.style.display = "flex";
+        filePillInfo.innerHTML =
+          `Loaded: <strong>${file.name}</strong> &bull; ${pdfPageCount} ${pdfPageCount === 1 ? "page" : "pages"} &bull; <strong>${formatBytes(file.size)}</strong>`;
+        pageRangeInput.placeholder = `All (1-${pdfPageCount}) or e.g. 2-${pdfPageCount}`;
+
+        applyBtn.disabled = false;
+        updateLivePreview();
+      } catch (err) {
+        pdfBytes = null;
+        applyBtn.disabled = true;
+        showError("Could not open this PDF. It may be password-protected or corrupted.");
+      }
+    }
+
+    uploadArea.addEventListener("click", () => pdfInput.click());
+    changePdfBtn.addEventListener("click", () => pdfInput.click());
+    uploadArea.addEventListener("dragover", e => {
+      e.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+    uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("dragover"));
+    uploadArea.addEventListener("drop", e => {
+      e.preventDefault();
+      uploadArea.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadPdfFile(e.dataTransfer.files[0]);
+      }
+    });
+    pdfInput.addEventListener("change", () => {
+      if (pdfInput.files && pdfInput.files[0]) {
+        loadPdfFile(pdfInput.files[0]);
+        pdfInput.value = "";
+      }
+    });
+
+    clearPdfBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      pdfBytes = null;
+      pdfPageCount = 0;
+      uploadArea.style.display = "block";
+      filePillBar.style.display = "none";
+      progressWrap.style.display = "none";
+      statusNote.textContent = "";
+      showError("");
+      applyBtn.disabled = true;
+      updateLivePreview();
+    });
+
+    // ==================== LOGO WATERMARK LOADING (NORMALIZED TO PNG) ====================
+    uploadLogoBtn.addEventListener("click", () => logoInput.click());
+    logoInput.addEventListener("change", () => {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // Convert uploaded PNG/JPG/WEBP cleanly to PNG bytes so pdf-lib always embeds reliably
+          const maxDim = 900;
+          const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * sc));
+          c.height = Math.max(1, Math.round(img.height * sc));
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          logoDataUrl = c.toDataURL("image/png");
+          c.toBlob(async blob => {
+            if (!blob) return;
+            logoPngBytes = new Uint8Array(await blob.arrayBuffer());
+            logoThumb.src = logoDataUrl;
+            logoThumb.style.display = "block";
+            logoMeta.textContent = `${file.name} (${c.width}×${c.height} px)`;
+            updateLivePreview();
+          }, "image/png");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      logoInput.value = "";
+    });
+
+    // ==================== LIVE A4 PLACEMENT PREVIEW ====================
+    function updateLivePreview() {
+      const wmOn = enableWmCheck.checked;
+      const pgOn = enablePgCheck.checked;
+
+      wmControlsBody.classList.toggle("disabled-body", !wmOn);
+      pgControlsBody.classList.toggle("disabled-body", !pgOn);
+
+      const isTextWm = wmType.value === "text";
+      wmTextFields.classList.toggle("hidden", !isTextWm);
+      wmImageFields.classList.toggle("hidden", isTextWm);
+
+      wmFontSizeVal.textContent = `${wmFontSize.value} pt`;
+      wmColorVal.textContent = wmColor.value.toUpperCase();
+      wmImgScaleVal.textContent = `${wmImgScale.value}%`;
+      wmOpacityVal.textContent = `${wmOpacity.value}%`;
+      wmAngleVal.textContent = `${wmAngle.value}°`;
+      pgColorVal.textContent = pgColor.value.toUpperCase();
+
+      // Scale preview relative to A4 width (595 pt)
+      const mockW = a4Mock.clientWidth || 260;
+      const ptToPx = mockW / 595;
+
+      // 1. Render Mock Watermark
+      mockWmLayer.innerHTML = "";
+      if (wmOn) {
+        const opacity = (parseInt(wmOpacity.value, 10) || 22) / 100;
+        const angle = parseInt(wmAngle.value, 10) || 0;
+        const cssRot = -angle; // Matches pdf-lib CCW positive rotation visually
+        const pos = wmPosition.value;
+
+        const anchors = pos === "tiled"
+          ? [
+              [22, 20], [50, 20], [78, 20],
+              [22, 50], [50, 50], [78, 50],
+              [22, 80], [50, 80], [78, 80]
+            ]
+          : pos === "top"
+          ? [[50, 12]]
+          : pos === "bottom"
+          ? [[50, 88]]
+          : [[50, 50]];
+
+        if (isTextWm) {
+          const txt = wmText.value.trim();
+          if (txt) {
+            const ptSize = parseInt(wmFontSize.value, 10) || 46;
+            const scaledFontPx = Math.max(7, ptSize * ptToPx * (pos === "tiled" ? 0.58 : 1));
+            anchors.forEach(([lx, ly]) => {
+              const el = document.createElement("div");
+              el.className = "mock-wm-item";
+              el.textContent = txt;
+              el.style.left = `${lx}%`;
+              el.style.top = `${ly}%`;
+              el.style.fontSize = `${scaledFontPx}px`;
+              el.style.color = wmColor.value;
+              el.style.opacity = opacity;
+              el.style.transform = `translate(-50%, -50%) rotate(${cssRot}deg)`;
+              mockWmLayer.appendChild(el);
+            });
+          }
+        } else if (logoDataUrl) {
+          const pctW = (parseInt(wmImgScale.value, 10) || 32) * (pos === "tiled" ? 0.52 : 1);
+          anchors.forEach(([lx, ly]) => {
+            const img = document.createElement("img");
+            img.className = "mock-wm-img";
+            img.src = logoDataUrl;
+            img.style.left = `${lx}%`;
+            img.style.top = `${ly}%`;
+            img.style.width = `${pctW}%`;
+            img.style.opacity = opacity;
+            img.style.transform = `translate(-50%, -50%) rotate(${cssRot}deg)`;
+            mockWmLayer.appendChild(img);
+          });
+        }
+      }
+
+      // 2. Render Mock Page Number
+      if (pgOn) {
+        const startN = parseInt(pgStartNum.value, 10) || 1;
+        const totalDisplay = pdfPageCount || 10;
+        const fontSizePx = Math.max(7, (parseInt(pgFontSize.value, 10) || 11) * ptToPx * 1.15);
+        const marginPx = Math.max(5, (parseInt(pgMargin.value, 10) || 24) * ptToPx);
+        const pPos = pgPosition.value;
+
+        mockPgNum.style.display = "block";
+        mockPgNum.textContent = formatPageLabel(startN, totalDisplay, pgFormat.value);
+        mockPgNum.style.fontSize = `${fontSizePx}px`;
+        mockPgNum.style.color = pgColor.value;
+        mockPgNum.style.top = "";
+        mockPgNum.style.bottom = "";
+        mockPgNum.style.left = "";
+        mockPgNum.style.right = "";
+        mockPgNum.style.transform = "";
+
+        if (pPos.startsWith("top")) mockPgNum.style.top = `${marginPx}px`;
+        else mockPgNum.style.bottom = `${marginPx}px`;
+
+        if (pPos.endsWith("left")) mockPgNum.style.left = `${marginPx}px`;
+        else if (pPos.endsWith("right")) mockPgNum.style.right = `${marginPx}px`;
+        else {
+          mockPgNum.style.left = "50%";
+          mockPgNum.style.transform = "translateX(-50%)";
+        }
+      } else {
+        mockPgNum.style.display = "none";
+      }
+
+      const wmLbl = wmOn ? (isTextWm ? wmPosition.options[wmPosition.selectedIndex].text.split(" ")[0] : "Logo") : "Off";
+      const pgLbl = pgOn ? pgPosition.options[pgPosition.selectedIndex].text : "Off";
+      previewCaption.textContent = `Watermark: ${wmLbl} • Page Numbers: ${pgLbl}`;
+    }
+
+    // ==================== TEXT WATERMARK CANVAS GENERATOR (UNICODE/ODIA SAFE) ====================
+    async function renderTextWatermarkToPng(text, fontSizePt, colorHex) {
+      // High-DPI (3x) transparent PNG so stamped watermark looks crisp at any zoom level
+      const dpr = 3;
+      const fontPx = Math.max(24, fontSizePt * dpr);
+      const fontStr = `800 ${fontPx}px "Noto Sans Oriya", "Nirmala UI", "Segoe UI", Arial, sans-serif`;
+
+      const measure = document.createElement("canvas").getContext("2d");
+      measure.font = fontStr;
+      const metrics = measure.measureText(text);
+      const textW = Math.ceil(metrics.width);
+      const padX = Math.ceil(fontPx * 0.35);
+      const padY = Math.ceil(fontPx * 0.45);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(10, textW + padX * 2);
+      canvas.height = Math.max(10, Math.ceil(fontPx * 1.35) + padY * 2);
+
+      const ctx = canvas.getContext("2d");
+      ctx.font = fontStr;
+      ctx.fillStyle = colorHex;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      return {
+        bytes,
+        ptWidth: canvas.width / dpr,
+        ptHeight: canvas.height / dpr
+      };
+    }
+
+    // Draw image centered at (cx, cy) with exact counter-clockwise rotation in PDF coordinates
+    function drawCenteredRotatedImage(page, pdfImg, cx, cy, drawW, drawH, angleDeg, opacity) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const x = cx - (drawW / 2) * cos + (drawH / 2) * sin;
+      const y = cy - (drawW / 2) * sin - (drawH / 2) * cos;
+
+      page.drawImage(pdfImg, {
+        x,
+        y,
+        width: drawW,
+        height: drawH,
+        opacity,
+        rotate: PDFLib.degrees(angleDeg)
+      });
+    }
+
+    // ==================== APPLY & DOWNLOAD PDF ====================
+    applyBtn.addEventListener("click", async () => {
+      if (!pdfBytes || isBusy) return;
+      showError("");
+      statusNote.textContent = "";
+
+      const wmOn = enableWmCheck.checked;
+      const pgOn = enablePgCheck.checked;
+      if (!wmOn && !pgOn) {
+        showError("Enable at least one option (Watermark or Page Numbers) before processing.");
+        return;
+      }
+
+      const isTextWm = wmType.value === "text";
+      if (wmOn && isTextWm && !wmText.value.trim()) {
+        showError("Please enter watermark text or disable Watermark.");
+        return;
+      }
+      if (wmOn && !isTextWm && !logoPngBytes) {
+        showError("Please upload a logo image (PNG/JPG) for the image watermark.");
+        return;
+      }
+
+      const targetPages = parsePageRange(pageRangeInput.value, pdfPageCount);
+      if (!targetPages) {
+        showError(`Invalid page range. Enter numbers between 1 and ${pdfPageCount} (for example: 2-${pdfPageCount}).`);
+        return;
+      }
+
+      isBusy = true;
+      applyBtn.disabled = true;
+      progressWrap.style.display = "block";
+      progressFill.style.width = "10%";
+      progressPct.textContent = "10%";
+      progressText.textContent = "Preparing PDF & watermark layer...";
+
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes.slice());
+        const pages = pdfDoc.getPages();
+        const totalPages = pages.length;
+
+        // Prepare watermark image (embedded once for small output size)
+        let embeddedWm = null;
+        let wmBaseW = 0;
+        let wmBaseH = 0;
+
+        if (wmOn) {
+          if (isTextWm) {
+            const ptSize = parseInt(wmFontSize.value, 10) || 46;
+            const rendered = await renderTextWatermarkToPng(wmText.value.trim(), ptSize, wmColor.value);
+            embeddedWm = await pdfDoc.embedPng(rendered.bytes);
+            wmBaseW = rendered.ptWidth;
+            wmBaseH = rendered.ptHeight;
+          } else {
+            embeddedWm = await pdfDoc.embedPng(logoPngBytes);
+            wmBaseW = embeddedWm.width;
+            wmBaseH = embeddedWm.height;
+          }
+        }
+
+        // Prepare standard vector font for page numbers
+        let pgFont = null;
+        if (pgOn) {
+          pgFont = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+        }
+
+        const wmOpacityValNum = (parseInt(wmOpacity.value, 10) || 22) / 100;
+        const wmAngleNum = parseInt(wmAngle.value, 10) || 0;
+        const wmPos = wmPosition.value;
+        const logoScalePct = (parseInt(wmImgScale.value, 10) || 32) / 100;
+
+        const pgSizeNum = Math.max(7, Math.min(28, parseInt(pgFontSize.value, 10) || 11));
+        const pgMarginNum = Math.max(10, Math.min(72, parseInt(pgMargin.value, 10) || 24));
+        const pgStartOffset = (parseInt(pgStartNum.value, 10) || 1) - 1;
+        const pgColorRgb = pgOn ? hexToRgbNorm(pgColor.value) : null;
+        const pgFmt = pgFormat.value;
+        const pgPos = pgPosition.value;
+        const skipFirst = skipFirstCheck.checked;
+        const displayTotal = totalPages + pgStartOffset - (skipFirst ? 1 : 0);
+
+        let stampedCount = 0;
+        let runningSeq = 0;
+
+        for (let i = 0; i < totalPages; i++) {
+          const pageNum1Based = i + 1;
+          if (skipFirst && pageNum1Based === 1) continue;
+          if (!targetPages.has(pageNum1Based)) continue;
+
+          runningSeq++;
+          stampedCount++;
+          const page = pages[i];
+          const { width: pw, height: ph } = page.getSize();
+
+          // 1. Stamp Watermark
+          if (wmOn && embeddedWm) {
+            let drawW = wmBaseW;
+            let drawH = wmBaseH;
+
+            if (!isTextWm) {
+              const targetW = pw * logoScalePct;
+              const ratio = targetW / wmBaseW;
+              drawW = targetW;
+              drawH = wmBaseH * ratio;
+            } else if (drawW > pw * 0.92 && wmPos !== "tiled") {
+              // Auto-fit very long single watermark text inside page width
+              const shrink = (pw * 0.92) / drawW;
+              drawW *= shrink;
+              drawH *= shrink;
+            }
+
+            if (wmPos === "tiled") {
+              const tileScale = isTextWm ? 0.58 : 0.52;
+              const tw = Math.min(drawW * tileScale, pw * 0.34);
+              const th = drawH * (tw / drawW);
+              const xs = [pw * 0.22, pw * 0.5, pw * 0.78];
+              const ys = [ph * 0.2, ph * 0.5, ph * 0.8];
+              for (const cx of xs) {
+                for (const cy of ys) {
+                  drawCenteredRotatedImage(page, embeddedWm, cx, cy, tw, th, wmAngleNum, wmOpacityValNum);
+                }
+              }
+            } else {
+              const cx = pw / 2;
+              const cy = wmPos === "top" ? ph * 0.88 : (wmPos === "bottom" ? ph * 0.12 : ph / 2);
+              drawCenteredRotatedImage(page, embeddedWm, cx, cy, drawW, drawH, wmAngleNum, wmOpacityValNum);
+            }
+          }
+
+          // 2. Stamp Page Number
+          if (pgOn && pgFont) {
+            const printedNum = skipFirst
+              ? (runningSeq + pgStartOffset)
+              : (pageNum1Based + pgStartOffset);
+            const label = formatPageLabel(printedNum, Math.max(printedNum, displayTotal), pgFmt);
+            const textW = pgFont.widthOfTextAtSize(label, pgSizeNum);
+
+            let x = pgMarginNum;
+            if (pgPos.endsWith("center")) x = (pw - textW) / 2;
+            else if (pgPos.endsWith("right")) x = pw - pgMarginNum - textW;
+
+            const y = pgPos.startsWith("top")
+              ? ph - pgMarginNum - pgSizeNum
+              : pgMarginNum;
+
+            page.drawText(label, {
+              x,
+              y,
+              size: pgSizeNum,
+              font: pgFont,
+              color: pgColorRgb
+            });
+          }
+
+          const pct = 15 + Math.round(((i + 1) / totalPages) * 75);
+          progressFill.style.width = `${pct}%`;
+          progressPct.textContent = `${pct}%`;
+          progressText.textContent = `Stamping page ${pageNum1Based} of ${totalPages}...`;
+        }
+
+        progressText.textContent = "Saving final PDF...";
+        const outBytes = await pdfDoc.save();
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+
+        progressFill.style.width = "100%";
+        progressPct.textContent = "100%";
+        progressText.textContent = "Completed!";
+
+        const suffix = wmOn && pgOn ? "watermarked-numbered" : (wmOn ? "watermarked" : "numbered");
+        const outName = `${pdfFileName}-${suffix}.pdf`;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = outName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+        statusNote.textContent = `Downloaded "${outName}" (${formatBytes(blob.size)}, updated ${stampedCount} of ${totalPages} pages).`;
+      } catch (err) {
+        showError("Could not modify this PDF. Please try another file or check that it is not encrypted.");
+      } finally {
+        isBusy = false;
+        applyBtn.disabled = !pdfBytes;
+      }
+    });
+
+    // ==================== EVENT BINDINGS ====================
+    wmPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        wmPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        wmText.value = btn.dataset.text;
+        wmColor.value = btn.dataset.color;
+        updateLivePreview();
+      });
+    });
+
+    [
+      enableWmCheck, wmType, wmPosition, wmText, wmFontSize, wmColor, wmImgScale, wmOpacity, wmAngle,
+      enablePgCheck, pgFormat, pgPosition, pgFontSize, pgStartNum, pgMargin, pgColor, skipFirstCheck
+    ].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === wmText || el === wmColor) {
+          wmPresets.forEach(b => b.classList.remove("active"));
+        }
+        updateLivePreview();
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      enableWmCheck.checked = true;
+      wmType.value = "text";
+      wmPosition.value = "center";
+      wmText.value = "CONFIDENTIAL";
+      wmFontSize.value = "46";
+      wmColor.value = "#dc2626";
+      wmImgScale.value = "32";
+      wmOpacity.value = "22";
+      wmAngle.value = "45";
+      wmPresets.forEach((b, i) => b.classList.toggle("active", i === 0));
+
+      enablePgCheck.checked = true;
+      pgFormat.value = "page_of";
+      pgPosition.value = "bottom-right";
+      pgFontSize.value = "11";
+      pgStartNum.value = "1";
+      pgMargin.value = "24";
+      pgColor.value = "#334155";
+      pageRangeInput.value = "";
+      skipFirstCheck.checked = false;
+      statusNote.textContent = "";
+      updateLivePreview();
+    });
+
+    window.addEventListener("resize", updateLivePreview);
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    updateLivePreview();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Share Market, Crypto, Gold &amp; Silver Dashboard | DailyFixBox</title>
+  <meta name="description" content="Track live Indian share market (BSE Sensex &amp; top stocks), Crypto (Bitcoin, Ethereum, Solana), Gold &amp; Silver spot charts, USD/INR, and calculate Indian 22K/24K Gold &amp; Silver jewellery prices with GST.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ticker-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      min-height: 46px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      display: inline-block;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: 1.15rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .symbol-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .symbol-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .symbol-btn:hover,
+    .symbol-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chart-frame {
+      width: 100%;
+      height: 460px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .overview-frame {
+      width: 100%;
+      min-height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .group-heading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group input {
+      flex: 1;
+    }
+
+    .inline-group select {
+      width: 128px;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #fefce8 0%, #eff6ff 100%);
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .highlight-sub {
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .est-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .est-nums strong {
+      color: var(--primary-dark);
+    }
+
+    .mini-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .input-grid-2,
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .chart-frame {
+        height: 390px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Live Share Market, Crypto, Gold &amp; Silver Dashboard
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 18px; max-width: 100%;">
+      <span class="live-badge"><span class="live-dot"></span> Live Market Feeds &bull; Auto-Updating</span>
+      <h1>Live Share Market, Crypto, Gold &amp; Silver</h1>
+      <p style="margin-bottom:0;">Track live Indian stocks (BSE), global Gold &amp; Silver spot prices, top Cryptocurrencies, and USD/INR—plus calculate Indian 22K/24K Gold &amp; Silver jewellery bills with GST.</p>
+    </div>
+
+    <!-- 1. LIVE TICKER TAPE -->
+    <div class="ticker-card" aria-label="Live market ticker tape">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            { "proName": "BSE:SENSEX", "title": "BSE SENSEX" },
+            { "proName": "TVC:GOLD", "title": "Gold (USD/oz)" },
+            { "proName": "TVC:SILVER", "title": "Silver (USD/oz)" },
+            { "proName": "BINANCE:BTCUSDT", "title": "Bitcoin (BTC)" },
+            { "proName": "BINANCE:ETHUSDT", "title": "Ethereum (ETH)" },
+            { "proName": "BINANCE:SOLUSDT", "title": "Solana (SOL)" },
+            { "proName": "FX_IDC:USDINR", "title": "USD / INR" }
+          ],
+          "showSymbolLogo": true,
+          "isTransparent": false,
+          "displayMode": "adaptive",
+          "colorTheme": "light",
+          "locale": "en"
+        }
+        </script>
+      </div>
+    </div>
+
+    <!-- 2. LIVE INTERACTIVE CHART -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2>Interactive Live Price Chart</h2>
+        <span class="section-sub">Switch asset or search any ticker inside the chart</span>
+      </div>
+
+      <div class="symbol-bar" id="chartSymbols">
+        <button type="button" class="symbol-btn active" data-symbol="TVC:GOLD">Gold (USD/oz)</button>
+        <button type="button" class="symbol-btn" data-symbol="TVC:SILVER">Silver (USD/oz)</button>
+        <button type="button" class="symbol-btn" data-symbol="BSE:SENSEX">BSE SENSEX</button>
+        <button type="button" class="symbol-btn" data-symbol="BINANCE:BTCUSDT">Bitcoin (BTC)</button>
+        <button type="button" class="symbol-btn" data-symbol="BINANCE:ETHUSDT">Ethereum (ETH)</button>
+        <button type="button" class="symbol-btn" data-symbol="BINANCE:SOLUSDT">Solana (SOL)</button>
+        <button type="button" class="symbol-btn" data-symbol="FX_IDC:USDINR">USD / INR</button>
+      </div>
+
+      <div class="chart-frame" id="chartMount"></div>
+    </section>
+
+    <!-- 3. MULTI-ASSET MARKET OVERVIEW -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2>Market Watchlist (Stocks, Gold, Silver, Crypto &amp; Forex)</h2>
+        <span class="section-sub">Switch tabs inside the watchlist below</span>
+      </div>
+
+      <div class="overview-frame">
+        <div class="tradingview-widget-container" style="height:100%; width:100%;">
+          <div class="tradingview-widget-container__widget" style="height:100%; width:100%;"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+          {
+            "colorTheme": "light",
+            "dateRange": "12M",
+            "showChart": true,
+            "locale": "en",
+            "largeChartUrl": "",
+            "isTransparent": false,
+            "showSymbolLogo": true,
+            "showFloatingTooltip": false,
+            "width": "100%",
+            "height": "520",
+            "tabs": [
+              {
+                "title": "Indian Stocks (BSE)",
+                "symbols": [
+                  { "s": "BSE:SENSEX", "d": "BSE SENSEX" },
+                  { "s": "BSE:RELIANCE", "d": "Reliance Industries" },
+                  { "s": "BSE:TCS", "d": "TCS" },
+                  { "s": "BSE:HDFCBANK", "d": "HDFC Bank" },
+                  { "s": "BSE:INFY", "d": "Infosys" },
+                  { "s": "BSE:SBIN", "d": "State Bank of India" },
+                  { "s": "BSE:ICICIBANK", "d": "ICICI Bank" }
+                ]
+              },
+              {
+                "title": "Gold & Silver",
+                "symbols": [
+                  { "s": "TVC:GOLD", "d": "Gold Spot (USD/oz)" },
+                  { "s": "TVC:SILVER", "d": "Silver Spot (USD/oz)" },
+                  { "s": "OANDA:XAUUSD", "d": "Gold XAU/USD" },
+                  { "s": "OANDA:XAGUSD", "d": "Silver XAG/USD" },
+                  { "s": "TVC:PLATINUM", "d": "Platinum (USD/oz)" },
+                  { "s": "TVC:USOIL", "d": "Crude Oil WTI" }
+                ]
+              },
+              {
+                "title": "Crypto Market",
+                "symbols": [
+                  { "s": "BINANCE:BTCUSDT", "d": "Bitcoin (BTC)" },
+                  { "s": "BINANCE:ETHUSDT", "d": "Ethereum (ETH)" },
+                  { "s": "BINANCE:SOLUSDT", "d": "Solana (SOL)" },
+                  { "s": "BINANCE:BNBUSDT", "d": "BNB" },
+                  { "s": "BINANCE:XRPUSDT", "d": "XRP" },
+                  { "s": "BINANCE:DOGEUSDT", "d": "Dogecoin" }
+                ]
+              },
+              {
+                "title": "Forex & Global",
+                "symbols": [
+                  { "s": "FX_IDC:USDINR", "d": "USD to INR" },
+                  { "s": "FX_IDC:EURINR", "d": "EUR to INR" },
+                  { "s": "FX_IDC:AEDINR", "d": "AED to INR" },
+                  { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+                  { "s": "FOREXCOM:NSXUSD", "d": "US Tech 100 (Nasdaq)" }
+                ]
+              }
+            ]
+          }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INDIAN GOLD & SILVER PRICE & JEWELLERY CALCULATOR -->
+    <section class="tool-box">
+      <div class="section-head">
+        <h2>Indian Gold &amp; Silver Jewellery Bill Calculator</h2>
+        <span class="section-sub">Calculate 24K / 22K / 18K Gold or Silver cost + Making Charges + 3% GST</span>
+      </div>
+
+      <!-- Mini USD/oz to Indian INR/10g Estimator -->
+      <div class="group-card">
+        <div class="group-heading">Optional: Convert Live USD/oz Gold Spot to Approx. Indian INR (per 10g)</div>
+        <div class="input-grid-3">
+          <div class="field">
+            <label for="spotUsd">Live Gold Spot (USD / Troy oz)</label>
+            <input type="number" id="spotUsd" value="2700" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="usdInr">Live USD to INR Rate (₹)</label>
+            <input type="number" id="usdInr" value="85.5" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="dutyPremium">Import Duty &amp; Local Premium (%)</label>
+            <input type="number" id="dutyPremium" value="6" min="0" max="50" step="0.1">
+          </div>
+        </div>
+        <div class="est-strip">
+          <div class="est-nums" id="spotEstOutput">
+            Est. 24K (10g): <strong>₹0</strong> &bull; Est. 22K (10g): <strong>₹0</strong>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="mini-btn" id="apply22kBtn">Use 22K Rate Below</button>
+            <button type="button" class="mini-btn" id="apply24kBtn" style="background:#475569;">Use 24K Rate Below</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jewellery Presets -->
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Jewellery Presets</label>
+      </div>
+      <div class="preset-group" id="metalPresets">
+        <button type="button" class="preset-btn active" data-rate="73000" data-runit="10" data-weight="10" data-wunit="gram" data-making="12" data-mtype="percent" data-gst="3">22K Gold Jewellery (10g + 12% Making)</button>
+        <button type="button" class="preset-btn" data-rate="79500" data-runit="10" data-weight="10" data-wunit="gram" data-making="2" data-mtype="percent" data-gst="3">24K Gold Coin / Bar (10g)</button>
+        <button type="button" class="preset-btn" data-rate="60000" data-runit="10" data-weight="5" data-wunit="gram" data-making="14" data-mtype="percent" data-gst="3">18K Gold Ring (5g)</button>
+        <button type="button" class="preset-btn" data-rate="95000" data-runit="1000" data-weight="100" data-wunit="gram" data-making="10" data-mtype="percent" data-gst="3">Silver Item (100g • ₹/kg rate)</button>
+      </div>
+
+      <div class="group-card">
+        <div class="group-heading">Jewellery Bill Inputs</div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="metalRate">Today's Showroom Metal Rate (₹)</label>
+            <div class="inline-group">
+              <input type="number" id="metalRate" value="73000" min="0" step="any">
+              <select id="rateUnit">
+                <option value="10" selected>per 10g</option>
+                <option value="1">per 1g</option>
+                <option value="1000">per 1 kg</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="metalWeight">Net Metal Weight</label>
+            <div class="inline-group">
+              <input type="number" id="metalWeight" value="10" min="0" step="any">
+              <select id="weightUnit">
+                <option value="gram" selected>Grams (g)</option>
+                <option value="tola">Tola (11.664g)</option>
+                <option value="kg">Kilogram (kg)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="makingVal">Making / Wastage Charge</label>
+            <div class="inline-group">
+              <input type="number" id="makingVal" value="12" min="0" step="any">
+              <select id="makingType">
+                <option value="percent" selected>% of Metal</option>
+                <option value="pergram">₹ per Gram</option>
+                <option value="flat">₹ Flat Total</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="otherCharges">Stone / Hallmark / Other Charges (₹)</label>
+            <input type="number" id="otherCharges" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="jewelGst">GST Rate (%)</label>
+            <input type="number" id="jewelGst" value="3" min="0" max="50" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div id="jewelError" class="error-msg"></div>
+
+      <div id="jewelResultWrap">
+        <div class="highlight-banner">
+          <div class="highlight-label">Estimated Final Jewellery Bill (Incl. GST)</div>
+          <div class="highlight-value" id="finalBillVal">₹0</div>
+          <div class="highlight-sub" id="finalBillSub">Effective Price per Gram: ₹0</div>
+        </div>
+
+        <div class="result-grid" id="jewelResultGrid"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBillBtn">Copy Bill Estimate</button>
+        <button type="button" class="btn btn-secondary" id="resetBillBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How Live Market &amp; Indian Gold Rates Work</h2>
+      <ul>
+        <li><strong>Live Charts &amp; Watchlist:</strong> All live charts, BSE stock quotes, Crypto pairs (BTC, ETH, SOL), and international Gold/Silver spot quotes are powered directly by embedded TradingView market widgets in real time (or near-real-time depending on exchange rules).</li>
+        <li><strong>Why Showroom Gold Rates Differ from Spot Prices:</strong> International Gold and Silver trade in <strong>USD per Troy Ounce</strong> (1 Troy Ounce = 31.1035 grams). Indian showroom prices (such as Bhubaneswar, Cuttack, Mumbai, or Delhi jewellers) add USD-to-INR conversion, customs/import duties, local bullion association margins, making charges, and <strong>3% GST</strong>.</li>
+        <li><strong>Hallmark Purity Check:</strong> Standard gold purities in India are <strong>24K (999)</strong> for coins/bars, <strong>22K (916)</strong> for traditional jewellery, and <strong>18K (750)</strong> for studded/diamond jewellery.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Market &amp; Financial Disclaimer:</strong> Live market quotes, charts, and gold/silver calculations on DailyFixBox are provided strictly for informational and educational purposes only—not as financial, trading, or investment advice. Market feeds may occasionally experience exchange delays. Always verify exact live rates with your broker or local jeweller before trading or purchasing.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Can I search for other Indian stocks or cryptocurrencies on the chart?</summary>
+        <p>Yes. Click the symbol search box in the top-left corner of the interactive chart above and type any BSE stock, Crypto ticker, Forex pair, or Commodity symbol to inspect its chart.</p>
+      </details>
+      <details>
+        <summary>How many grams are in 1 Indian Tola of Gold?</summary>
+        <p>Traditionally, <strong>1 Tola equals 11.6638 grams</strong> (commonly rounded to 11.664 g), though many modern jewellers quote daily retail prices per <strong>10 grams</strong>. This calculator supports both Grams and Tola.</p>
+      </details>
+      <details>
+        <summary>How is GST applied on gold jewellery in India?</summary>
+        <p>In India, gold and silver jewellery generally attracts <strong>3% GST</strong> on the combined value of the metal and making charges when billed together as finished jewellery.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== 1. INTERACTIVE TRADINGVIEW CHART ====================
+    const chartMount = document.getElementById("chartMount");
+    const symbolButtons = document.querySelectorAll("#chartSymbols .symbol-btn");
+
+    function loadChart(symbol) {
+      chartMount.innerHTML = "";
+      const container = document.createElement("div");
+      container.className = "tradingview-widget-container";
+      container.style.height = "100%";
+      container.style.width = "100%";
+
+      const widgetDiv = document.createElement("div");
+      widgetDiv.className = "tradingview-widget-container__widget";
+      widgetDiv.style.height = "100%";
+      widgetDiv.style.width = "100%";
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+      script.async = true;
+      script.textContent = JSON.stringify({
+        autosize: true,
+        symbol: symbol,
+        interval: "60",
+        timezone: "Asia/Kolkata",
+        theme: "light",
+        style: "1",
+        locale: "en",
+        allow_symbol_change: true,
+        calendar: false,
+        support_host: "https://www.tradingview.com"
+      });
+
+      container.appendChild(widgetDiv);
+      container.appendChild(script);
+      chartMount.appendChild(container);
+    }
+
+    symbolButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        symbolButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        loadChart(btn.dataset.symbol);
+      });
+    });
+
+    loadChart("TVC:GOLD");
+
+    // ==================== 2. USD/OZ TO INDIAN INR/10G ESTIMATOR ====================
+    const spotUsd = document.getElementById("spotUsd");
+    const usdInr = document.getElementById("usdInr");
+    const dutyPremium = document.getElementById("dutyPremium");
+    const spotEstOutput = document.getElementById("spotEstOutput");
+    const apply22kBtn = document.getElementById("apply22kBtn");
+    const apply24kBtn = document.getElementById("apply24kBtn");
+
+    let latestEst24k = 0;
+    let latestEst22k = 0;
+
+    function formatINR(num, decimals = 0) {
+      if (!isFinite(num)) return "₹0";
+      return "₹" + num.toLocaleString("en-IN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function updateSpotEstimate() {
+      const usd = parseFloat(spotUsd.value) || 0;
+      const fx = parseFloat(usdInr.value) || 0;
+      const prem = parseFloat(dutyPremium.value) || 0;
+
+      // 1 Troy Ounce = 31.1035 grams
+      const base10g = (usd / 31.1035) * 10 * fx;
+      latestEst24k = Math.round(base10g * (1 + prem / 100));
+      latestEst22k = Math.round(latestEst24k * (22 / 24));
+
+      spotEstOutput.innerHTML =
+        `Est. 24K (10g): <strong>${formatINR(latestEst24k)}</strong> &bull; Est. 22K (10g): <strong>${formatINR(latestEst22k)}</strong>`;
+    }
+
+    [spotUsd, usdInr, dutyPremium].forEach(el => el.addEventListener("input", updateSpotEstimate));
+
+    // ==================== 3. INDIAN GOLD & SILVER JEWELLERY CALCULATOR ====================
+    const metalPresets = document.querySelectorAll("#metalPresets .preset-btn");
+    const metalRate = document.getElementById("metalRate");
+    const rateUnit = document.getElementById("rateUnit");
+    const metalWeight = document.getElementById("metalWeight");
+    const weightUnit = document.getElementById("weightUnit");
+    const makingVal = document.getElementById("makingVal");
+    const makingType = document.getElementById("makingType");
+    const otherCharges = document.getElementById("otherCharges");
+    const jewelGst = document.getElementById("jewelGst");
+
+    const jewelError = document.getElementById("jewelError");
+    const jewelResultWrap = document.getElementById("jewelResultWrap");
+    const finalBillVal = document.getElementById("finalBillVal");
+    const finalBillSub = document.getElementById("finalBillSub");
+    const jewelResultGrid = document.getElementById("jewelResultGrid");
+    const copyBillBtn = document.getElementById("copyBillBtn");
+    const resetBillBtn = document.getElementById("resetBillBtn");
+
+    function calculateJewellery() {
+      const rate = parseFloat(metalRate.value);
+      const rUnit = parseFloat(rateUnit.value);
+      const weight = parseFloat(metalWeight.value);
+      const wUnit = weightUnit.value;
+      const mVal = parseFloat(makingVal.value) || 0;
+      const mType = makingType.value;
+      const other = parseFloat(otherCharges.value) || 0;
+      const gstPct = parseFloat(jewelGst.value);
+
+      if (
+        isNaN(rate) || rate < 0 ||
+        isNaN(weight) || weight <= 0 ||
+        mVal < 0 || other < 0 ||
+        isNaN(gstPct) || gstPct < 0
+      ) {
+        jewelError.textContent = "Please enter valid positive numbers for metal rate, weight, charges, and GST.";
+        jewelError.style.display = "block";
+        jewelResultWrap.style.display = "none";
+        return;
+      }
+
+      jewelError.style.display = "none";
+      jewelResultWrap.style.display = "block";
+
+      let grams = weight;
+      if (wUnit === "tola") grams = weight * 11.6638;
+      else if (wUnit === "kg") grams = weight * 1000;
+
+      const ratePerGram = rate / rUnit;
+      const metalValue = grams * ratePerGram;
+
+      let makingAmt = 0;
+      if (mType === "percent") makingAmt = metalValue * (mVal / 100);
+      else if (mType === "pergram") makingAmt = grams * mVal;
+      else makingAmt = mVal;
+
+      const subTotal = metalValue + makingAmt + other;
+      const gstAmt = subTotal * (gstPct / 100);
+      const finalTotal = subTotal + gstAmt;
+      const effPerGram = finalTotal / grams;
+
+      finalBillVal.textContent = formatINR(Math.round(finalTotal));
+      finalBillSub.textContent = `Weight: ${grams.toFixed(2)} g • Effective Cost: ${formatINR(Math.round(effPerGram))}/gram`;
+
+      const items = [
+        { label: "Metal Rate (per Gram)", value: formatINR(ratePerGram, 2) },
+        { label: `Pure Metal Cost (${grams.toFixed(2)} g)`, value: formatINR(Math.round(metalValue)) },
+        { label: "Making / Wastage Charges", value: formatINR(Math.round(makingAmt)) },
+        { label: "Stone / Hallmark / Other", value: formatINR(Math.round(other)) },
+        { label: `GST (${gstPct}%)`, value: formatINR(Math.round(gstAmt)) },
+        { label: "Total Payable Amount", value: formatINR(Math.round(finalTotal)) }
+      ];
+
+      jewelResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    apply22kBtn.addEventListener("click", () => {
+      if (latestEst22k > 0) {
+        metalRate.value = latestEst22k;
+        rateUnit.value = "10";
+        metalPresets.forEach(b => b.classList.remove("active"));
+        calculateJewellery();
+      }
+    });
+
+    apply24kBtn.addEventListener("click", () => {
+      if (latestEst24k > 0) {
+        metalRate.value = latestEst24k;
+        rateUnit.value = "10";
+        metalPresets.forEach(b => b.classList.remove("active"));
+        calculateJewellery();
+      }
+    });
+
+    metalPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        metalPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        metalRate.value = btn.dataset.rate;
+        rateUnit.value = btn.dataset.runit;
+        metalWeight.value = btn.dataset.weight;
+        weightUnit.value = btn.dataset.wunit;
+        makingVal.value = btn.dataset.making;
+        makingType.value = btn.dataset.mtype;
+        jewelGst.value = btn.dataset.gst;
+        otherCharges.value = "0";
+        calculateJewellery();
+      });
+    });
+
+    [metalRate, rateUnit, metalWeight, weightUnit, makingVal, makingType, otherCharges, jewelGst].forEach(el => {
+      el.addEventListener("input", () => {
+        metalPresets.forEach(b => b.classList.remove("active"));
+        calculateJewellery();
+      });
+    });
+
+    copyBillBtn.addEventListener("click", () => {
+      const lines = ["DailyFixBox Gold & Silver Bill Estimate:"];
+      jewelResultGrid.querySelectorAll(".result-item").forEach(item => {
+        lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBillBtn.textContent = "Copied!";
+        setTimeout(() => (copyBillBtn.textContent = "Copy Bill Estimate"), 1800);
+      });
+    });
+
+    resetBillBtn.addEventListener("click", () => {
+      metalPresets[0].click();
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    updateSpotEstimate();
+    calculateJewellery();
+  </script>
+
+</body>
+</html>

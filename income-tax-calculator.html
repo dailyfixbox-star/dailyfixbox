@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Income Tax Calculator India (Old vs. New Regime • FY 2026-27) | DailyFixBox</title>
+  <meta name="description" content="Free Indian Income Tax Calculator for Tax Year 2026-27 &amp; FY 2025-26. Compare New Tax Regime (₹12 Lakh rebate &amp; ₹75,000 standard deduction) vs. Old Regime with 80C, 80D, HRA, NPS, and slab breakdown.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .group-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .group-tag.both {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .group-tag.old-only {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .verdict-banner {
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin: 18px 0 16px;
+    }
+
+    .verdict-banner.old-win {
+      background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 100%);
+      border-color: #fcd34d;
+    }
+
+    .verdict-banner.tie-win {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .verdict-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .verdict-banner.old-win .verdict-pill {
+      background: #d97706;
+    }
+
+    .verdict-banner.tie-win .verdict-pill {
+      background: #475569;
+    }
+
+    .verdict-title {
+      font-size: clamp(1.35rem, 3.4vw, 1.95rem);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .verdict-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .regime-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .regime-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .regime-card.winner {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.1);
+    }
+
+    .regime-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .win-badge {
+      font-size: 0.7rem;
+      background: #16a34a;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .regime-tax {
+      font-size: clamp(1.45rem, 3.2vw, 1.9rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .regime-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .compare-table th:first-child,
+    .compare-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .compare-table thead th {
+      background: var(--bg);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table tr.total-row td {
+      background: #eff6ff;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--primary-dark);
+    }
+
+    .compare-table tr.sub-row td {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .slab-details {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .slab-details summary {
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .slab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .slab-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .slab-mini-table th,
+    .slab-mini-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .slab-mini-table th:first-child,
+    .slab-mini-table td:first-child {
+      text-align: left;
+    }
+
+    .slab-mini-table th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .input-grid-2,
+      .input-grid-3,
+      .regime-cards,
+      .slab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      header, footer, .breadcrumb, .hero, .preset-group, .actions, .info-section {
+        display: none !important;
+      }
+      .tool-box {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Income Tax Calculator (Old vs. New Regime)
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Income Tax Calculator (Old vs. New Regime)</h1>
+      <p style="margin-bottom:0;">Compare your Indian income tax liability under the New Tax Regime (₹12 Lakh rebate &amp; ₹75,000 standard deduction) vs. the Old Tax Regime with 80C, 80D, HRA, and Home Loan deductions.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Annual Salary Examples</label>
+      </div>
+      <div class="preset-group" id="taxPresets">
+        <button type="button" class="preset-btn" data-sal="800000" data-80c="100000" data-80d="15000" data-hra="0" data-hl="0">₹8 Lakh Salary</button>
+        <button type="button" class="preset-btn active" data-sal="1275000" data-80c="150000" data-80d="25000" data-hra="120000" data-hl="0">₹12.75 Lakh (Zero Tax Check)</button>
+        <button type="button" class="preset-btn" data-sal="1500000" data-80c="150000" data-80d="25000" data-hra="180000" data-hl="150000">₹15 Lakh + Deductions</button>
+        <button type="button" class="preset-btn" data-sal="2400000" data-80c="150000" data-80d="50000" data-hra="240000" data-hl="200000">₹24 Lakh + Full Deductions</button>
+        <button type="button" class="preset-btn" data-sal="3500000" data-80c="150000" data-80d="50000" data-hra="300000" data-hl="200000">₹35 Lakh Senior Earner</button>
+      </div>
+
+      <!-- 1. TAXPAYER PROFILE & INCOME -->
+      <div class="group-card">
+        <div class="group-heading">
+          <span>1. Taxpayer Profile &amp; Annual Income</span>
+          <span class="group-tag">Tax Year 2026-27 / FY 2025-26</span>
+        </div>
+        <div class="input-grid-3">
+          <div class="field">
+            <label for="taxYear">Tax / Financial Year</label>
+            <select id="taxYear">
+              <option value="2026-27" selected>Tax Year 2026-27 (FY 2026-27)</option>
+              <option value="2025-26">FY 2025-26 (AY 2026-27)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="empType">Income Category</label>
+            <select id="empType">
+              <option value="salaried" selected>Salaried / Pensioner</option>
+              <option value="nonsalaried">Self-Employed / Business</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ageGroup">Age Group</label>
+            <select id="ageGroup">
+              <option value="below60" selected>Below 60 Years</option>
+              <option value="senior">60 to 79 Years (Senior Citizen)</option>
+              <option value="supersenior">80+ Years (Super Senior)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="resStatus">Residential Status</label>
+            <select id="resStatus">
+              <option value="resident" selected>Resident Individual</option>
+              <option value="nri">NRI (No Rebate)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="grossSalary">Gross Annual Salary / Business Income (₹)</label>
+            <input type="number" id="grossSalary" value="1275000" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="otherIncome">Other Slab Income — FD/Savings Interest, Rent (₹)</label>
+            <input type="number" id="otherIncome" value="0" min="0" step="1000">
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DEDUCTIONS ALLOWED IN BOTH REGIMES -->
+      <div class="group-card">
+        <div class="group-heading">
+          <span>2. Employer NPS Deduction</span>
+          <span class="group-tag both">Allowed in Both New &amp; Old Regimes</span>
+        </div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="empNpsNew">Employer Contribution to NPS — 80CCD(2) (₹)</label>
+            <input type="number" id="empNpsNew" value="0" min="0" step="1000">
+            <span class="hint-small">Up to 14% of Basic+DA under New Regime (14% Govt / 10% Private in Old Regime)</span>
+          </div>
+          <div class="field">
+            <label for="stdDedDisplay">Auto Standard Deduction Applied</label>
+            <input type="text" id="stdDedDisplay" value="New: ₹75,000 | Old: ₹50,000" readonly style="background:#f1f5f9; color:var(--muted); font-weight:600;">
+            <span class="hint-small">Automatically applied for Salaried / Pensioners</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. OLD REGIME DEDUCTIONS -->
+      <div class="group-card">
+        <div class="group-heading">
+          <span>3. Exemptions &amp; Deductions</span>
+          <span class="group-tag old-only">Old Tax Regime Only</span>
+        </div>
+        <div class="input-grid-3">
+          <div class="field">
+            <label for="ded80c">Section 80C — PF, PPF, LIC, ELSS, Tuition (₹)</label>
+            <input type="number" id="ded80c" value="150000" min="0" step="1000">
+            <span class="hint-small">Auto-capped at ₹1,50,000</span>
+          </div>
+          <div class="field">
+            <label for="ded80d">Section 80D — Health Insurance (₹)</label>
+            <input type="number" id="ded80d" value="25000" min="0" step="1000">
+            <span class="hint-small">Self/family + parents (up to ₹25k–₹1L)</span>
+          </div>
+          <div class="field">
+            <label for="dedHra">HRA &amp; LTA Exemption (₹)</label>
+            <input type="number" id="dedHra" value="120000" min="0" step="1000">
+            <span class="hint-small">Exempt House Rent &amp; Leave Travel Allowance</span>
+          </div>
+          <div class="field">
+            <label for="dedHomeLoan">Home Loan Interest — Sec 24(b) (₹)</label>
+            <input type="number" id="dedHomeLoan" value="0" min="0" step="1000">
+            <span class="hint-small">Self-occupied capped at ₹2,00,000</span>
+          </div>
+          <div class="field">
+            <label for="dedNps1b">Self NPS — Sec 80CCD(1B) (₹)</label>
+            <input type="number" id="dedNps1b" value="0" min="0" step="1000">
+            <span class="hint-small">Auto-capped at ₹50,000</span>
+          </div>
+          <div class="field">
+            <label for="dedOther">Prof. Tax, 80TTA/80TTB, 80E, 80G (₹)</label>
+            <input type="number" id="dedOther" value="0" min="0" step="500">
+            <span class="hint-small">Savings interest, education loan, donations</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="errBox" class="error-msg"></div>
+
+      <!-- RESULTS -->
+      <div id="resultsWrap">
+        <div class="verdict-banner" id="verdictBanner">
+          <span class="verdict-pill" id="verdictPill">Recommended Regime</span>
+          <div class="verdict-title" id="verdictTitle">New Tax Regime saves ₹0</div>
+          <div class="verdict-sub" id="verdictSub">Compare full breakdown below</div>
+        </div>
+
+        <div class="regime-cards">
+          <div class="regime-card" id="newCard">
+            <div class="regime-name">
+              <span>New Tax Regime (Default)</span>
+              <span class="win-badge" id="newWinBadge" style="display:none;">Better Choice</span>
+            </div>
+            <div class="regime-tax" id="newTaxBig">₹0</div>
+            <div class="regime-meta" id="newTaxMeta">Monthly TDS: ₹0 &bull; Effective Rate: 0%</div>
+          </div>
+
+          <div class="regime-card" id="oldCard">
+            <div class="regime-name">
+              <span>Old Tax Regime</span>
+              <span class="win-badge" id="oldWinBadge" style="display:none;">Better Choice</span>
+            </div>
+            <div class="regime-tax" id="oldTaxBig">₹0</div>
+            <div class="regime-meta" id="oldTaxMeta">Monthly TDS: ₹0 &bull; Effective Rate: 0%</div>
+          </div>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Tax Component</th>
+                <th>New Tax Regime</th>
+                <th>Old Tax Regime</th>
+              </tr>
+            </thead>
+            <tbody id="compareTbody"></tbody>
+          </table>
+        </div>
+
+        <details class="slab-details">
+          <summary>View Slab-by-Slab Tax Calculation Breakdown (New vs. Old)</summary>
+          <div class="slab-grid">
+            <div>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">New Regime Slabs</div>
+              <table class="slab-mini-table">
+                <thead><tr><th>Income Slab</th><th>Rate</th><th>Tax</th></tr></thead>
+                <tbody id="newSlabBody"></tbody>
+              </table>
+            </div>
+            <div>
+              <div style="font-size:0.82rem; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">Old Regime Slabs</div>
+              <table class="slab-mini-table">
+                <thead><tr><th>Income Slab</th><th>Rate</th><th>Tax</th></tr></thead>
+                <tbody id="oldSlabBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Comparison Summary</button>
+        <button type="button" class="btn btn-secondary" id="printBtn">Print / Save PDF</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Income Tax Slabs Explained (Tax Year 2026-27 &amp; FY 2025-26)</h2>
+      <ul>
+        <li><strong>New Tax Regime (Default):</strong> Applies uniformly to all age groups—0% up to ₹4 Lakh, 5% (₹4–8L), 10% (₹8–12L), 15% (₹12–16L), 20% (₹16–20L), 25% (₹20–24L), and 30% above ₹24 Lakh. Resident individuals with slab-rate taxable income up to <strong>₹12 Lakh</strong> receive a tax rebate up to <strong>₹60,000</strong>, resulting in zero tax. Combined with the <strong>₹75,000 Standard Deduction</strong>, salaried residents earning up to <strong>₹12.75 Lakh</strong> generally pay zero slab tax.</li>
+        <li><strong>Marginal Relief Above ₹12 Lakh:</strong> If a resident's taxable income under the New Regime slightly exceeds ₹12 Lakh (for example, ₹12,10,000), marginal relief ensures your tax before cess does not exceed the extra income above ₹12 Lakh (capped at ₹10,000 + 4% cess instead of full slab tax).</li>
+        <li><strong>Old Tax Regime:</strong> Offers 0% up to ₹2.5L (₹3L for ages 60–79, ₹5L for 80+), 5% up to ₹5L, 20% (₹5–10L), and 30% above ₹10L, with a ₹50,000 standard deduction for salaried employees and rebate up to ₹12,500 if taxable income is ₹5 Lakh or below. The Old Regime typically becomes beneficial only when your combined HRA, 80C, 80D, NPS, and Home Loan deductions are substantial.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Tax Disclaimer:</strong> This calculator estimates slab-rate income tax (salary, pension, business/professional income, and interest) as per Tax Year 2026-27 / FY 2025-26 rules. Special-rate incomes (such as short-term or long-term capital gains from shares/mutual funds, lottery winnings, or crypto VDA income) follow separate tax rules and are not eligible for slab rebate. Always verify final ITR filing figures with a qualified Chartered Accountant or the official Income Tax e-Filing portal.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is the New Tax Regime always better below ₹12.75 Lakh salary?</summary>
+        <p>For almost all salaried resident individuals earning up to ₹12.75 Lakh (pure slab-rate income), the New Tax Regime results in <strong>₹0 tax</strong> without needing any 80C investments or HRA proofs.</p>
+      </details>
+      <details>
+        <summary>What is the difference between FY 2025-26 and Tax Year 2026-27?</summary>
+        <p>Under the Income-tax Act, 2025 (effective 1 April 2026), the term "Tax Year" replaces Previous Year / Assessment Year. The personal income tax slabs, ₹75,000 standard deduction, and ₹12 Lakh rebate threshold in the New Regime remain identical across both FY 2025-26 and Tax Year 2026-27.</p>
+      </details>
+      <details>
+        <summary>Is my salary or tax information saved anywhere?</summary>
+        <p>No. Every calculation happens locally inside your web browser—nothing is sent to or stored on any server.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const taxPresets = document.querySelectorAll("#taxPresets .preset-btn");
+    const taxYear = document.getElementById("taxYear");
+    const empType = document.getElementById("empType");
+    const ageGroup = document.getElementById("ageGroup");
+    const resStatus = document.getElementById("resStatus");
+    const grossSalary = document.getElementById("grossSalary");
+    const otherIncome = document.getElementById("otherIncome");
+    const empNpsNew = document.getElementById("empNpsNew");
+    const stdDedDisplay = document.getElementById("stdDedDisplay");
+
+    const ded80c = document.getElementById("ded80c");
+    const ded80d = document.getElementById("ded80d");
+    const dedHra = document.getElementById("dedHra");
+    const dedHomeLoan = document.getElementById("dedHomeLoan");
+    const dedNps1b = document.getElementById("dedNps1b");
+    const dedOther = document.getElementById("dedOther");
+
+    const errBox = document.getElementById("errBox");
+    const resultsWrap = document.getElementById("resultsWrap");
+    const verdictBanner = document.getElementById("verdictBanner");
+    const verdictPill = document.getElementById("verdictPill");
+    const verdictTitle = document.getElementById("verdictTitle");
+    const verdictSub = document.getElementById("verdictSub");
+
+    const newCard = document.getElementById("newCard");
+    const oldCard = document.getElementById("oldCard");
+    const newWinBadge = document.getElementById("newWinBadge");
+    const oldWinBadge = document.getElementById("oldWinBadge");
+    const newTaxBig = document.getElementById("newTaxBig");
+    const oldTaxBig = document.getElementById("oldTaxBig");
+    const newTaxMeta = document.getElementById("newTaxMeta");
+    const oldTaxMeta = document.getElementById("oldTaxMeta");
+
+    const compareTbody = document.getElementById("compareTbody");
+    const newSlabBody = document.getElementById("newSlabBody");
+    const oldSlabBody = document.getElementById("oldSlabBody");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatINR(num) {
+      if (!isFinite(num)) return "₹0";
+      const rounded = Math.round(num);
+      const sign = rounded < 0 ? "-" : "";
+      return `${sign}₹${Math.abs(rounded).toLocaleString("en-IN")}`;
+    }
+
+    function computeSlabTax(income, slabs) {
+      let total = 0;
+      const rows = [];
+      for (const s of slabs) {
+        const taxableInSlab = Math.max(0, Math.min(income, s.max) - s.min);
+        const tax = taxableInSlab * s.rate;
+        total += tax;
+        rows.push({
+          label: s.label,
+          ratePct: `${Math.round(s.rate * 100)}%`,
+          tax
+        });
+      }
+      return { total, rows };
+    }
+
+    function getNewSlabs() {
+      return [
+        { min: 0, max: 400000, rate: 0, label: "Up to ₹4 Lakh" },
+        { min: 400000, max: 800000, rate: 0.05, label: "₹4L – ₹8L" },
+        { min: 800000, max: 1200000, rate: 0.10, label: "₹8L – ₹12L" },
+        { min: 1200000, max: 1600000, rate: 0.15, label: "₹12L – ₹16L" },
+        { min: 1600000, max: 2000000, rate: 0.20, label: "₹16L – ₹20L" },
+        { min: 2000000, max: 2400000, rate: 0.25, label: "₹20L – ₹24L" },
+        { min: 2400000, max: Infinity, rate: 0.30, label: "Above ₹24 Lakh" }
+      ];
+    }
+
+    function getOldSlabs(age, isResident) {
+      // Senior / Super Senior exemption slabs apply only to Resident individuals
+      const effectiveAge = isResident ? age : "below60";
+      if (effectiveAge === "supersenior") {
+        return [
+          { min: 0, max: 500000, rate: 0, label: "Up to ₹5 Lakh" },
+          { min: 500000, max: 1000000, rate: 0.20, label: "₹5L – ₹10L" },
+          { min: 1000000, max: Infinity, rate: 0.30, label: "Above ₹10 Lakh" }
+        ];
+      }
+      if (effectiveAge === "senior") {
+        return [
+          { min: 0, max: 300000, rate: 0, label: "Up to ₹3 Lakh" },
+          { min: 300000, max: 500000, rate: 0.05, label: "₹3L – ₹5L" },
+          { min: 500000, max: 1000000, rate: 0.20, label: "₹5L – ₹10L" },
+          { min: 1000000, max: Infinity, rate: 0.30, label: "Above ₹10 Lakh" }
+        ];
+      }
+      return [
+        { min: 0, max: 250000, rate: 0, label: "Up to ₹2.5 Lakh" },
+        { min: 250000, max: 500000, rate: 0.05, label: "₹2.5L – ₹5L" },
+        { min: 500000, max: 1000000, rate: 0.20, label: "₹5L – ₹10L" },
+        { min: 1000000, max: Infinity, rate: 0.30, label: "Above ₹10 Lakh" }
+      ];
+    }
+
+    function computeSurchargeWithRelief(taxableIncome, taxAfterRebate, slabs, isNewRegime) {
+      if (taxableIncome <= 5000000 || taxAfterRebate <= 0) {
+        return { surcharge: 0, rate: 0 };
+      }
+
+      const tiers = isNewRegime
+        ? [
+            { limit: 5000000, rate: 0.10, prevRate: 0 },
+            { limit: 10000000, rate: 0.15, prevRate: 0.10 },
+            { limit: 20000000, rate: 0.25, prevRate: 0.15 }
+          ]
+        : [
+            { limit: 5000000, rate: 0.10, prevRate: 0 },
+            { limit: 10000000, rate: 0.15, prevRate: 0.10 },
+            { limit: 20000000, rate: 0.25, prevRate: 0.15 },
+            { limit: 50000000, rate: 0.37, prevRate: 0.25 }
+          ];
+
+      let activeTier = tiers[0];
+      for (const t of tiers) {
+        if (taxableIncome > t.limit) activeTier = t;
+      }
+
+      let rawTaxPlusSurcharge = taxAfterRebate * (1 + activeTier.rate);
+      const baseTaxAtLimit = computeSlabTax(activeTier.limit, slabs).total;
+      const maxAllowed = baseTaxAtLimit * (1 + activeTier.prevRate) + (taxableIncome - activeTier.limit);
+
+      const finalTaxPlusSurcharge = Math.min(rawTaxPlusSurcharge, maxAllowed);
+      const surcharge = Math.max(0, finalTaxPlusSurcharge - taxAfterRebate);
+      return { surcharge, rate: activeTier.rate };
+    }
+
+    function calculateRegime(params, isNewRegime) {
+      const { grossTotal, stdDed, otherDed, isResident, age } = params;
+      const totalDed = Math.min(grossTotal, stdDed + otherDed);
+      const taxableIncome = Math.max(0, grossTotal - totalDed);
+
+      const slabs = isNewRegime ? getNewSlabs() : getOldSlabs(age, isResident);
+      const slabRes = computeSlabTax(taxableIncome, slabs);
+      const baseTax = slabRes.total;
+
+      let rebate = 0;
+      let marginalRelief = 0;
+      let taxAfterRebate = baseTax;
+
+      if (isResident) {
+        if (isNewRegime) {
+          if (taxableIncome <= 1200000) {
+            rebate = Math.min(baseTax, 60000);
+            taxAfterRebate = Math.max(0, baseTax - rebate);
+          } else {
+            // Marginal relief on ₹12 Lakh rebate threshold
+            const excessOver12L = taxableIncome - 1200000;
+            if (baseTax > excessOver12L) {
+              marginalRelief = baseTax - excessOver12L;
+              taxAfterRebate = excessOver12L;
+            }
+          }
+        } else {
+          if (taxableIncome <= 500000) {
+            rebate = Math.min(baseTax, 12500);
+            taxAfterRebate = Math.max(0, baseTax - rebate);
+          }
+        }
+      }
+
+      const sur = computeSurchargeWithRelief(taxableIncome, taxAfterRebate, slabs, isNewRegime);
+      const taxPlusSurcharge = taxAfterRebate + sur.surcharge;
+      const cess = taxPlusSurcharge * 0.04;
+      const totalTax = taxPlusSurcharge + cess;
+      const effRate = grossTotal > 0 ? (totalTax / grossTotal) * 100 : 0;
+
+      return {
+        grossTotal,
+        stdDed,
+        otherDed,
+        totalDed,
+        taxableIncome,
+        baseTax,
+        rebate,
+        marginalRelief,
+        surcharge: sur.surcharge,
+        surchargeRate: sur.rate,
+        cess,
+        totalTax,
+        monthlyTds: totalTax / 12,
+        effRate,
+        slabRows: slabRes.rows
+      };
+    }
+
+    let lastSummary = null;
+
+    function calculateAll() {
+      const sal = parseFloat(grossSalary.value);
+      const othInc = parseFloat(otherIncome.value) || 0;
+      const empNps = parseFloat(empNpsNew.value) || 0;
+      const v80c = parseFloat(ded80c.value) || 0;
+      const v80d = parseFloat(ded80d.value) || 0;
+      const vHra = parseFloat(dedHra.value) || 0;
+      const vHl = parseFloat(dedHomeLoan.value) || 0;
+      const vNps1b = parseFloat(dedNps1b.value) || 0;
+      const vOther = parseFloat(dedOther.value) || 0;
+
+      const vals = [sal, othInc, empNps, v80c, v80d, vHra, vHl, vNps1b, vOther];
+      if (isNaN(sal) || vals.some(v => v < 0)) {
+        errBox.textContent = "Please enter valid non-negative numbers for income and deductions.";
+        errBox.style.display = "block";
+        resultsWrap.style.display = "none";
+        return;
+      }
+
+      errBox.style.display = "none";
+      resultsWrap.style.display = "block";
+
+      const isSalaried = empType.value === "salaried";
+      const isResident = resStatus.value === "resident";
+      const age = ageGroup.value;
+      const grossTotal = sal + othInc;
+
+      const stdNew = isSalaried ? Math.min(sal, 75000) : 0;
+      const stdOld = isSalaried ? Math.min(sal, 50000) : 0;
+      stdDedDisplay.value = isSalaried
+        ? "New: ₹75,000 | Old: ₹50,000"
+        : "₹0 (Not applicable for Non-Salaried)";
+
+      // Statutory caps for Old Regime inputs
+      const cap80c = Math.min(v80c, 150000);
+      const capHl = Math.min(vHl, 200000);
+      const capNps1b = Math.min(vNps1b, 50000);
+
+      const otherDedNew = empNps;
+      const otherDedOld = empNps + cap80c + v80d + vHra + capHl + capNps1b + vOther;
+
+      const newRes = calculateRegime({
+        grossTotal, stdDed: stdNew, otherDed: otherDedNew, isResident, age
+      }, true);
+
+      const oldRes = calculateRegime({
+        grossTotal, stdDed: stdOld, otherDed: otherDedOld, isResident, age
+      }, false);
+
+      lastSummary = { newRes, oldRes };
+
+      // Verdict banner
+      const newFinal = Math.round(newRes.totalTax);
+      const oldFinal = Math.round(oldRes.totalTax);
+      const diff = oldFinal - newFinal;
+
+      newCard.classList.remove("winner");
+      oldCard.classList.remove("winner");
+      newWinBadge.style.display = "none";
+      oldWinBadge.style.display = "none";
+
+      if (diff > 0) {
+        verdictBanner.className = "verdict-banner";
+        verdictPill.textContent = "Recommended: New Tax Regime";
+        verdictTitle.textContent = `New Tax Regime saves ${formatINR(diff)} / year`;
+        verdictSub.textContent = `That's ${formatINR(diff / 12)} extra take-home per month compared to the Old Regime.`;
+        newCard.classList.add("winner");
+        newWinBadge.style.display = "inline-block";
+      } else if (diff < 0) {
+        const saved = Math.abs(diff);
+        verdictBanner.className = "verdict-banner old-win";
+        verdictPill.textContent = "Recommended: Old Tax Regime";
+        verdictTitle.textContent = `Old Tax Regime saves ${formatINR(saved)} / year`;
+        verdictSub.textContent = `Your deductions save ${formatINR(saved / 12)}/month over the New Regime.`;
+        oldCard.classList.add("winner");
+        oldWinBadge.style.display = "inline-block";
+      } else {
+        verdictBanner.className = "verdict-banner tie-win";
+        verdictPill.textContent = "Equal Tax Liability";
+        verdictTitle.textContent = newFinal === 0 ? "Zero Income Tax in Both Regimes!" : `Same Tax (${formatINR(newFinal)}) in Both Regimes`;
+        verdictSub.textContent = "New Tax Regime is simpler since it requires no investment or HRA proof submissions.";
+      }
+
+      newTaxBig.textContent = formatINR(newFinal);
+      newTaxMeta.textContent = `Monthly TDS: ${formatINR(newRes.monthlyTds)} • Effective Tax Rate: ${newRes.effRate.toFixed(2)}%`;
+
+      oldTaxBig.textContent = formatINR(oldFinal);
+      oldTaxMeta.textContent = `Monthly TDS: ${formatINR(oldRes.monthlyTds)} • Effective Tax Rate: ${oldRes.effRate.toFixed(2)}%`;
+
+      const rebateNewTotal = newRes.rebate + newRes.marginalRelief;
+      const rebateNewLabel = newRes.marginalRelief > 0
+        ? `-${formatINR(rebateNewTotal)} (Marginal Relief)`
+        : (rebateNewTotal > 0 ? `-${formatINR(rebateNewTotal)}` : "₹0");
+
+      const rows = [
+        { label: "Gross Total Income", n: formatINR(newRes.grossTotal), o: formatINR(oldRes.grossTotal) },
+        { label: "Standard Deduction", n: `-${formatINR(newRes.stdDed)}`, o: `-${formatINR(oldRes.stdDed)}`, cls: "sub-row" },
+        { label: "Chapter VI-A &amp; Exemptions (80C/80D/HRA/NPS)", n: `-${formatINR(newRes.otherDed)}`, o: `-${formatINR(oldRes.otherDed)}`, cls: "sub-row" },
+        { label: "Net Taxable Income", n: formatINR(newRes.taxableIncome), o: formatINR(oldRes.taxableIncome) },
+        { label: "Income Tax as per Slabs", n: formatINR(newRes.baseTax), o: formatINR(oldRes.baseTax) },
+        { label: "Tax Rebate / Marginal Relief", n: rebateNewLabel, o: oldRes.rebate > 0 ? `-${formatINR(oldRes.rebate)}` : "₹0", cls: "sub-row" },
+        { label: "Surcharge (if Income &gt; ₹50L)", n: formatINR(newRes.surcharge), o: formatINR(oldRes.surcharge), cls: "sub-row" },
+        { label: "Health &amp; Education Cess (4%)", n: formatINR(newRes.cess), o: formatINR(oldRes.cess), cls: "sub-row" },
+        { label: "Total Annual Tax Payable", n: formatINR(newFinal), o: formatINR(oldFinal), cls: "total-row" },
+        { label: "Estimated Monthly Tax (TDS)", n: formatINR(newRes.monthlyTds), o: formatINR(oldRes.monthlyTds) }
+      ];
+
+      compareTbody.innerHTML = rows.map(r => `
+        <tr class="${r.cls || ""}">
+          <td>${r.label}</td>
+          <td>${r.n}</td>
+          <td>${r.o}</td>
+        </tr>
+      `).join("");
+
+      newSlabBody.innerHTML = newRes.slabRows.map(s => `
+        <tr><td>${s.label}</td><td>${s.ratePct}</td><td>${formatINR(s.tax)}</td></tr>
+      `).join("");
+
+      oldSlabBody.innerHTML = oldRes.slabRows.map(s => `
+        <tr><td>${s.label}</td><td>${s.ratePct}</td><td>${formatINR(s.tax)}</td></tr>
+      `).join("");
+    }
+
+    // Presets
+    taxPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        taxPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        empType.value = "salaried";
+        ageGroup.value = "below60";
+        resStatus.value = "resident";
+        grossSalary.value = btn.dataset.sal;
+        otherIncome.value = "0";
+        empNpsNew.value = "0";
+        ded80c.value = btn.dataset["80c"];
+        ded80d.value = btn.dataset["80d"];
+        dedHra.value = btn.dataset.hra;
+        dedHomeLoan.value = btn.dataset.hl;
+        dedNps1b.value = "0";
+        dedOther.value = "0";
+        calculateAll();
+      });
+    });
+
+    [taxYear, empType, ageGroup, resStatus, grossSalary, otherIncome, empNpsNew, ded80c, ded80d, dedHra, dedHomeLoan, dedNps1b, dedOther].forEach(el => {
+      el.addEventListener("input", () => {
+        taxPresets.forEach(b => b.classList.remove("active"));
+        calculateAll();
+      });
+    });
+
+    copyBtn.addEventListener("click", () => {
+      if (!lastSummary) return;
+      const { newRes, oldRes } = lastSummary;
+      const lines = [
+        `DailyFixBox Income Tax Comparison (${taxYear.value}):`,
+        `- Gross Total Income: ${formatINR(newRes.grossTotal)}`,
+        `- New Regime Taxable Income: ${formatINR(newRes.taxableIncome)} | Total Tax: ${formatINR(newRes.totalTax)} (${formatINR(newRes.monthlyTds)}/mo)`,
+        `- Old Regime Taxable Income: ${formatINR(oldRes.taxableIncome)} | Total Tax: ${formatINR(oldRes.totalTax)} (${formatINR(oldRes.monthlyTds)}/mo)`,
+        `- Recommendation: ${verdictTitle.textContent}`
+      ];
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Comparison Summary"), 1800);
+      });
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    resetBtn.addEventListener("click", () => {
+      taxPresets[1].click();
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    calculateAll();
+  </script>
+
+</body>
+</html>

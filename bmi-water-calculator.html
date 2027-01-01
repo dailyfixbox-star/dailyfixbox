@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI, Ideal Weight &amp; Daily Water Intake Calculator | DailyFixBox</title>
+  <meta name="description" content="Free BMI, Healthy Weight Range, and Daily Water Intake Calculator. Supports Feet/Inches &amp; cm, WHO Global &amp; Indian/Asian BMI standards, and hydration estimates in liters, glasses, and bottles.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .unit-toggle-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .ft-in-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* BMI Result Banner + Visual Gauge */
+    .bmi-banner {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .bmi-top-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .bmi-number {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .bmi-pill {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .cat-under { background: #dbeafe; color: #1d4ed8; }
+    .cat-normal { background: #dcfce7; color: #166534; }
+    .cat-over { background: #fef3c7; color: #92400e; }
+    .cat-obese { background: #fee2e2; color: #b91c1c; }
+
+    .bmi-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .gauge-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #3b82f6 0%,
+        #3b82f6 20%,
+        #22c55e 20%,
+        #22c55e 46%,
+        #f59e0b 46%,
+        #f59e0b 68%,
+        #ef4444 68%,
+        #ef4444 100%
+      );
+      margin-bottom: 8px;
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: -5px;
+      left: 35%;
+      width: 10px;
+      height: 24px;
+      border-radius: 5px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Hydration Highlight Card */
+    .water-card {
+      background: linear-gradient(135deg, #ecfeff 0%, #eff6ff 100%);
+      border: 1.5px solid #a5f3fc;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .water-main-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0e7490;
+      margin-bottom: 4px;
+    }
+
+    .water-liters {
+      font-size: clamp(1.55rem, 3.6vw, 2.15rem);
+      font-weight: 800;
+      color: #155e75;
+    }
+
+    .water-sub {
+      font-size: 0.88rem;
+      color: #164e63;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .water-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .water-stat-pill {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .water-stat-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .water-stat-lbl {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .ref-table th {
+      background: var(--bg);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .input-grid-2,
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .unit-toggle-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .seg-group {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; BMI, Ideal Weight &amp; Water Intake Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>BMI, Ideal Weight &amp; Water Intake Calculator</h1>
+      <p style="margin-bottom:0;">Check your Body Mass Index (WHO Global &amp; Indian/Asian cutoffs), find your healthy weight range, and estimate daily water intake in liters, glasses, and 1L bottles—100% private in your browser.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Sample Profiles</label>
+      </div>
+      <div class="preset-group" id="healthPresets">
+        <button type="button" class="preset-btn active" data-gen="male" data-cm="172" data-kg="68" data-ex="30" data-clim="warm">Adult Male (172 cm, 68 kg)</button>
+        <button type="button" class="preset-btn" data-gen="female" data-cm="160" data-kg="56" data-ex="30" data-clim="warm">Adult Female (160 cm, 56 kg)</button>
+        <button type="button" class="preset-btn" data-gen="male" data-cm="178" data-kg="82" data-ex="60" data-clim="hot">Active / Gym (178 cm, 82 kg, 60m)</button>
+        <button type="button" class="preset-btn" data-gen="female" data-cm="155" data-kg="45" data-ex="0" data-clim="moderate">Petite / Desk Job (155 cm, 45 kg)</button>
+      </div>
+
+      <!-- UNIT & STANDARD TOGGLES -->
+      <div class="unit-toggle-bar">
+        <div class="seg-group" role="group" aria-label="Measurement unit">
+          <button type="button" class="seg-btn active" id="unitMetricBtn">Metric (cm / kg)</button>
+          <button type="button" class="seg-btn" id="unitImpBtn">Feet-Inches / lbs</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="BMI standard">
+          <button type="button" class="seg-btn active" id="stdGlobalBtn">WHO Global BMI</button>
+          <button type="button" class="seg-btn" id="stdAsianBtn">Indian / Asian BMI</button>
+        </div>
+      </div>
+
+      <!-- BODY INPUTS -->
+      <div class="group-card">
+        <div class="group-heading">1. Body Measurements</div>
+        <div class="input-grid-3">
+          <div class="field">
+            <label for="genderSelect">Gender (for Ideal Weight Ref.)</label>
+            <select id="genderSelect">
+              <option value="male" selected>Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="field" id="heightCmWrap">
+            <label for="heightCm">Height (cm)</label>
+            <input type="number" id="heightCm" value="172" min="50" max="260" step="0.5">
+            <span class="hint-small" id="heightCmEquiv">Approx. 5 ft 7.7 in</span>
+          </div>
+
+          <div class="field hidden" id="heightFtWrap">
+            <label>Height (Feet &amp; Inches)</label>
+            <div class="ft-in-row">
+              <input type="number" id="heightFt" value="5" min="2" max="8" step="1" placeholder="ft" aria-label="Height in feet">
+              <input type="number" id="heightIn" value="8" min="0" max="11.9" step="0.5" placeholder="in" aria-label="Height in inches">
+            </div>
+            <span class="hint-small" id="heightFtEquiv">Approx. 172.7 cm</span>
+          </div>
+
+          <div class="field" id="weightKgWrap">
+            <label for="weightKg">Weight (kg)</label>
+            <input type="number" id="weightKg" value="68" min="15" max="350" step="0.5">
+          </div>
+
+          <div class="field hidden" id="weightLbsWrap">
+            <label for="weightLbs">Weight (lbs)</label>
+            <input type="number" id="weightLbs" value="150" min="33" max="770" step="0.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- HYDRATION INPUTS -->
+      <div class="group-card">
+        <div class="group-heading">2. Daily Activity &amp; Weather (For Water Intake Estimate)</div>
+        <div class="input-grid-2">
+          <div class="field">
+            <label for="exerciseMins">Daily Exercise / Physical Activity (Minutes)</label>
+            <input type="number" id="exerciseMins" value="30" min="0" max="360" step="5">
+            <span class="hint-small">Adds ~350 mL per 30 minutes of active sweat/workout</span>
+          </div>
+          <div class="field">
+            <label for="climateSelect">Local Climate / Weather</label>
+            <select id="climateSelect">
+              <option value="moderate">Cool / AC / Mild Weather (+0 mL)</option>
+              <option value="warm" selected>Warm Weather (+300 mL)</option>
+              <option value="hot">Hot &amp; Humid Summer / Outdoor (+550 mL)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="errBox" class="error-msg"></div>
+
+      <!-- RESULTS -->
+      <div id="resultsWrap">
+        <div class="bmi-banner">
+          <div class="bmi-top-row">
+            <span class="bmi-number" id="bmiValText">23.0</span>
+            <span class="bmi-pill cat-normal" id="bmiCatBadge">Normal Weight</span>
+          </div>
+          <div class="bmi-sub" id="bmiSummarySub">Your BMI is within the healthy range.</div>
+
+          <div class="gauge-wrap">
+            <div class="gauge-track" id="gaugeTrack">
+              <div class="gauge-marker" id="gaugeMarker"></div>
+            </div>
+            <div class="gauge-labels" id="gaugeLabels">
+              <span>Under (&lt;18.5)</span>
+              <span>Normal (18.5–24.9)</span>
+              <span>Over (25–29.9)</span>
+              <span>Obese (30+)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="water-card">
+          <div>
+            <div class="water-main-title">Estimated Daily Fluid / Water Target</div>
+            <div class="water-liters" id="waterLitersText">2.90 Liters / day</div>
+            <div class="water-sub" id="waterSubText">Base (2,244 mL) + Exercise (350 mL) + Climate (300 mL)</div>
+          </div>
+          <div class="water-pills">
+            <div class="water-stat-pill">
+              <div class="water-stat-num" id="waterGlassesVal">12</div>
+              <div class="water-stat-lbl">Glasses (250 mL)</div>
+            </div>
+            <div class="water-stat-pill">
+              <div class="water-stat-num" id="waterBottlesVal">2.9</div>
+              <div class="water-stat-lbl">1-Liter Bottles</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-grid" id="healthResultGrid"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Health Summary</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>WHO Global vs. Indian / Asian BMI Categories</h2>
+      <p>Body Mass Index is calculated as <strong>Weight (kg) &divide; [Height (m)]&sup2;</strong>. Because South Asian and Indian adults tend to carry higher body fat at lower BMI values, Indian health guidelines often use slightly stricter cutoffs alongside the standard WHO global scale:</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>BMI Category</th>
+            <th>WHO Global Cutoff</th>
+            <th>Indian / Asian Cutoff</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Underweight</strong></td>
+            <td>Below 18.5</td>
+            <td>Below 18.5</td>
+          </tr>
+          <tr>
+            <td><strong>Normal / Healthy Weight</strong></td>
+            <td>18.5 &ndash; 24.9</td>
+            <td>18.5 &ndash; 22.9</td>
+          </tr>
+          <tr>
+            <td><strong>Overweight</strong></td>
+            <td>25.0 &ndash; 29.9</td>
+            <td>23.0 &ndash; 24.9</td>
+          </tr>
+          <tr>
+            <td><strong>Obese</strong></td>
+            <td>30.0 and above</td>
+            <td>25.0 and above</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box">
+        <strong>Informational Health Disclaimer:</strong> BMI, ideal weight, and water intake estimates are general screening tools for adults (ages 18+)—not a medical diagnosis. BMI does not distinguish between muscle mass and body fat (muscular athletes may show a higher BMI), and daily fluid needs can vary based on diet, kidney or heart conditions, pregnancy, and medications. Consult a qualified doctor or dietitian for personalized medical advice.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>How is the Ideal Body Weight reference calculated?</summary>
+        <p>This tool displays both your <strong>Healthy BMI Weight Range</strong> (the practical range for your height) and a single-point reference estimate using the widely used <strong>Devine Formula</strong>, which factors in height and sex.</p>
+      </details>
+      <details>
+        <summary>Does daily water intake include tea, milk, or water-rich fruits?</summary>
+        <p>Generally yes—total daily fluid hydration includes plain water as well as soups, buttermilk, coconut water, fruits, and vegetables (roughly 20% of daily fluid typically comes from food), though plain water remains the best primary source.</p>
+      </details>
+      <details>
+        <summary>Is any of my health information stored?</summary>
+        <p>No. All calculations happen completely inside your web browser with zero server storage or tracking.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const healthPresets = document.querySelectorAll("#healthPresets .preset-btn");
+    const unitMetricBtn = document.getElementById("unitMetricBtn");
+    const unitImpBtn = document.getElementById("unitImpBtn");
+    const stdGlobalBtn = document.getElementById("stdGlobalBtn");
+    const stdAsianBtn = document.getElementById("stdAsianBtn");
+
+    const genderSelect = document.getElementById("genderSelect");
+    const heightCmWrap = document.getElementById("heightCmWrap");
+    const heightFtWrap = document.getElementById("heightFtWrap");
+    const weightKgWrap = document.getElementById("weightKgWrap");
+    const weightLbsWrap = document.getElementById("weightLbsWrap");
+
+    const heightCm = document.getElementById("heightCm");
+    const heightCmEquiv = document.getElementById("heightCmEquiv");
+    const heightFt = document.getElementById("heightFt");
+    const heightIn = document.getElementById("heightIn");
+    const heightFtEquiv = document.getElementById("heightFtEquiv");
+    const weightKg = document.getElementById("weightKg");
+    const weightLbs = document.getElementById("weightLbs");
+
+    const exerciseMins = document.getElementById("exerciseMins");
+    const climateSelect = document.getElementById("climateSelect");
+
+    const errBox = document.getElementById("errBox");
+    const resultsWrap = document.getElementById("resultsWrap");
+    const bmiValText = document.getElementById("bmiValText");
+    const bmiCatBadge = document.getElementById("bmiCatBadge");
+    const bmiSummarySub = document.getElementById("bmiSummarySub");
+    const gaugeTrack = document.getElementById("gaugeTrack");
+    const gaugeMarker = document.getElementById("gaugeMarker");
+    const gaugeLabels = document.getElementById("gaugeLabels");
+
+    const waterLitersText = document.getElementById("waterLitersText");
+    const waterSubText = document.getElementById("waterSubText");
+    const waterGlassesVal = document.getElementById("waterGlassesVal");
+    const waterBottlesVal = document.getElementById("waterBottlesVal");
+    const healthResultGrid = document.getElementById("healthResultGrid");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let unitSystem = "metric"; // "metric" | "imperial"
+    let bmiStandard = "global"; // "global" | "asian"
+
+    function cmToFtIn(cm) {
+      const totalIn = cm / 2.54;
+      let ft = Math.floor(totalIn / 12);
+      let inch = Number((totalIn - ft * 12).toFixed(1));
+      if (inch >= 12) {
+        ft += 1;
+        inch = 0;
+      }
+      return { ft, inch };
+    }
+
+    function setUnitSystem(mode) {
+      if (mode === unitSystem) return;
+
+      // Sync values before switching view
+      if (mode === "imperial") {
+        const cm = parseFloat(heightCm.value) || 172;
+        const kg = parseFloat(weightKg.value) || 68;
+        const { ft, inch } = cmToFtIn(cm);
+        heightFt.value = ft;
+        heightIn.value = inch;
+        weightLbs.value = (kg * 2.20462262).toFixed(1);
+      } else {
+        const ft = parseFloat(heightFt.value) || 5;
+        const inch = parseFloat(heightIn.value) || 8;
+        const lbs = parseFloat(weightLbs.value) || 150;
+        heightCm.value = (((ft * 12) + inch) * 2.54).toFixed(1);
+        weightKg.value = (lbs * 0.45359237).toFixed(1);
+      }
+
+      unitSystem = mode;
+      const isMet = mode === "metric";
+      unitMetricBtn.classList.toggle("active", isMet);
+      unitImpBtn.classList.toggle("active", !isMet);
+      heightCmWrap.classList.toggle("hidden", !isMet);
+      weightKgWrap.classList.toggle("hidden", !isMet);
+      heightFtWrap.classList.toggle("hidden", isMet);
+      weightLbsWrap.classList.toggle("hidden", isMet);
+      calculateAll();
+    }
+
+    function setBmiStandard(std) {
+      bmiStandard = std;
+      const isGlob = std === "global";
+      stdGlobalBtn.classList.toggle("active", isGlob);
+      stdAsianBtn.classList.toggle("active", !isGlob);
+
+      if (isGlob) {
+        gaugeTrack.style.background =
+          "linear-gradient(90deg, #3b82f6 0%, #3b82f6 18.8%, #22c55e 18.8%, #22c55e 45.8%, #f59e0b 45.8%, #f59e0b 66.7%, #ef4444 66.7%, #ef4444 100%)";
+        gaugeLabels.innerHTML =
+          "<span>Under (&lt;18.5)</span><span>Normal (18.5–24.9)</span><span>Over (25–29.9)</span><span>Obese (30+)</span>";
+      } else {
+        gaugeTrack.style.background =
+          "linear-gradient(90deg, #3b82f6 0%, #3b82f6 18.8%, #22c55e 18.8%, #22c55e 37.5%, #f59e0b 37.5%, #f59e0b 45.8%, #ef4444 45.8%, #ef4444 100%)";
+        gaugeLabels.innerHTML =
+          "<span>Under (&lt;18.5)</span><span>Normal (18.5–22.9)</span><span>Over (23–24.9)</span><span>Obese (25+)</span>";
+      }
+      calculateAll();
+    }
+
+    function getMeasurementsMetric() {
+      let cm = 0;
+      let kg = 0;
+
+      if (unitSystem === "metric") {
+        cm = parseFloat(heightCm.value);
+        kg = parseFloat(weightKg.value);
+        if (isFinite(cm) && cm > 0) {
+          const { ft, inch } = cmToFtIn(cm);
+          heightCmEquiv.textContent = `Approx. ${ft} ft ${inch} in`;
+        }
+      } else {
+        const ft = parseFloat(heightFt.value);
+        const inch = parseFloat(heightIn.value) || 0;
+        const lbs = parseFloat(weightLbs.value);
+        if (isFinite(ft) && isFinite(inch) && inch >= 0) {
+          cm = (ft * 12 + inch) * 2.54;
+          heightFtEquiv.textContent = `Approx. ${cm.toFixed(1)} cm`;
+        }
+        kg = lbs * 0.45359237;
+      }
+
+      return { cm, kg };
+    }
+
+    function formatWeightDisplay(kgVal) {
+      if (unitSystem === "imperial") {
+        return `${(kgVal * 2.20462262).toFixed(1)} lbs`;
+      }
+      return `${kgVal.toFixed(1)} kg`;
+    }
+
+    function calculateAll() {
+      const { cm, kg } = getMeasurementsMetric();
+      const exMins = parseFloat(exerciseMins.value) || 0;
+      const climate = climateSelect.value;
+
+      if (!isFinite(cm) || cm < 50 || cm > 260 || !isFinite(kg) || kg < 15 || kg > 350 || exMins < 0) {
+        errBox.textContent = "Please enter realistic height (50–260 cm / 2–8 ft), weight (15–350 kg), and non-negative exercise minutes.";
+        errBox.style.display = "block";
+        resultsWrap.style.display = "none";
+        return;
+      }
+
+      errBox.style.display = "none";
+      resultsWrap.style.display = "block";
+
+      const heightM = cm / 100;
+      const bmi = kg / (heightM * heightM);
+
+      // Cutoffs
+      const normalMax = bmiStandard === "asian" ? 22.9 : 24.9;
+      const overMax = bmiStandard === "asian" ? 24.9 : 29.9;
+
+      let catLabel = "Normal Weight";
+      let catCls = "cat-normal";
+      if (bmi < 18.5) {
+        catLabel = "Underweight";
+        catCls = "cat-under";
+      } else if (bmi <= normalMax) {
+        catLabel = "Normal Weight";
+        catCls = "cat-normal";
+      } else if (bmi <= overMax) {
+        catLabel = "Overweight";
+        catCls = "cat-over";
+      } else {
+        catLabel = "Obese";
+        catCls = "cat-obese";
+      }
+
+      // Healthy BMI Weight Range
+      const minHealthyKg = 18.5 * heightM * heightM;
+      const maxHealthyKg = normalMax * heightM * heightM;
+
+      // Devine Ideal Body Weight reference
+      const totalInches = cm / 2.54;
+      const isMale = genderSelect.value === "male";
+      let devineKg;
+      if (totalInches >= 60) {
+        devineKg = (isMale ? 50 : 45.5) + 2.3 * (totalInches - 60);
+      } else {
+        // Fallback smoothly to healthy BMI midpoint for heights under 5 ft
+        devineKg = (isMale ? 21.5 : 20.5) * heightM * heightM;
+      }
+
+      // Distance from healthy range
+      let goalNote = "Right inside your healthy weight range";
+      let bmiMsg = `Great — your weight falls within the ${bmiStandard === "asian" ? "Indian/Asian" : "WHO Global"} healthy range (${formatWeightDisplay(minHealthyKg)} – ${formatWeightDisplay(maxHealthyKg)}).`;
+      if (kg < minHealthyKg) {
+        const diff = minHealthyKg - kg;
+        goalNote = `Gain ~${formatWeightDisplay(diff)} to reach 18.5 BMI`;
+        bmiMsg = `About ${formatWeightDisplay(diff)} below the lower edge of the healthy BMI range.`;
+      } else if (kg > maxHealthyKg) {
+        const diff = kg - maxHealthyKg;
+        goalNote = `Lose ~${formatWeightDisplay(diff)} to reach ${normalMax} BMI`;
+        bmiMsg = `About ${formatWeightDisplay(diff)} above the upper edge of the healthy BMI range.`;
+      }
+
+      bmiValText.textContent = bmi.toFixed(1);
+      bmiCatBadge.textContent = catLabel;
+      bmiCatBadge.className = `bmi-pill ${catCls}`;
+      bmiSummarySub.textContent = bmiMsg;
+
+      // Gauge position: map BMI 14..38 -> 0%..100%
+      const pct = Math.min(98, Math.max(2, ((bmi - 14) / (38 - 14)) * 100));
+      gaugeMarker.style.left = `${pct}%`;
+
+      // Daily Water Intake Estimate
+      const baseMl = Math.round(kg * 33);
+      const exMl = Math.round((exMins / 30) * 350);
+      const climMl = climate === "hot" ? 550 : (climate === "warm" ? 300 : 0);
+      const totalMl = baseMl + exMl + climMl;
+      const totalLiters = totalMl / 1000;
+      const glasses = Math.round(totalMl / 250);
+
+      waterLitersText.textContent = `${totalLiters.toFixed(2)} Liters / day`;
+      waterSubText.textContent =
+        `Base (${baseMl.toLocaleString("en-IN")} mL) + Activity (${exMl.toLocaleString("en-IN")} mL) + Weather (${climMl.toLocaleString("en-IN")} mL)`;
+      waterGlassesVal.textContent = glasses;
+      waterBottlesVal.textContent = totalLiters.toFixed(1);
+
+      const items = [
+        { label: "Calculated BMI", value: `${bmi.toFixed(1)} kg/m² (${catLabel})` },
+        { label: `Healthy Weight Range`, value: `${formatWeightDisplay(minHealthyKg)} – ${formatWeightDisplay(maxHealthyKg)}` },
+        { label: "Ideal Weight Ref. (Devine)", value: formatWeightDisplay(devineKg) },
+        { label: "Weight Target Guide", value: goalNote },
+        { label: "Daily Water Target (mL)", value: `${totalMl.toLocaleString("en-IN")} mL / day` },
+        { label: "BMI Ponderal Index", value: `${(kg / Math.pow(heightM, 3)).toFixed(1)} kg/m³` }
+      ];
+
+      healthResultGrid.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // Events
+    unitMetricBtn.addEventListener("click", () => setUnitSystem("metric"));
+    unitImpBtn.addEventListener("click", () => setUnitSystem("imperial"));
+    stdGlobalBtn.addEventListener("click", () => setBmiStandard("global"));
+    stdAsianBtn.addEventListener("click", () => setBmiStandard("asian"));
+
+    healthPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        healthPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (unitSystem !== "metric") setUnitSystem("metric");
+        genderSelect.value = btn.dataset.gen;
+        heightCm.value = btn.dataset.cm;
+        weightKg.value = btn.dataset.kg;
+        exerciseMins.value = btn.dataset.ex;
+        climateSelect.value = btn.dataset.clim;
+        calculateAll();
+      });
+    });
+
+    [genderSelect, heightCm, heightFt, heightIn, weightKg, weightLbs, exerciseMins, climateSelect].forEach(el => {
+      el.addEventListener("input", () => {
+        healthPresets.forEach(b => b.classList.remove("active"));
+        calculateAll();
+      });
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const lines = [
+        `DailyFixBox BMI & Water Intake Summary (${bmiStandard === "asian" ? "Indian/Asian" : "WHO Global"} Standard):`,
+        `- Daily Water Target: ${waterLitersText.textContent} (~${waterGlassesVal.textContent} glasses)`
+      ];
+      healthResultGrid.querySelectorAll(".result-item").forEach(item => {
+        lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        statusNote.textContent = "Health & hydration summary copied to clipboard.";
+        setTimeout(() => (copyBtn.textContent = "Copy Health Summary"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      setBmiStandard("global");
+      healthPresets[0].click();
+      statusNote.textContent = "";
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    setBmiStandard("global");
+  </script>
+
+</body>
+</html>

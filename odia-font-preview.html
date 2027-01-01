@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odia Font Preview &amp; Stylish Text PNG Maker (Thumbnails &amp; Posters) | DailyFixBox</title>
+  <meta name="description" content="Free online Odia Unicode Font Preview &amp; Text Styling Tool. Compare Odia fonts (Baloo Bhaina 2, Anek Odia, Noto Sans/Serif Oriya), add gradients, outline stroke &amp; shadow, and download Transparent PNG for YouTube thumbnails &amp; posters.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Odia:wght@400;600;700;800&family=Baloo+Bhaina+2:wght@400;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700;800&family=Noto+Serif+Oriya:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .odia-input {
+      width: 100%;
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: "Noto Sans Oriya", "Baloo Bhaina 2", "Nirmala UI", system-ui, sans-serif;
+      font-size: 1.25rem;
+      line-height: 1.55;
+      resize: vertical;
+      margin-bottom: 16px;
+    }
+
+    .odia-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Font Comparison Cards */
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .compare-head h2 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+
+    .compare-head span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .font-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .font-tile {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      overflow: hidden;
+    }
+
+    .font-tile:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .font-tile.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .font-tile-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 6px;
+    }
+
+    .font-tile-tag {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+    }
+
+    .font-tile.active .font-tile-tag {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .font-tile-sample {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Live Canvas Preview Box */
+    .canvas-stage-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 390px;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .canvas-info-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Controls Card */
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .controls-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: end;
+    }
+
+    .controls-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      align-items: end;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .slider-head span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .color-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-inline input[type="color"] {
+      width: 44px;
+      height: 38px;
+      padding: 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .color-inline span {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .style-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .style-chip {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .style-chip:hover,
+    .style-chip.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .status-note.err {
+      color: #b91c1c;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .controls-grid-3,
+      .controls-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Odia Font Preview &amp; Text Styling Tool
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
+      <h1>Odia Font Preview &amp; Stylish Text PNG Maker</h1>
+      <p style="margin-bottom:0;">Preview your Odia Unicode text across popular Odia fonts, apply gradients, bold outlines, and shadows, and export a crisp Transparent PNG for YouTube thumbnails, posters, banners, and reels.</p>
+    </div>
+
+    <section class="tool-box">
+      <!-- QUICK ODIA TEXT SAMPLES -->
+      <div class="field" style="margin-bottom:8px;">
+        <label>Quick Odia Text Samples</label>
+      </div>
+      <div class="preset-group" id="textSamples">
+        <button type="button" class="preset-btn active" data-text="ଓଡ଼ିଶାର ଅଜଣା ରହସ୍ୟ!&#10;ଏହା କେମିତି କାମ କରେ?">YouTube Thumbnail Title</button>
+        <button type="button" class="preset-btn" data-text="ଶୁଭ ନବବର୍ଷ ୨୦୨୭&#10;ହାର୍ଦ୍ଦିକ ଶୁଭେଚ୍ଛା ଓ ଅଭିନନ୍ଦନ">Festival / New Year Wish</button>
+        <button type="button" class="preset-btn" data-text="ଜୟ ଜଗନ୍ନାଥ&#10;ବନ୍ଦେ ଉତ୍କଳ ଜନନୀ">Cultural Banner</button>
+        <button type="button" class="preset-btn" data-text="ବିଦ୍ୟା ଦଦାତି ବିନୟମ୍">Classic Quote</button>
+      </div>
+
+      <!-- ODIA INPUT BOX -->
+      <div class="field">
+        <label for="odiaInput">Type or Paste Odia Unicode Text (Multi-line Supported)</label>
+        <textarea id="odiaInput" class="odia-input" placeholder="ଏଠାରେ ଓଡ଼ିଆ ଲେଖା ପେଷ୍ଟ୍ କରନ୍ତୁ... (e.g., ନମସ୍କାର ଓଡ଼ିଶା)">ଓଡ଼ିଶାର ଅଜଣା ରହସ୍ୟ!
+ଏହା କେମିତି କାମ କରେ?</textarea>
+      </div>
+
+      <!-- LIVE ALL-FONTS COMPARISON GRID -->
+      <div class="compare-head">
+        <h2>1. Compare &amp; Pick an Odia Font</h2>
+        <span>Click any card to apply it to the PNG studio below</span>
+      </div>
+      <div class="font-compare-grid" id="fontCompareGrid">
+        <button type="button" class="font-tile active" data-font="'Baloo Bhaina 2', sans-serif" data-name="Baloo Bhaina 2">
+          <div class="font-tile-meta"><span>Baloo Bhaina 2</span><span class="font-tile-tag">Thumbnails</span></div>
+          <div class="font-tile-sample" style="font-family:'Baloo Bhaina 2', sans-serif;"></div>
+        </button>
+        <button type="button" class="font-tile" data-font="'Anek Odia', sans-serif" data-name="Anek Odia">
+          <div class="font-tile-meta"><span>Anek Odia</span><span class="font-tile-tag">Modern Bold</span></div>
+          <div class="font-tile-sample" style="font-family:'Anek Odia', sans-serif;"></div>
+        </button>
+        <button type="button" class="font-tile" data-font="'Noto Sans Oriya', sans-serif" data-name="Noto Sans Oriya">
+          <div class="font-tile-meta"><span>Noto Sans Oriya</span><span class="font-tile-tag">Clean UI</span></div>
+          <div class="font-tile-sample" style="font-family:'Noto Sans Oriya', sans-serif;"></div>
+        </button>
+        <button type="button" class="font-tile" data-font="'Noto Serif Oriya', serif" data-name="Noto Serif Oriya">
+          <div class="font-tile-meta"><span>Noto Serif Oriya</span><span class="font-tile-tag">Classic</span></div>
+          <div class="font-tile-sample" style="font-family:'Noto Serif Oriya', serif;"></div>
+        </button>
+        <button type="button" class="font-tile" data-font="'Nirmala UI', 'Kalinga', sans-serif" data-name="System Odia">
+          <div class="font-tile-meta"><span>System Odia</span><span class="font-tile-tag">Offline Safe</span></div>
+          <div class="font-tile-sample" style="font-family:'Nirmala UI', 'Kalinga', sans-serif;"></div>
+        </button>
+      </div>
+
+      <!-- LIVE PNG PREVIEW STAGE -->
+      <div class="compare-head">
+        <h2>2. Live Styled Preview</h2>
+        <span>Checkerboard = 100% Transparent Background</span>
+      </div>
+      <div class="canvas-stage-wrap">
+        <canvas id="previewCanvas" width="1200" height="400"></canvas>
+        <div class="canvas-info-bar">
+          <span id="canvasMetaLeft">Font: Baloo Bhaina 2 &bull; Transparent PNG</span>
+          <span id="canvasMetaRight">Output: 0 &times; 0 px</span>
+        </div>
+      </div>
+
+      <!-- ONE-CLICK VISUAL STYLE PRESETS -->
+      <div class="group-card">
+        <div class="group-heading">Quick Thumbnail &amp; Poster Styles</div>
+        <div class="style-preset-row" id="stylePresets">
+          <button type="button" class="style-chip active" data-style="ytgold">YouTube Gold + Black Outline</button>
+          <button type="button" class="style-chip" data-style="ytwhite">Crisp White + Thick Black Outline</button>
+          <button type="button" class="style-chip" data-style="neon">Electric Cyan Gradient + Glow</button>
+          <button type="button" class="style-chip" data-style="festival">Saffron / Red Festival Poster</button>
+          <button type="button" class="style-chip" data-style="official">Formal Navy Serif (Clean)</button>
+        </div>
+
+        <div class="controls-grid-3">
+          <div class="field">
+            <div class="slider-head">
+              <label for="fontSizeRange">Font Size</label>
+              <span id="fontSizeVal">86 px</span>
+            </div>
+            <input type="range" id="fontSizeRange" min="28" max="150" step="2" value="86">
+          </div>
+
+          <div class="field">
+            <label for="fontWeightSelect">Font Weight</label>
+            <select id="fontWeightSelect">
+              <option value="400">Regular (400)</option>
+              <option value="600">Semi-Bold (600)</option>
+              <option value="700">Bold (700)</option>
+              <option value="800" selected>Extra Bold (800)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="textAlignSelect">Text Alignment</label>
+            <select id="textAlignSelect">
+              <option value="center" selected>Center</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="slider-head">
+              <label for="lineHeightRange">Line Spacing</label>
+              <span id="lineHeightVal">1.35×</span>
+            </div>
+            <input type="range" id="lineHeightRange" min="1.05" max="2.0" step="0.05" value="1.35">
+          </div>
+
+          <div class="field">
+            <label for="fillModeSelect">Text Color Fill</label>
+            <select id="fillModeSelect">
+              <option value="gradient" selected>2-Color Gradient</option>
+              <option value="solid">Solid Color</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Text Color(s)</label>
+            <div class="color-inline">
+              <input type="color" id="textColor1" value="#fff066" title="Primary Text Color">
+              <input type="color" id="textColor2" value="#ff8c00" title="Second Gradient Color">
+              <span id="textColorLabel">#FFF066 → #FF8C00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTLINE, SHADOW & EXPORT SIZE -->
+      <div class="group-card">
+        <div class="group-heading">Outline (Stroke), Shadow &amp; Canvas Export Size</div>
+        <div class="controls-grid-3">
+          <div class="field">
+            <div class="slider-head">
+              <label for="strokeWidthRange">Outline Thickness</label>
+              <span id="strokeWidthVal">7 px</span>
+            </div>
+            <input type="range" id="strokeWidthRange" min="0" max="20" step="1" value="7">
+          </div>
+
+          <div class="field">
+            <label for="strokeColor">Outline Color</label>
+            <div class="color-inline">
+              <input type="color" id="strokeColor" value="#0f172a">
+              <span id="strokeColorVal">#0F172A</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="slider-head">
+              <label for="shadowBlurRange">Drop Shadow / Glow Blur</label>
+              <span id="shadowBlurVal">14 px</span>
+            </div>
+            <input type="range" id="shadowBlurRange" min="0" max="40" step="1" value="14">
+          </div>
+
+          <div class="field">
+            <label for="shadowColor">Shadow / Glow Color</label>
+            <div class="color-inline">
+              <input type="color" id="shadowColor" value="#000000">
+              <span id="shadowColorVal">#000000</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bgTypeSelect">Canvas Background</label>
+            <select id="bgTypeSelect">
+              <option value="transparent" selected>Transparent (PNG Overlay)</option>
+              <option value="solid">Solid Color Backdrop</option>
+              <option value="gradient">2-Color Gradient Backdrop</option>
+            </select>
+          </div>
+
+          <div class="field" id="bgColorsWrap">
+            <label>Backdrop Color(s)</label>
+            <div class="color-inline">
+              <input type="color" id="bgColor1" value="#0f172a" title="Background Color 1">
+              <input type="color" id="bgColor2" value="#1e3a8a" title="Background Color 2">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="canvasSizeSelect">Export Canvas Dimensions</label>
+            <select id="canvasSizeSelect">
+              <option value="autocrop" selected>Auto-Crop Tight Fit (Best for PNG Stickers)</option>
+              <option value="1280x720">YouTube Thumbnail (1280 &times; 720 px)</option>
+              <option value="1080x1080">Square Social Post (1080 &times; 1080 px)</option>
+              <option value="1080x1920">Reel / WhatsApp Status (1080 &times; 1920 px)</option>
+            </select>
+          </div>
+
+          <div class="field" id="padWrap">
+            <div class="slider-head">
+              <label for="cropPadRange">Auto-Crop Edge Padding</label>
+              <span id="cropPadVal">28 px</span>
+            </div>
+            <input type="range" id="cropPadRange" min="8" max="80" step="4" value="28">
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT BUTTONS -->
+      <div class="actions" style="margin-top:0;">
+        <button type="button" class="btn btn-success" id="downloadPngBtn">Download PNG</button>
+        <button type="button" class="btn" id="downloadJpgBtn">Download JPG</button>
+        <button type="button" class="btn btn-secondary" id="copyPngBtn">Copy PNG</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset Styles</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Use Odia Stylish Text PNGs in Thumbnails &amp; Posters</h2>
+      <ul>
+        <li><strong>YouTube Thumbnails (Canva, PixelLab, Photoshop, Premiere):</strong> Choose <strong>Baloo Bhaina 2</strong> or <strong>Anek Odia</strong> at Extra Bold (800), keep <strong>Transparent</strong> background and <strong>Auto-Crop Tight Fit</strong> selected, click <strong>Download PNG</strong>, and drop the transparent Odia title straight onto your thumbnail design.</li>
+        <li><strong>Don't Have an Odia Keyboard Installed?</strong> Type your Odia headline phonetically in English using our <a href="odia-typing-pad.html" style="color:var(--primary); font-weight:700;">English to Odia Phonetic Typing Pad</a>, copy the Unicode text, and paste it above.</li>
+        <li><strong>Need Legacy Akruti Font Text for CorelDRAW / PageMaker?</strong> Use our <a href="odia-unicode-akruti.html" style="color:var(--primary); font-weight:700;">Odia Unicode &harr; Akruti Converter</a> to get editable vector-font codes.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>100% Browser-Side Rendering:</strong> All styled Odia images are drawn directly on your device using HTML5 Canvas. None of your text or exported graphics are uploaded to any server.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Why is Baloo Bhaina 2 recommended for YouTube thumbnails and posters?</summary>
+        <p><strong>Baloo Bhaina 2</strong> has thick, rounded Odia strokes that remain clearly readable even on small mobile screens when paired with a dark outline and subtle drop shadow.</p>
+      </details>
+      <details>
+        <summary>Why do I see a grey checkerboard behind the text?</summary>
+        <p>The checkerboard only indicates transparent areas in the preview—it is never included in the downloaded PNG file. If you click <strong>Download JPG</strong> while Transparent is selected, a clean dark backdrop is applied automatically since JPG does not support transparency.</p>
+      </details>
+      <details>
+        <summary>Can I type multiple lines of Odia text?</summary>
+        <p>Yes! Press <strong>Enter</strong> inside the input box to add as many lines as you need, then adjust <strong>Line Spacing</strong> and <strong>Text Alignment</strong> (Left, Center, Right).</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const textSamples = document.querySelectorAll("#textSamples .preset-btn");
+    const odiaInput = document.getElementById("odiaInput");
+    const fontTiles = document.querySelectorAll("#fontCompareGrid .font-tile");
+    const previewCanvas = document.getElementById("previewCanvas");
+    const canvasMetaLeft = document.getElementById("canvasMetaLeft");
+    const canvasMetaRight = document.getElementById("canvasMetaRight");
+
+    const stylePresets = document.querySelectorAll("#stylePresets .style-chip");
+    const fontSizeRange = document.getElementById("fontSizeRange");
+    const fontSizeVal = document.getElementById("fontSizeVal");
+    const fontWeightSelect = document.getElementById("fontWeightSelect");
+    const textAlignSelect = document.getElementById("textAlignSelect");
+    const lineHeightRange = document.getElementById("lineHeightRange");
+    const lineHeightVal = document.getElementById("lineHeightVal");
+    const fillModeSelect = document.getElementById("fillModeSelect");
+    const textColor1 = document.getElementById("textColor1");
+    const textColor2 = document.getElementById("textColor2");
+    const textColorLabel = document.getElementById("textColorLabel");
+
+    const strokeWidthRange = document.getElementById("strokeWidthRange");
+    const strokeWidthVal = document.getElementById("strokeWidthVal");
+    const strokeColor = document.getElementById("strokeColor");
+    const strokeColorVal = document.getElementById("strokeColorVal");
+    const shadowBlurRange = document.getElementById("shadowBlurRange");
+    const shadowBlurVal = document.getElementById("shadowBlurVal");
+    const shadowColor = document.getElementById("shadowColor");
+    const shadowColorVal = document.getElementById("shadowColorVal");
+
+    const bgTypeSelect = document.getElementById("bgTypeSelect");
+    const bgColorsWrap = document.getElementById("bgColorsWrap");
+    const bgColor1 = document.getElementById("bgColor1");
+    const bgColor2 = document.getElementById("bgColor2");
+    const canvasSizeSelect = document.getElementById("canvasSizeSelect");
+    const padWrap = document.getElementById("padWrap");
+    const cropPadRange = document.getElementById("cropPadRange");
+    const cropPadVal = document.getElementById("cropPadVal");
+
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const downloadJpgBtn = document.getElementById("downloadJpgBtn");
+    const copyPngBtn = document.getElementById("copyPngBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let selectedFont = "'Baloo Bhaina 2', sans-serif";
+    let selectedFontName = "Baloo Bhaina 2";
+
+    const STYLE_PRESETS = {
+      ytgold: {
+        font: "'Baloo Bhaina 2', sans-serif", name: "Baloo Bhaina 2", weight: "800", size: 86,
+        fillMode: "gradient", c1: "#fff066", c2: "#ff8c00",
+        strokeW: 7, strokeC: "#0f172a", shadowB: 14, shadowC: "#000000",
+        bgType: "transparent", bg1: "#0f172a", bg2: "#1e3a8a"
+      },
+      ytwhite: {
+        font: "'Anek Odia', sans-serif", name: "Anek Odia", weight: "800", size: 88,
+        fillMode: "solid", c1: "#ffffff", c2: "#e2e8f0",
+        strokeW: 9, strokeC: "#000000", shadowB: 18, shadowC: "#000000",
+        bgType: "transparent", bg1: "#111827", bg2: "#1f2937"
+      },
+      neon: {
+        font: "'Baloo Bhaina 2', sans-serif", name: "Baloo Bhaina 2", weight: "800", size: 84,
+        fillMode: "gradient", c1: "#38bdf8", c2: "#a855f7",
+        strokeW: 5, strokeC: "#0f172a", shadowB: 24, shadowC: "#38bdf8",
+        bgType: "gradient", bg1: "#090d1f", bg2: "#1e1b4b"
+      },
+      festival: {
+        font: "'Noto Serif Oriya', serif", name: "Noto Serif Oriya", weight: "700", size: 78,
+        fillMode: "gradient", c1: "#fde047", c2: "#f97316",
+        strokeW: 4, strokeC: "#7c2d12", shadowB: 12, shadowC: "#450a0a",
+        bgType: "gradient", bg1: "#7f1d1d", bg2: "#b45309"
+      },
+      official: {
+        font: "'Noto Sans Oriya', sans-serif", name: "Noto Sans Oriya", weight: "700", size: 68,
+        fillMode: "solid", c1: "#1e3a8a", c2: "#2563eb",
+        strokeW: 0, strokeC: "#000000", shadowB: 0, shadowC: "#000000",
+        bgType: "solid", bg1: "#ffffff", bg2: "#f1f5f9"
+      }
+    };
+
+    function setStatus(msg, isErr = false) {
+      statusNote.textContent = msg;
+      statusNote.className = "status-note" + (isErr ? " err" : "");
+    }
+
+    function updateCompareTiles() {
+      const firstLine = (odiaInput.value || "").split(/\r?\n/).find(l => l.trim()) || "ଓଡ଼ିଆ ଭାଷା";
+      fontTiles.forEach(tile => {
+        tile.querySelector(".font-tile-sample").textContent = firstLine.trim();
+        tile.classList.toggle("active", tile.dataset.font === selectedFont);
+      });
+    }
+
+    function syncControlLabels() {
+      fontSizeVal.textContent = `${fontSizeRange.value} px`;
+      lineHeightVal.textContent = `${parseFloat(lineHeightRange.value).toFixed(2)}×`;
+      strokeWidthVal.textContent = `${strokeWidthRange.value} px`;
+      strokeColorVal.textContent = strokeColor.value.toUpperCase();
+      shadowBlurVal.textContent = `${shadowBlurRange.value} px`;
+      shadowColorVal.textContent = shadowColor.value.toUpperCase();
+      cropPadVal.textContent = `${cropPadRange.value} px`;
+
+      const isGrad = fillModeSelect.value === "gradient";
+      textColor2.classList.toggle("hidden", !isGrad);
+      textColorLabel.textContent = isGrad
+        ? `${textColor1.value.toUpperCase()} → ${textColor2.value.toUpperCase()}`
+        : textColor1.value.toUpperCase();
+
+      const bgMode = bgTypeSelect.value;
+      bgColorsWrap.classList.toggle("hidden", bgMode === "transparent");
+      bgColor2.classList.toggle("hidden", bgMode !== "gradient");
+
+      padWrap.classList.toggle("hidden", canvasSizeSelect.value !== "autocrop");
+    }
+
+    // ==================== CORE CANVAS RENDERING ENGINE ====================
+    function paintBackdrop(ctx, w, h, forceOpaque = false) {
+      const mode = bgTypeSelect.value;
+      if (mode === "transparent" && !forceOpaque) return;
+
+      if (mode === "gradient") {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, bgColor1.value);
+        g.addColorStop(1, bgColor2.value);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (mode === "solid") {
+        ctx.fillStyle = bgColor1.value;
+        ctx.fillRect(0, 0, w, h);
+      } else if (forceOpaque) {
+        // Fallback opaque backdrop when exporting JPG from Transparent mode
+        ctx.fillStyle = bgColor1.value || "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function drawStyledTextLayer(ctx, lines, cx, startY, lineStep, fontSize, align, totalTextH, leftEdge, rightEdge) {
+      const weight = fontWeightSelect.value;
+      const strokeW = parseInt(strokeWidthRange.value, 10) || 0;
+      const shadowB = parseInt(shadowBlurRange.value, 10) || 0;
+      const isGrad = fillModeSelect.value === "gradient";
+
+      ctx.save();
+      ctx.font = `${weight} ${fontSize}px ${selectedFont}`;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.miterLimit = 2;
+
+      let drawX = cx;
+      if (align === "left") drawX = leftEdge;
+      else if (align === "right") drawX = rightEdge;
+
+      // 1. Optional shadow + outer stroke pass (drawn first so thin Odia matras stay crisp)
+      if (strokeW > 0) {
+        ctx.save();
+        if (shadowB > 0) {
+          ctx.shadowColor = shadowColor.value;
+          ctx.shadowBlur = shadowB;
+          ctx.shadowOffsetX = Math.round(shadowB * 0.25);
+          ctx.shadowOffsetY = Math.round(shadowB * 0.3);
+        }
+        ctx.strokeStyle = strokeColor.value;
+        ctx.lineWidth = strokeW * 2; // Double width since fill overlaps inner half
+        lines.forEach((line, idx) => {
+          const y = startY + idx * lineStep;
+          ctx.strokeText(line, drawX, y);
+        });
+        ctx.restore();
+      }
+
+      // 2. Main fill pass (with shadow if stroke is 0)
+      ctx.save();
+      if (strokeW === 0 && shadowB > 0) {
+        ctx.shadowColor = shadowColor.value;
+        ctx.shadowBlur = shadowB;
+        ctx.shadowOffsetX = Math.round(shadowB * 0.22);
+        ctx.shadowOffsetY = Math.round(shadowB * 0.28);
+      }
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lineStep;
+        if (isGrad) {
+          const g = ctx.createLinearGradient(0, y - fontSize * 0.55, 0, y + fontSize * 0.55);
+          g.addColorStop(0, textColor1.value);
+          g.addColorStop(1, textColor2.value);
+          ctx.fillStyle = g;
+        } else {
+          ctx.fillStyle = textColor1.value;
+        }
+        ctx.fillText(line, drawX, y);
+      });
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function getInkBounds(canvas) {
+      const ctx = canvas.getContext("2d");
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let minX = width, minY = height, maxX = -1, maxY = -1;
+
+      for (let y = 0; y < height; y++) {
+        const offset = y * width * 4;
+        for (let x = 0; x < width; x++) {
+          if (data[offset + x * 4 + 3] > 4) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX === -1) return null;
+      return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    }
+
+    function buildRenderedCanvas(forceOpaqueBg = false) {
+      const rawText = odiaInput.value || "";
+      const lines = rawText.split(/\r?\n/).map(l => l.replace(/\s+$/g, ""));
+      const hasContent = lines.some(l => l.trim().length > 0);
+      if (!hasContent) return null;
+
+      const sizeMode = canvasSizeSelect.value;
+      const baseFontSize = parseInt(fontSizeRange.value, 10) || 86;
+      const lhMult = parseFloat(lineHeightRange.value) || 1.35;
+      const align = textAlignSelect.value;
+      const weight = fontWeightSelect.value;
+      const strokeW = parseInt(strokeWidthRange.value, 10) || 0;
+      const shadowB = parseInt(shadowBlurRange.value, 10) || 0;
+
+      // Measure text lines first on a scratch context
+      const measureCanvas = document.createElement("canvas");
+      const mctx = measureCanvas.getContext("2d");
+      mctx.font = `${weight} ${baseFontSize}px ${selectedFont}`;
+      const maxLineW = Math.max(...lines.map(l => mctx.measureText(l || " ").width), 40);
+
+      if (sizeMode === "autocrop") {
+        // Render text cleanly onto a generous transparent staging canvas
+        const safeMargin = Math.max(80, strokeW * 3 + shadowB * 2 + 40);
+        const lineStep = Math.round(baseFontSize * lhMult);
+        const blockH = lineStep * lines.length;
+        const stageW = Math.min(3600, Math.ceil(maxLineW + safeMargin * 2));
+        const stageH = Math.min(2600, Math.ceil(blockH + safeMargin * 2 + baseFontSize));
+
+        const stage = document.createElement("canvas");
+        stage.width = stageW;
+        stage.height = stageH;
+        const sctx = stage.getContext("2d");
+
+        const startY = Math.round((stageH - blockH) / 2 + lineStep / 2);
+        const leftEdge = Math.round((stageW - maxLineW) / 2);
+        const rightEdge = Math.round((stageW + maxLineW) / 2);
+
+        drawStyledTextLayer(sctx, lines, stageW / 2, startY, lineStep, baseFontSize, align, blockH, leftEdge, rightEdge);
+
+        const bounds = getInkBounds(stage);
+        if (!bounds) return null;
+
+        const pad = parseInt(cropPadRange.value, 10) || 28;
+        const out = document.createElement("canvas");
+        out.width = bounds.w + pad * 2;
+        out.height = bounds.h + pad * 2;
+        const octx = out.getContext("2d");
+
+        paintBackdrop(octx, out.width, out.height, forceOpaqueBg);
+        octx.drawImage(stage, bounds.x, bounds.y, bounds.w, bounds.h, pad, pad, bounds.w, bounds.h);
+        return out;
+      }
+
+      // Fixed aspect ratio export (e.g., 1280x720, 1080x1080, 1080x1920)
+      const [targetW, targetH] = sizeMode.split("x").map(Number);
+      const out = document.createElement("canvas");
+      out.width = targetW;
+      out.height = targetH;
+      const octx = out.getContext("2d");
+
+      paintBackdrop(octx, targetW, targetH, forceOpaqueBg);
+
+      // Auto-shrink font size slightly only if text overflows fixed canvas width
+      const innerPadX = Math.round(targetW * 0.08);
+      const innerPadY = Math.round(targetH * 0.1);
+      const maxAllowedW = targetW - innerPadX * 2;
+      const maxAllowedH = targetH - innerPadY * 2;
+
+      let fitSize = baseFontSize;
+      mctx.font = `${weight} ${fitSize}px ${selectedFont}`;
+      let curMaxW = Math.max(...lines.map(l => mctx.measureText(l || " ").width), 1);
+      let curBlockH = fitSize * lhMult * lines.length;
+
+      while ((curMaxW > maxAllowedW || curBlockH > maxAllowedH) && fitSize > 20) {
+        fitSize -= 2;
+        mctx.font = `${weight} ${fitSize}px ${selectedFont}`;
+        curMaxW = Math.max(...lines.map(l => mctx.measureText(l || " ").width), 1);
+        curBlockH = fitSize * lhMult * lines.length;
+      }
+
+      const lineStep = fitSize * lhMult;
+      const totalH = lineStep * lines.length;
+      const startY = (targetH - totalH) / 2 + lineStep / 2;
+
+      drawStyledTextLayer(
+        octx,
+        lines,
+        targetW / 2,
+        startY,
+        lineStep,
+        fitSize,
+        align,
+        totalH,
+        innerPadX,
+        targetW - innerPadX
+      );
+      return out;
+    }
+
+    function renderLivePreview() {
+      syncControlLabels();
+      updateCompareTiles();
+
+      const rendered = buildRenderedCanvas(false);
+      const pctx = previewCanvas.getContext("2d");
+
+      if (!rendered) {
+        previewCanvas.width = 700;
+        previewCanvas.height = 180;
+        pctx.clearRect(0, 0, 700, 180);
+        pctx.fillStyle = "#64748b";
+        pctx.font = "600 20px system-ui, sans-serif";
+        pctx.textAlign = "center";
+        pctx.textBaseline = "middle";
+        pctx.fillText("Type or paste Odia text above to preview...", 350, 90);
+        canvasMetaLeft.textContent = `Font: ${selectedFontName}`;
+        canvasMetaRight.textContent = "No text entered";
+        return;
+      }
+
+      previewCanvas.width = rendered.width;
+      previewCanvas.height = rendered.height;
+      pctx.clearRect(0, 0, rendered.width, rendered.height);
+      pctx.drawImage(rendered, 0, 0);
+
+      const bgLabel = bgTypeSelect.value === "transparent"
+        ? "Transparent PNG"
+        : (bgTypeSelect.value === "gradient" ? "Gradient Backdrop" : "Solid Backdrop");
+      canvasMetaLeft.textContent = `Font: ${selectedFontName} (${fontWeightSelect.value}) • ${bgLabel}`;
+      canvasMetaRight.textContent = `Output: ${rendered.width} × ${rendered.height} px`;
+    }
+
+    function triggerFontLoadAndRender() {
+      renderLivePreview();
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(`${fontWeightSelect.value} ${fontSizeRange.value}px ${selectedFont}`)
+          .then(renderLivePreview)
+          .catch(() => {});
+      }
+    }
+
+    function applyStylePreset(key) {
+      const p = STYLE_PRESETS[key];
+      if (!p) return;
+      selectedFont = p.font;
+      selectedFontName = p.name;
+      fontWeightSelect.value = p.weight;
+      fontSizeRange.value = p.size;
+      fillModeSelect.value = p.fillMode;
+      textColor1.value = p.c1;
+      textColor2.value = p.c2;
+      strokeWidthRange.value = p.strokeW;
+      strokeColor.value = p.strokeC;
+      shadowBlurRange.value = p.shadowB;
+      shadowColor.value = p.shadowC;
+      bgTypeSelect.value = p.bgType;
+      bgColor1.value = p.bg1;
+      bgColor2.value = p.bg2;
+
+      stylePresets.forEach(b => b.classList.toggle("active", b.dataset.style === key));
+      triggerFontLoadAndRender();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    textSamples.forEach(btn => {
+      btn.addEventListener("click", () => {
+        textSamples.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        odiaInput.value = btn.dataset.text;
+        renderLivePreview();
+      });
+    });
+
+    odiaInput.addEventListener("input", () => {
+      textSamples.forEach(b => b.classList.remove("active"));
+      renderLivePreview();
+    });
+
+    fontTiles.forEach(tile => {
+      tile.addEventListener("click", () => {
+        selectedFont = tile.dataset.font;
+        selectedFontName = tile.dataset.name;
+        // Noto Serif Oriya supports up to 700 weight cleanly
+        if (selectedFontName === "Noto Serif Oriya" && fontWeightSelect.value === "800") {
+          fontWeightSelect.value = "700";
+        }
+        stylePresets.forEach(b => b.classList.remove("active"));
+        triggerFontLoadAndRender();
+      });
+    });
+
+    stylePresets.forEach(btn => {
+      btn.addEventListener("click", () => applyStylePreset(btn.dataset.style));
+    });
+
+    [
+      fontSizeRange, fontWeightSelect, textAlignSelect, lineHeightRange,
+      fillModeSelect, textColor1, textColor2,
+      strokeWidthRange, strokeColor, shadowBlurRange, shadowColor,
+      bgTypeSelect, bgColor1, bgColor2, canvasSizeSelect, cropPadRange
+    ].forEach(el => {
+      el.addEventListener("input", () => {
+        stylePresets.forEach(b => b.classList.remove("active"));
+        triggerFontLoadAndRender();
+      });
+    });
+
+    // ==================== EXPORT ACTIONS ====================
+    function exportImage(mime, ext, forceOpaque) {
+      const out = buildRenderedCanvas(forceOpaque);
+      if (!out) {
+        setStatus("Please enter some Odia text first before downloading.", true);
+        return;
+      }
+
+      out.toBlob(blob => {
+        if (!blob) {
+          setStatus("Could not generate image. Please try again.", true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `odia-text-dailyfixbox.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        setStatus(`Downloaded "odia-text-dailyfixbox.${ext}" (${out.width}×${out.height} px, ${(blob.size / 1024).toFixed(1)} KB).`);
+      }, mime, 0.94);
+    }
+
+    downloadPngBtn.addEventListener("click", () => exportImage("image/png", "png", false));
+    downloadJpgBtn.addEventListener("click", () => exportImage("image/jpeg", "jpg", true));
+
+    copyPngBtn.addEventListener("click", () => {
+      const out = buildRenderedCanvas(false);
+      if (!out) {
+        setStatus("Please enter some Odia text first.", true);
+        return;
+      }
+      out.toBlob(async blob => {
+        if (!blob) return;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            copyPngBtn.textContent = "Copied!";
+            setStatus("Transparent PNG copied! Press Ctrl + V inside Canva, Word, or Photoshop.");
+            setTimeout(() => (copyPngBtn.textContent = "Copy PNG"), 1800);
+          } else {
+            setStatus("Clipboard image copy isn't supported in this browser—use Download PNG instead.", true);
+          }
+        } catch (err) {
+          setStatus("Clipboard copy requires HTTPS (live site). Use Download PNG when testing locally.", true);
+        }
+      }, "image/png");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      canvasSizeSelect.value = "autocrop";
+      cropPadRange.value = "28";
+      textAlignSelect.value = "center";
+      lineHeightRange.value = "1.35";
+      applyStylePreset("ytgold");
+      setStatus("");
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderLivePreview);
+    }
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    applyStylePreset("ytgold");
+  </script>
+
+</body>
+</html>

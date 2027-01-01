@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gratuity, PPF &amp; EPF Retirement Calculator India | DailyFixBox</title>
+  <meta name="description" content="Free Indian Gratuity, PPF (Public Provident Fund), and EPF (Employees' Provident Fund) Calculator. Estimate retirement corpus, gratuity payout, annual salary increment impact, and year-by-year growth offline in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .group-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .group-heading {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .input-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .hint-small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .highlight-banner {
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .highlight-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .highlight-value {
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .highlight-sub {
+      font-size: 0.91rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .warn-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Visual Split Bar */
+    .split-bar-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .split-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+    }
+
+    .split-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .split-seg-1 {
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .split-seg-2 {
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    /* Expandable Year-by-Year Schedule */
+    .schedule-details {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+
+    .schedule-details summary {
+      font-weight: 700;
+      color: var(--primary-dark);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .sched-table th,
+    .sched-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .sched-table th:first-child,
+    .sched-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .sched-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #166534;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .tab-bar,
+      .input-grid-2,
+      .input-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <nav>
+        <a href="index.html">All Tools</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo; Gratuity, PPF &amp; EPF Calculator
+    </div>
+
+    <div class="hero" style="text-align:left; margin: 0 0 22px; max-width: 100%;">
+      <h1>Gratuity, PPF &amp; EPF Calculator</h1>
+      <p style="margin-bottom:0;">Estimate your Indian retirement savings in one place—calculate Gratuity payout, PPF maturity with 5-year extensions, and EPF retirement corpus with annual increments privately in your browser.</p>
+    </div>
+
+    <section class="tool-box">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" id="tabGratuity">Gratuity Calculator</button>
+        <button type="button" class="tab-btn" id="tabPpf">PPF Calculator</button>
+        <button type="button" class="tab-btn" id="tabEpf">EPF Calculator</button>
+      </div>
+
+      <!-- ==================== TAB 1: GRATUITY CALCULATOR ==================== -->
+      <div id="gratuitySection">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick Gratuity Examples</label>
+        </div>
+        <div class="preset-group" id="gratPresets">
+          <button type="button" class="preset-btn active" data-cov="covered" data-basic="45000" data-da="0" data-yrs="6" data-mos="8">Private Employee (₹45k • 6y 8m)</button>
+          <button type="button" class="preset-btn" data-cov="covered" data-basic="85000" data-da="0" data-yrs="12" data-mos="4">Senior Private Staff (₹85k • 12y 4m)</button>
+          <button type="button" class="preset-btn" data-cov="covered" data-basic="56100" data-da="30855" data-yrs="20" data-mos="0">Govt / PSU Staff (Basic + DA • 20y)</button>
+          <button type="button" class="preset-btn" data-cov="notcovered" data-basic="50000" data-da="0" data-yrs="8" data-mos="9">Not Covered Under Act (15/30)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">Gratuity Inputs</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="gratCoverage">Employer Coverage Type</label>
+              <select id="gratCoverage">
+                <option value="covered" selected>Covered under Gratuity Act (Formula: 15/26)</option>
+                <option value="notcovered">Not Covered under Gratuity Act (Formula: 15/30)</option>
+              </select>
+              <span class="hint-small">Organizations with 10+ employees are generally covered under the Act</span>
+            </div>
+            <div class="field">
+              <label for="gratSector">Tax-Exemption Reference Ceiling</label>
+              <select id="gratSector">
+                <option value="private" selected>Private / Non-Govt (₹20 Lakh reference cap)</option>
+                <option value="govt">Central / State Govt (Generally Exempt / ₹25L Ref.)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gratBasic">Last Drawn Monthly Basic Salary (₹)</label>
+              <input type="number" id="gratBasic" value="45000" min="0" step="500">
+            </div>
+            <div class="field">
+              <label for="gratDa">Last Drawn Monthly DA (₹)</label>
+              <input type="number" id="gratDa" value="0" min="0" step="500">
+              <span class="hint-small">Enter 0 if your salary structure does not include Dearness Allowance</span>
+            </div>
+            <div class="field">
+              <label for="gratYears">Completed Years of Service</label>
+              <input type="number" id="gratYears" value="6" min="0" max="50" step="1">
+            </div>
+            <div class="field">
+              <label for="gratMonths">Additional Months (0 – 11)</label>
+              <input type="number" id="gratMonths" value="8" min="0" max="11" step="1">
+              <span class="hint-small">Under the Act, &gt; 6 months rounds up to the next full year</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="gratWarn" class="warn-banner"></div>
+        <div id="gratErr" class="error-msg"></div>
+
+        <div id="gratResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated Gratuity Payable</div>
+            <div class="highlight-value" id="gratMainVal">₹0</div>
+            <div class="highlight-sub" id="gratMainSub">Formula: (Basic + DA) × 15 × Years ÷ 26</div>
+          </div>
+          <div class="result-grid" id="gratResultGrid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: PPF CALCULATOR ==================== -->
+      <div id="ppfSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick PPF Presets</label>
+        </div>
+        <div class="preset-group" id="ppfPresets">
+          <button type="button" class="preset-btn active" data-freq="yearly" data-amt="150000" data-yrs="15">Max Yearly (₹1.5L × 15 Yrs)</button>
+          <button type="button" class="preset-btn" data-freq="monthly" data-amt="5000" data-yrs="15">Monthly ₹5,000 (15 Yrs)</button>
+          <button type="button" class="preset-btn" data-freq="monthly" data-amt="12500" data-yrs="20">Max Monthly (₹12.5k × 20 Yrs)</button>
+          <button type="button" class="preset-btn" data-freq="yearly" data-amt="150000" data-yrs="25">Long-Term Wealth (₹1.5L × 25 Yrs)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">PPF Investment Inputs</div>
+          <div class="input-grid-2">
+            <div class="field">
+              <label for="ppfFreq">Deposit Frequency</label>
+              <select id="ppfFreq">
+                <option value="yearly" selected>Yearly Lump Sum (Before Apr 5)</option>
+                <option value="monthly">Monthly Deposit (Before 5th)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ppfAmount" id="ppfAmountLabel">Yearly Investment Amount (₹)</label>
+              <input type="number" id="ppfAmount" value="150000" min="100" step="500">
+              <span class="hint-small">Statutory annual PPF limit is generally ₹500 min to ₹1,50,000 max</span>
+            </div>
+            <div class="field">
+              <label for="ppfTenure">Investment Duration (Years)</label>
+              <select id="ppfTenure">
+                <option value="15" selected>15 Years (Standard Lock-in)</option>
+                <option value="20">20 Years (15 + 5 Yr Extension)</option>
+                <option value="25">25 Years (15 + 10 Yr Extension)</option>
+                <option value="30">30 Years (15 + 15 Yr Extension)</option>
+                <option value="35">35 Years</option>
+                <option value="40">40 Years</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ppfRate">Expected PPF Interest Rate (% p.a.)</label>
+              <input type="number" id="ppfRate" value="7.1" min="1" max="15" step="0.1">
+              <span class="hint-small">Indicative rate (editable as per quarterly Govt. notification)</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="ppfWarn" class="warn-banner"></div>
+        <div id="ppfErr" class="error-msg"></div>
+
+        <div id="ppfResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated PPF Maturity Value</div>
+            <div class="highlight-value" id="ppfMainVal">₹0</div>
+            <div class="highlight-sub" id="ppfMainSub">Total Interest Earned: ₹0</div>
+          </div>
+
+          <div class="split-bar-wrap">
+            <div class="split-legend">
+              <span><span class="legend-dot" style="background:var(--primary);"></span>Invested: <strong id="ppfInvPct">0%</strong></span>
+              <span><span class="legend-dot" style="background:#16a34a;"></span>Interest Earned: <strong id="ppfIntPct">0%</strong></span>
+            </div>
+            <div class="split-track">
+              <div class="split-seg-1" id="ppfBarInv" style="width:50%;"></div>
+              <div class="split-seg-2" id="ppfBarInt" style="width:50%;"></div>
+            </div>
+          </div>
+
+          <div class="result-grid" id="ppfResultGrid"></div>
+
+          <details class="schedule-details">
+            <summary>View Year-by-Year PPF Balance &amp; Interest Schedule</summary>
+            <div class="table-scroll">
+              <table class="sched-table">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Opening Bal.</th>
+                    <th>Deposit</th>
+                    <th>Interest Earned</th>
+                    <th>Closing Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="ppfSchedBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: EPF CALCULATOR ==================== -->
+      <div id="epfSection" class="hidden">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Quick EPF Career Profiles</label>
+        </div>
+        <div class="preset-group" id="epfPresets">
+          <button type="button" class="preset-btn active" data-age="26" data-ret="58" data-sal="30000" data-bal="50000" data-inc="6">Early Career (Age 26 • ₹30k Basic)</button>
+          <button type="button" class="preset-btn" data-age="32" data-ret="58" data-sal="55000" data-bal="450000" data-inc="6">Mid Career (Age 32 • ₹55k Basic)</button>
+          <button type="button" class="preset-btn" data-age="40" data-ret="60" data-sal="80000" data-bal="1500000" data-inc="5">Senior Staff (Age 40 • ₹80k Basic)</button>
+        </div>
+
+        <div class="group-card">
+          <div class="group-heading">EPF Corpus Inputs</div>
+          <div class="input-grid-3">
+            <div class="field">
+              <label for="epfAge">Current Age (Years)</label>
+              <input type="number" id="epfAge" value="26" min="18" max="59" step="1">
+            </div>
+            <div class="field">
+              <label for="epfRetireAge">Retirement Age (Years)</label>
+              <input type="number" id="epfRetireAge" value="58" min="25" max="70" step="1">
+            </div>
+            <div class="field">
+              <label for="epfBasic">Monthly Basic + DA (₹)</label>
+              <input type="number" id="epfBasic" value="30000" min="1000" step="500">
+            </div>
+            <div class="field">
+              <label for="epfEmpPct">Employee EPF Contribution (%)</label>
+              <input type="number" id="epfEmpPct" value="12" min="1" max="100" step="0.5">
+              <span class="hint-small">Standard is 12% (increase if adding VPF)</span>
+            </div>
+            <div class="field">
+              <label for="epfEmprPct">Employer Total Share (%)</label>
+              <input type="number" id="epfEmprPct" value="12" min="0" max="25" step="0.5">
+              <span class="hint-small">Usually 12% (split between EPS &amp; EPF)</span>
+            </div>
+            <div class="field">
+              <label for="epfCurrentBal">Current EPF Balance (₹)</label>
+              <input type="number" id="epfCurrentBal" value="50000" min="0" step="5000">
+            </div>
+            <div class="field">
+              <label for="epfIncrement">Expected Annual Salary Hike (%)</label>
+              <input type="number" id="epfIncrement" value="6" min="0" max="25" step="0.5">
+            </div>
+            <div class="field">
+              <label for="epfRate">Expected EPF Interest Rate (% p.a.)</label>
+              <input type="number" id="epfRate" value="8.25" min="1" max="15" step="0.05">
+              <span class="hint-small">Indicative rate (editable per EPFO annual rate)</span>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="epfEpsCapCheck" checked>
+            Deduct statutory EPS pension share (8.33% capped at ₹1,250/month) from Employer's share before crediting EPF
+          </label>
+        </div>
+
+        <div id="epfErr" class="error-msg"></div>
+
+        <div id="epfResultWrap">
+          <div class="highlight-banner">
+            <div class="highlight-label">Estimated EPF Corpus at Retirement</div>
+            <div class="highlight-value" id="epfMainVal">₹0</div>
+            <div class="highlight-sub" id="epfMainSub">After 32 years of compounding</div>
+          </div>
+
+          <div class="split-bar-wrap">
+            <div class="split-legend">
+              <span><span class="legend-dot" style="background:var(--primary);"></span>Total Contributions (+Opening): <strong id="epfContPct">0%</strong></span>
+              <span><span class="legend-dot" style="background:#16a34a;"></span>Total Interest Earned: <strong id="epfIntPct">0%</strong></span>
+            </div>
+            <div class="split-track">
+              <div class="split-seg-1" id="epfBarCont" style="width:50%;"></div>
+              <div class="split-seg-2" id="epfBarInt" style="width:50%;"></div>
+            </div>
+          </div>
+
+          <div class="result-grid" id="epfResultGrid"></div>
+
+          <details class="schedule-details">
+            <summary>View Year-by-Year EPF Growth Projection</summary>
+            <div class="table-scroll">
+              <table class="sched-table">
+                <thead>
+                  <tr>
+                    <th>Age</th>
+                    <th>Monthly Basic</th>
+                    <th>Yearly Contrib.</th>
+                    <th>Interest Earned</th>
+                    <th>Closing Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="epfSchedBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyBtn">Copy Active Summary</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">Reset Active Tab</button>
+      </div>
+      <div id="statusNote" class="status-note"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>Key Rules Behind Gratuity, PPF &amp; EPF in India</h2>
+      <ul>
+        <li><strong>Gratuity Formula:</strong> For employees covered under the Payment of Gratuity Act, 1972, gratuity is generally calculated as <code>(Last Drawn Basic + DA) &times; 15 &times; Completed Years &divide; 26</code>, where more than 6 months in the final year is rounded up to the next full year. Standard eligibility generally requires at least 5 years of continuous service (with statutory exceptions such as death or disablement).</li>
+        <li><strong>PPF Interest Timing Tip:</strong> PPF interest is calculated monthly on the lowest balance between the <strong>5th and the last day of each month</strong>, and compounded annually on March 31. Depositing before the 5th of the month (or lump-sum before April 5) maximizes your annual interest.</li>
+        <li><strong>EPF &amp; EPS Split:</strong> Typically, an employee contributes 12% of Basic + DA to EPF, while out of the employer's 12% share, 8.33% (capped at ₹1,250/month on the ₹15,000 wage ceiling) goes to the Employees' Pension Scheme (EPS) and the remainder goes to EPF. Some employers restrict their total contribution to ₹1,800/month—adjust the inputs above to match your payslip.</li>
+      </ul>
+
+      <div class="note-box">
+        <strong>Financial &amp; Tax Disclaimer:</strong> PPF and EPF interest rates, statutory gratuity limits, and income-tax rules (including taxability of interest on high annual EPF employee contributions above ₹2.5 Lakh) are subject to periodic Government of India / EPFO notifications. Treat all results as planning estimates and verify final payouts with your HR/Accounts office or a qualified tax advisor.
+      </div>
+
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Can I extend my PPF account after 15 years?</summary>
+        <p>Yes. After completing the initial 15-year maturity period, PPF accounts can generally be extended indefinitely in <strong>5-year blocks</strong> (with or without fresh deposits) by submitting the extension request within the allowed window.</p>
+      </details>
+      <details>
+        <summary>Why does the EPF calculator ask for my expected annual salary hike?</summary>
+        <p>Because EPF contributions are a percentage of your Basic + DA, even a modest 5%–7% annual salary increment significantly increases your monthly deposits and long-term compounding over 20–30 years.</p>
+      </details>
+      <details>
+        <summary>Is my salary or balance data uploaded anywhere?</summary>
+        <p>No. Every formula runs strictly inside your browser with zero server calls or data storage.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="disclaimer.html">Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabGratuity = document.getElementById("tabGratuity");
+    const tabPpf = document.getElementById("tabPpf");
+    const tabEpf = document.getElementById("tabEpf");
+    const gratuitySection = document.getElementById("gratuitySection");
+    const ppfSection = document.getElementById("ppfSection");
+    const epfSection = document.getElementById("epfSection");
+
+    // Tab 1: Gratuity
+    const gratPresets = document.querySelectorAll("#gratPresets .preset-btn");
+    const gratCoverage = document.getElementById("gratCoverage");
+    const gratSector = document.getElementById("gratSector");
+    const gratBasic = document.getElementById("gratBasic");
+    const gratDa = document.getElementById("gratDa");
+    const gratYears = document.getElementById("gratYears");
+    const gratMonths = document.getElementById("gratMonths");
+    const gratWarn = document.getElementById("gratWarn");
+    const gratErr = document.getElementById("gratErr");
+    const gratResultWrap = document.getElementById("gratResultWrap");
+    const gratMainVal = document.getElementById("gratMainVal");
+    const gratMainSub = document.getElementById("gratMainSub");
+    const gratResultGrid = document.getElementById("gratResultGrid");
+
+    // Tab 2: PPF
+    const ppfPresets = document.querySelectorAll("#ppfPresets .preset-btn");
+    const ppfFreq = document.getElementById("ppfFreq");
+    const ppfAmountLabel = document.getElementById("ppfAmountLabel");
+    const ppfAmount = document.getElementById("ppfAmount");
+    const ppfTenure = document.getElementById("ppfTenure");
+    const ppfRate = document.getElementById("ppfRate");
+    const ppfWarn = document.getElementById("ppfWarn");
+    const ppfErr = document.getElementById("ppfErr");
+    const ppfResultWrap = document.getElementById("ppfResultWrap");
+    const ppfMainVal = document.getElementById("ppfMainVal");
+    const ppfMainSub = document.getElementById("ppfMainSub");
+    const ppfInvPct = document.getElementById("ppfInvPct");
+    const ppfIntPct = document.getElementById("ppfIntPct");
+    const ppfBarInv = document.getElementById("ppfBarInv");
+    const ppfBarInt = document.getElementById("ppfBarInt");
+    const ppfResultGrid = document.getElementById("ppfResultGrid");
+    const ppfSchedBody = document.getElementById("ppfSchedBody");
+
+    // Tab 3: EPF
+    const epfPresets = document.querySelectorAll("#epfPresets .preset-btn");
+    const epfAge = document.getElementById("epfAge");
+    const epfRetireAge = document.getElementById("epfRetireAge");
+    const epfBasic = document.getElementById("epfBasic");
+    const epfEmpPct = document.getElementById("epfEmpPct");
+    const epfEmprPct = document.getElementById("epfEmprPct");
+    const epfCurrentBal = document.getElementById("epfCurrentBal");
+    const epfIncrement = document.getElementById("epfIncrement");
+    const epfRate = document.getElementById("epfRate");
+    const epfEpsCapCheck = document.getElementById("epfEpsCapCheck");
+    const epfErr = document.getElementById("epfErr");
+    const epfResultWrap = document.getElementById("epfResultWrap");
+    const epfMainVal = document.getElementById("epfMainVal");
+    const epfMainSub = document.getElementById("epfMainSub");
+    const epfContPct = document.getElementById("epfContPct");
+    const epfIntPct = document.getElementById("epfIntPct");
+    const epfBarCont = document.getElementById("epfBarCont");
+    const epfBarInt = document.getElementById("epfBarInt");
+    const epfResultGrid = document.getElementById("epfResultGrid");
+    const epfSchedBody = document.getElementById("epfSchedBody");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusNote = document.getElementById("statusNote");
+
+    let activeTab = "gratuity";
+
+    function formatINR(num) {
+      if (!isFinite(num)) return "₹0";
+      const r = Math.round(num);
+      return `${r < 0 ? "-" : ""}₹${Math.abs(r).toLocaleString("en-IN")}`;
+    }
+
+    function formatCompactINR(num) {
+      const abs = Math.abs(num);
+      if (abs >= 10000000) return `₹${(num / 10000000).toFixed(2)} Crore`;
+      if (abs >= 100000) return `₹${(num / 100000).toFixed(2)} Lakh`;
+      return formatINR(num);
+    }
+
+    function renderGrid(container, items) {
+      container.innerHTML = items.map(it => `
+        <div class="result-item">
+          <div class="result-label">${it.label}</div>
+          <div class="result-value">${it.value}</div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== TAB 1: GRATUITY ====================
+    function calculateGratuity() {
+      const covered = gratCoverage.value === "covered";
+      const isGovt = gratSector.value === "govt";
+      const basic = parseFloat(gratBasic.value);
+      const da = parseFloat(gratDa.value) || 0;
+      const yrs = parseInt(gratYears.value, 10);
+      const mos = parseInt(gratMonths.value, 10) || 0;
+
+      if (
+        isNaN(basic) || basic < 0 || da < 0 ||
+        isNaN(yrs) || yrs < 0 || yrs > 60 ||
+        mos < 0 || mos > 11
+      ) {
+        gratErr.textContent = "Please enter valid salary, years (0–60), and additional months (0–11).";
+        gratErr.style.display = "block";
+        gratWarn.style.display = "none";
+        gratResultWrap.style.display = "none";
+        return;
+      }
+
+      gratErr.style.display = "none";
+      gratResultWrap.style.display = "block";
+
+      const lastSalary = basic + da;
+      // Under Gratuity Act: > 6 months (i.e., 7 to 11 months) rounds up to next full year
+      const roundedYears = covered ? (mos > 6 ? yrs + 1 : yrs) : yrs;
+      const divisor = covered ? 26 : 30;
+      const gratuity = (lastSalary * 15 * roundedYears) / divisor;
+
+      // Eligibility warning
+      const totalMonths = yrs * 12 + mos;
+      if (totalMonths < 60) {
+        gratWarn.textContent = totalMonths >= 54 && covered
+          ? "Note: Standard statutory gratuity usually requires 5 years of continuous service (though some legal interpretations recognize 4 years 240 days for a 5-day/6-day week). Confirm eligibility with your HR."
+          : "Note: Statutory gratuity generally requires at least 5 years of continuous service (except in cases of death or disablement). The amount below shows the formula estimate.";
+        gratWarn.style.display = "block";
+      } else {
+        gratWarn.style.display = "none";
+      }
+
+      const exemptCap = isGovt ? 2500000 : 2000000;
+      const exemptAmt = isGovt ? gratuity : Math.min(gratuity, exemptCap);
+      const taxableAmt = Math.max(0, gratuity - exemptAmt);
+
+      gratMainVal.textContent = formatINR(gratuity);
+      gratMainSub.textContent =
+        `${formatCompactINR(gratuity)} • Formula: ${formatINR(lastSalary)} × 15 × ${roundedYears} ÷ ${divisor}`;
+
+      const items = [
+        { label: "Last Drawn (Basic + DA)", value: formatINR(lastSalary) },
+        { label: "Actual Service Duration", value: `${yrs} yrs ${mos} mos` },
+        { label: "Years Counted for Formula", value: `${roundedYears} ${roundedYears === 1 ? "year" : "years"}` },
+        { label: "Formula Basis", value: covered ? "15 / 26 (Act Covered)" : "15 / 30 (Non-Covered)" },
+        { label: isGovt ? "Tax Exemption Status" : "Est. Tax-Exempt (up to ₹20L)", value: isGovt ? "Generally Exempt (Govt.)" : formatINR(exemptAmt) },
+        { label: "Est. Taxable Portion", value: formatINR(taxableAmt) }
+      ];
+
+      renderGrid(gratResultGrid, items);
+    }
+
+    gratPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        gratPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        gratCoverage.value = btn.dataset.cov;
+        gratBasic.value = btn.dataset.basic;
+        gratDa.value = btn.dataset.da;
+        gratYears.value = btn.dataset.yrs;
+        gratMonths.value = btn.dataset.mos;
+        gratSector.value = Number(btn.dataset.da) > 0 ? "govt" : "private";
+        calculateGratuity();
+      });
+    });
+
+    [gratCoverage, gratSector, gratBasic, gratDa, gratYears, gratMonths].forEach(el => {
+      el.addEventListener("input", () => {
+        gratPresets.forEach(b => b.classList.remove("active"));
+        calculateGratuity();
+      });
+    });
+
+    // ==================== TAB 2: PPF CALCULATOR ====================
+    function calculatePpf() {
+      const freq = ppfFreq.value;
+      const amt = parseFloat(ppfAmount.value);
+      const years = parseInt(ppfTenure.value, 10) || 15;
+      const ratePct = parseFloat(ppfRate.value);
+
+      ppfAmountLabel.textContent = freq === "monthly"
+        ? "Monthly Deposit Amount (₹)"
+        : "Yearly Investment Amount (₹)";
+
+      if (isNaN(amt) || amt <= 0 || isNaN(ratePct) || ratePct <= 0 || ratePct > 20) {
+        ppfErr.textContent = "Please enter valid positive deposit amount and interest rate (1%–20%).";
+        ppfErr.style.display = "block";
+        ppfWarn.style.display = "none";
+        ppfResultWrap.style.display = "none";
+        return;
+      }
+
+      ppfErr.style.display = "none";
+      ppfResultWrap.style.display = "block";
+
+      const annualDeposit = freq === "monthly" ? amt * 12 : amt;
+      if (annualDeposit > 150000) {
+        ppfWarn.textContent = `Note: Your annual total (${formatINR(annualDeposit)}) exceeds the standard statutory PPF cap of ₹1,50,000 per financial year. Excess deposits do not typically earn PPF interest.`;
+        ppfWarn.style.display = "block";
+      } else if (annualDeposit < 500) {
+        ppfWarn.textContent = "Note: PPF accounts require a minimum deposit of ₹500 per financial year to stay active.";
+        ppfWarn.style.display = "block";
+      } else {
+        ppfWarn.style.display = "none";
+      }
+
+      const r = ratePct / 100;
+      let balance = 0;
+      let totalInvested = 0;
+      let totalInterest = 0;
+      const rows = [];
+
+      for (let y = 1; y <= years; y++) {
+        const opening = balance;
+        let yrInterest = 0;
+
+        if (freq === "yearly") {
+          // Deposited lump-sum before April 5 -> earns full-year interest
+          balance += amt;
+          totalInvested += amt;
+          yrInterest = balance * r;
+          balance += yrInterest;
+        } else {
+          // Deposited monthly before 5th -> monthly interest accrued, credited at year-end
+          for (let m = 1; m <= 12; m++) {
+            balance += amt;
+            totalInvested += amt;
+            yrInterest += balance * (r / 12);
+          }
+          balance += yrInterest;
+        }
+
+        totalInterest += yrInterest;
+        rows.push({
+          year: y,
+          opening,
+          deposit: annualDeposit,
+          interest: yrInterest,
+          closing: balance
+        });
+      }
+
+      const maturity = balance;
+      const invPct = maturity > 0 ? (totalInvested / maturity) * 100 : 0;
+      const intPct = 100 - invPct;
+      const gainMultiple = totalInvested > 0 ? maturity / totalInvested : 0;
+
+      ppfMainVal.textContent = formatINR(maturity);
+      ppfMainSub.textContent =
+        `${formatCompactINR(maturity)} • Total Interest Earned: ${formatINR(totalInterest)} (${gainMultiple.toFixed(2)}× your deposit)`;
+
+      ppfInvPct.textContent = `${invPct.toFixed(1)}%`;
+      ppfIntPct.textContent = `${intPct.toFixed(1)}%`;
+      ppfBarInv.style.width = `${invPct.toFixed(1)}%`;
+      ppfBarInt.style.width = `${intPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Annual Deposit", value: formatINR(annualDeposit) },
+        { label: "Total Amount Invested", value: formatINR(totalInvested) },
+        { label: "Total Interest Earned", value: formatINR(totalInterest) },
+        { label: "Maturity Value", value: formatINR(maturity) },
+        { label: "Tenure & Rate", value: `${years} Yrs @ ${ratePct}%` },
+        { label: "Tax Status (Old Regime)", value: "EEE (Generally Tax-Free)" }
+      ];
+
+      renderGrid(ppfResultGrid, items);
+
+      ppfSchedBody.innerHTML = rows.map(row => `
+        <tr>
+          <td>Year ${row.year}</td>
+          <td>${formatINR(row.opening)}</td>
+          <td>${formatINR(row.deposit)}</td>
+          <td>${formatINR(row.interest)}</td>
+          <td><strong>${formatINR(row.closing)}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    ppfPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        ppfPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ppfFreq.value = btn.dataset.freq;
+        ppfAmount.value = btn.dataset.amt;
+        ppfTenure.value = btn.dataset.yrs;
+        calculatePpf();
+      });
+    });
+
+    [ppfFreq, ppfAmount, ppfTenure, ppfRate].forEach(el => {
+      el.addEventListener("input", () => {
+        if (el === ppfFreq) {
+          // Helpful auto-adjust when switching between yearly & monthly
+          const cur = parseFloat(ppfAmount.value) || 0;
+          if (ppfFreq.value === "monthly" && cur > 25000) ppfAmount.value = Math.round(cur / 12);
+          else if (ppfFreq.value === "yearly" && cur <= 20000) ppfAmount.value = Math.round(cur * 12);
+        }
+        ppfPresets.forEach(b => b.classList.remove("active"));
+        calculatePpf();
+      });
+    });
+
+    // ==================== TAB 3: EPF CALCULATOR ====================
+    function calculateEpf() {
+      const curAge = parseInt(epfAge.value, 10);
+      const retAge = parseInt(epfRetireAge.value, 10);
+      const startBasic = parseFloat(epfBasic.value);
+      const empPct = parseFloat(epfEmpPct.value);
+      const emprPct = parseFloat(epfEmprPct.value);
+      const initBal = parseFloat(epfCurrentBal.value) || 0;
+      const incPct = parseFloat(epfIncrement.value) || 0;
+      const ratePct = parseFloat(epfRate.value);
+      const useEpsCap = epfEpsCapCheck.checked;
+
+      if (
+        isNaN(curAge) || isNaN(retAge) || curAge < 18 || retAge <= curAge || retAge > 75 ||
+        isNaN(startBasic) || startBasic <= 0 ||
+        isNaN(empPct) || empPct < 0 || empPct > 100 ||
+        isNaN(emprPct) || emprPct < 0 || emprPct > 50 ||
+        initBal < 0 || incPct < 0 || incPct > 30 ||
+        isNaN(ratePct) || ratePct <= 0 || ratePct > 20
+      ) {
+        epfErr.textContent = "Please ensure Retirement Age is greater than Current Age and all inputs are valid positive values.";
+        epfErr.style.display = "block";
+        epfResultWrap.style.display = "none";
+        return;
+      }
+
+      epfErr.style.display = "none";
+      epfResultWrap.style.display = "block";
+
+      const totalYears = retAge - curAge;
+      const rMonthly = (ratePct / 100) / 12;
+
+      let balance = initBal;
+      let basic = startBasic;
+      let totalEmpContrib = 0;
+      let totalEmprEpf = 0;
+      let totalEpsDiverted = 0;
+      let totalInterest = 0;
+      const rows = [];
+
+      for (let y = 1; y <= totalYears; y++) {
+        const monthlyEmp = basic * (empPct / 100);
+        const monthlyEmprTotal = basic * (emprPct / 100);
+
+        let monthlyEps = 0;
+        if (useEpsCap && emprPct > 0) {
+          // Statutory EPS is 8.33% of Basic+DA capped at ₹1,250/month (on ₹15,000 wage ceiling), not exceeding employer share
+          monthlyEps = Math.min(basic * 0.0833, 1250, monthlyEmprTotal);
+        }
+        const monthlyEmprEpf = Math.max(0, monthlyEmprTotal - monthlyEps);
+        const monthlyEpfDeposit = monthlyEmp + monthlyEmprEpf;
+
+        let yrInterest = 0;
+        for (let m = 1; m <= 12; m++) {
+          balance += monthlyEpfDeposit;
+          yrInterest += balance * rMonthly;
+        }
+        balance += yrInterest;
+
+        const yrContrib = monthlyEpfDeposit * 12;
+        totalEmpContrib += monthlyEmp * 12;
+        totalEmprEpf += monthlyEmprEpf * 12;
+        totalEpsDiverted += monthlyEps * 12;
+        totalInterest += yrInterest;
+
+        rows.push({
+          age: curAge + y,
+          basic,
+          yrContrib,
+          yrInterest,
+          closing: balance
+        });
+
+        basic = basic * (1 + incPct / 100);
+      }
+
+      const finalCorpus = balance;
+      const totalInflow = initBal + totalEmpContrib + totalEmprEpf;
+      const contPct = finalCorpus > 0 ? (totalInflow / finalCorpus) * 100 : 0;
+      const intPct = 100 - contPct;
+
+      epfMainVal.textContent = formatINR(finalCorpus);
+      epfMainSub.textContent =
+        `${formatCompactINR(finalCorpus)} after ${totalYears} years (Age ${retAge}) • Total Interest: ${formatCompactINR(totalInterest)}`;
+
+      epfContPct.textContent = `${contPct.toFixed(1)}%`;
+      epfIntPct.textContent = `${intPct.toFixed(1)}%`;
+      epfBarCont.style.width = `${contPct.toFixed(1)}%`;
+      epfBarInt.style.width = `${intPct.toFixed(1)}%`;
+
+      const items = [
+        { label: "Years to Retirement", value: `${totalYears} years` },
+        { label: "Your Total EPF Share", value: formatINR(totalEmpContrib) },
+        { label: "Employer EPF Share", value: formatINR(totalEmprEpf) },
+        { label: "Total Interest Earned", value: formatINR(totalInterest) },
+        { label: "Opening Balance Included", value: formatINR(initBal) },
+        { label: "Est. EPS Pension Pool (Separate)", value: formatINR(totalEpsDiverted) }
+      ];
+
+      renderGrid(epfResultGrid, items);
+
+      epfSchedBody.innerHTML = rows.map(row => `
+        <tr>
+          <td>Age ${row.age}</td>
+          <td>${formatINR(row.basic)}</td>
+          <td>${formatINR(row.yrContrib)}</td>
+          <td>${formatINR(row.yrInterest)}</td>
+          <td><strong>${formatINR(row.closing)}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    epfPresets.forEach(btn => {
+      btn.addEventListener("click", () => {
+        epfPresets.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        epfAge.value = btn.dataset.age;
+        epfRetireAge.value = btn.dataset.ret;
+        epfBasic.value = btn.dataset.sal;
+        epfCurrentBal.value = btn.dataset.bal;
+        epfIncrement.value = btn.dataset.inc;
+        epfEmpPct.value = "12";
+        epfEmprPct.value = "12";
+        epfRate.value = "8.25";
+        epfEpsCapCheck.checked = true;
+        calculateEpf();
+      });
+    });
+
+    [epfAge, epfRetireAge, epfBasic, epfEmpPct, epfEmprPct, epfCurrentBal, epfIncrement, epfRate, epfEpsCapCheck].forEach(el => {
+      el.addEventListener("input", () => {
+        epfPresets.forEach(b => b.classList.remove("active"));
+        calculateEpf();
+      });
+    });
+
+    // ==================== TAB SWITCHING, COPY & RESET ====================
+    function switchTab(name) {
+      activeTab = name;
+      tabGratuity.classList.toggle("active", name === "gratuity");
+      tabPpf.classList.toggle("active", name === "ppf");
+      tabEpf.classList.toggle("active", name === "epf");
+      gratuitySection.classList.toggle("hidden", name !== "gratuity");
+      ppfSection.classList.toggle("hidden", name !== "ppf");
+      epfSection.classList.toggle("hidden", name !== "epf");
+      statusNote.textContent = "";
+    }
+
+    tabGratuity.addEventListener("click", () => switchTab("gratuity"));
+    tabPpf.addEventListener("click", () => switchTab("ppf"));
+    tabEpf.addEventListener("click", () => switchTab("epf"));
+
+    copyBtn.addEventListener("click", () => {
+      let title = "DailyFixBox Gratuity Estimate:";
+      let mainVal = gratMainVal.textContent;
+      let grid = gratResultGrid;
+      if (activeTab === "ppf") {
+        title = "DailyFixBox PPF Maturity Estimate:";
+        mainVal = ppfMainVal.textContent;
+        grid = ppfResultGrid;
+      } else if (activeTab === "epf") {
+        title = "DailyFixBox EPF Retirement Corpus Estimate:";
+        mainVal = epfMainVal.textContent;
+        grid = epfResultGrid;
+      }
+
+      const lines = [title, `- Primary Estimate: ${mainVal}`];
+      grid.querySelectorAll(".result-item").forEach(item => {
+        lines.push(`- ${item.querySelector(".result-label").innerText}: ${item.querySelector(".result-value").innerText}`);
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        copyBtn.textContent = "Copied!";
+        statusNote.textContent = "Summary copied to clipboard.";
+        setTimeout(() => (copyBtn.textContent = "Copy Active Summary"), 1800);
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (activeTab === "gratuity") {
+        gratPresets[0].click();
+      } else if (activeTab === "ppf") {
+        ppfRate.value = "7.1";
+        ppfPresets[0].click();
+      } else {
+        epfPresets[0].click();
+      }
+      statusNote.textContent = "";
+    });
+
+    document.getElementById("footerYear").textContent = new Date().getFullYear();
+    calculateGratuity();
+    calculatePpf();
+    calculateEpf();
+  </script>
+
+</body>
+</html>
