@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Official Letter, Leave Application &amp; Email Writer (English &amp; Odia) | DailyFixBox</title>
-  <meta name="description" content="Write clean official letters, leave applications, and professional emails in English or Odia. Works offline with instant templates plus optional AI polish via Cloudflare Worker, with Word (.doc) and A4 PDF print export.">
+  <meta name="description" content="Draft properly formatted Leave Applications, Official Letters, and Professional Emails in English or Odia—works instantly offline with smart templates plus AI polish, Word (.doc), and A4 PDF print export.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="shortcut icon" href="favicon.svg?v=2">
   <link rel="stylesheet" href="style.css">
   <style>
     .container.writer-container {
@@ -18,15 +20,16 @@
       margin-bottom: 16px;
       background: var(--bg);
       padding: 6px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
 
     .tab-btn {
-      padding: 11px 10px;
+      padding: 11px 12px;
       border: none;
-      border-radius: 8px;
-      font-size: 0.91rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       background: transparent;
@@ -36,13 +39,13 @@
 
     .tab-btn:hover {
       color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
     }
 
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
     }
 
     .top-strip {
@@ -50,12 +53,12 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .seg-group {
@@ -70,18 +73,45 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 700;
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .seg-btn.active {
-      background: var(--primary);
+      background: var(--text);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    .tone-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .tone-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tone-group select {
+      width: auto;
+      padding: 7px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      cursor: pointer;
     }
 
     .mini-btn {
@@ -90,8 +120,9 @@
       border: 1.5px solid var(--border);
       border-radius: 8px;
       padding: 6px 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -99,40 +130,7 @@
     .mini-btn:hover:not(:disabled) {
       border-color: var(--primary);
       color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .mini-btn.primary-mini {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .mini-btn.primary-mini:hover {
-      background: var(--primary-dark);
-      border-color: var(--primary-dark);
-      color: #ffffff;
-    }
-
-    /* AI Config Drawer */
-    .config-drawer {
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    .config-drawer.open {
-      display: block;
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
+      background: var(--primary-soft);
     }
 
     .preset-group {
@@ -143,12 +141,13 @@
     }
 
     .preset-btn {
-      background: #f1f5f9;
-      color: var(--text);
+      background: #ffffff;
+      color: var(--muted);
       border: 1.5px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -156,7 +155,7 @@
 
     .preset-btn:hover,
     .preset-btn.active {
-      background: #eff6ff;
+      background: var(--primary-soft);
       border-color: var(--primary);
       color: var(--primary);
     }
@@ -164,25 +163,28 @@
     .workspace-grid {
       display: grid;
       grid-template-columns: 0.96fr 1.04fr;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
     }
 
     .form-card,
     .output-card {
-      background: var(--bg);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
     }
 
     .section-heading {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--primary-dark);
-      margin-bottom: 12px;
+      letter-spacing: 0.45px;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -193,46 +195,47 @@
     .input-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 11px;
+      gap: 12px;
     }
 
     .field textarea {
       width: 100%;
-      min-height: 82px;
-      padding: 10px 11px;
+      min-height: 88px;
+      padding: 10px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+      border-radius: 10px;
+      font-family: "Inter", "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text);
       background: #ffffff;
       resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .field textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3.5px rgba(29, 78, 216, 0.12);
     }
 
     .hint-small {
       display: block;
       font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.4;
+      margin-top: 5px;
+      line-height: 1.45;
     }
 
     .subject-bar {
       display: none;
       gap: 8px;
       align-items: center;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 11px;
     }
 
     .subject-bar.show {
@@ -240,7 +243,7 @@
     }
 
     .subject-bar label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
@@ -256,7 +259,7 @@
       font-weight: 700;
       color: var(--text);
       padding: 2px 4px;
-      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+      font-family: "Inter", "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
     }
 
     .subject-bar input:focus {
@@ -265,23 +268,23 @@
 
     #draftOutput {
       width: 100%;
-      min-height: 460px;
+      min-height: 465px;
       padding: 22px 24px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
       background: #ffffff;
       color: #0f172a;
       font-family: "Noto Sans Oriya", "Nirmala UI", "Segoe UI", Georgia, serif;
       font-size: 0.98rem;
       line-height: 1.72;
       resize: vertical;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
     }
 
     #draftOutput:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3.5px rgba(29, 78, 216, 0.12);
     }
 
     .output-meta {
@@ -290,20 +293,28 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 8px 0 12px;
-      font-size: 0.8rem;
+      margin: 9px 0 13px;
+      font-size: 0.79rem;
       color: var(--muted);
       font-weight: 600;
     }
 
-    .ai-badge {
-      background: #eff6ff;
+    .mode-badge {
+      background: var(--primary-soft);
       color: var(--primary-dark);
       border: 1px solid #bfdbfe;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .mode-badge.ai-on {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
     }
 
     .btn-success {
@@ -311,38 +322,41 @@
     }
 
     .btn-success:hover:not(:disabled) {
-      background: #15803d;
+      background: #166534;
     }
 
     .btn-ai {
-      background: #7c3aed;
+      background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%);
     }
 
     .btn-ai:hover:not(:disabled) {
-      background: #6d28d9;
+      background: linear-gradient(135deg, #5b21b6 0%, #4338ca 100%);
+      box-shadow: 0 6px 14px -3px rgba(109, 40, 217, 0.35);
     }
 
     .btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .error-msg {
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 10px 13px;
-      border-radius: 9px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 0.86rem;
-      margin-bottom: 12px;
+      font-weight: 500;
+      margin-bottom: 14px;
       display: none;
     }
 
     .status-note {
       margin-top: 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: #166534;
+      color: #15803d;
       min-height: 18px;
     }
 
@@ -350,14 +364,12 @@
       display: none !important;
     }
 
-    /* Hidden clean print container */
     #printSheet {
       display: none;
     }
 
-    @media (max-width: 920px) {
-      .workspace-grid,
-      .config-grid {
+    @media (max-width: 940px) {
+      .workspace-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -405,7 +417,10 @@
 
   <header>
     <div class="container nav-wrap">
-      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <a href="index.html" class="logo">
+        <img src="favicon.svg?v=2" alt="" class="logo-mark" width="32" height="32">
+        <span>Daily<span>FixBox</span></span>
+      </a>
       <nav>
         <a href="index.html">All Tools</a>
         <a href="about.html">About</a>
@@ -419,12 +434,12 @@
       <a href="index.html">Home</a> &rsaquo; Official Letter, Leave Application &amp; Email Writer
     </div>
 
-    <div class="hero" style="text-align:left; margin: 0 0 18px; max-width: 100%;">
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
       <h1>Official Letter, Leave Application &amp; Email Writer</h1>
-      <p style="margin-bottom:0;">Draft properly formatted Leave Applications, Office Letters, and Professional Emails in <strong>English</strong> or <strong>Odia (ଓଡ଼ିଆ)</strong>—instantly offline with smart templates, or polished with optional AI assistance.</p>
+      <p style="margin-bottom:0;">Create clean, properly formatted Leave Applications, Office Letters, and Professional Emails in <strong>English</strong> or <strong>Odia (ଓଡ଼ିଆ)</strong>—instantly offline or polished with AI.</p>
     </div>
 
-    <section class="tool-box">
+    <section class="tool-box" style="padding: 20px;">
       <!-- CATEGORY TABS -->
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" data-cat="leave">Leave Application</button>
@@ -432,54 +447,33 @@
         <button type="button" class="tab-btn" data-cat="email">Professional Email</button>
       </div>
 
-      <!-- LANGUAGE + TONE + AI CONFIG STRIP -->
+      <!-- LANGUAGE & TONE BAR -->
       <div class="top-strip">
         <div class="seg-group" role="group" aria-label="Document language">
           <button type="button" class="seg-btn active" id="langEnBtn">English</button>
           <button type="button" class="seg-btn" id="langOrBtn">ଓଡ଼ିଆ (Odia)</button>
         </div>
 
-        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
-          <label for="toneSelect" style="font-size:0.83rem; font-weight:700; color:var(--muted);">Tone:</label>
-          <select id="toneSelect" style="width:auto; padding:6px 10px; font-size:0.84rem; font-weight:600;">
+        <div class="tone-group">
+          <label for="toneSelect">Writing Tone:</label>
+          <select id="toneSelect">
             <option value="formal" selected>Formal / Official</option>
             <option value="polite">Polite &amp; Respectful</option>
             <option value="crisp">Short &amp; Crisp</option>
           </select>
-          <button type="button" class="mini-btn" id="toggleConfigBtn">AI Worker Setup (Optional)</button>
         </div>
       </div>
 
-      <!-- OPTIONAL CLOUDFLARE WORKER / AI SETUP DRAWER -->
-      <div class="config-drawer" id="configDrawer">
-        <div class="config-grid">
-          <div class="field">
-            <label for="workerUrlInput">Cloudflare Worker URL (Shared with AI Assistant)</label>
-            <input type="url" id="workerUrlInput" placeholder="https://dailyfixbox-ai.yourname.workers.dev/api/ai-chat">
-            <span class="hint-small">Instant Templates work completely offline. Connect your Worker only if you want AI Polish / Custom AI Writing.</span>
-          </div>
-          <div class="field">
-            <label for="directKeyInput">Optional: Local Test Gemini Key (Browser Session Only)</label>
-            <input type="password" id="directKeyInput" placeholder="Leave blank on live site">
-            <span class="hint-small">Used only for your private local testing; never hardcode API keys in public HTML.</span>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="mini-btn primary-mini" id="saveConfigBtn">Save AI Setup</button>
-          <button type="button" class="mini-btn" id="closeConfigBtn">Close</button>
-        </div>
-      </div>
-
-      <!-- DYNAMIC QUICK PRESETS -->
+      <!-- QUICK PRESETS -->
       <div class="preset-group" id="presetGroup"></div>
 
       <div id="errBox" class="error-msg"></div>
 
       <div class="workspace-grid">
-        <!-- ==================== LEFT: DETAILS FORM ==================== -->
+        <!-- LEFT: FORM INPUTS -->
         <div class="form-card">
           <div class="section-heading">
-            <span>1. Enter Application / Letter Details</span>
+            <span>1. Document Details</span>
             <button type="button" class="mini-btn" id="loadSampleBtn">Fill Sample</button>
           </div>
 
@@ -493,8 +487,8 @@
               <input type="date" id="fDate">
             </div>
             <div class="field">
-              <label for="fToTitle" id="lblToTitle">Recipient Designation / Name</label>
-              <input type="text" id="fToTitle" placeholder="e.g., The Registrar / The Branch Manager">
+              <label for="fToTitle" id="lblToTitle">Recipient Designation / Authority</label>
+              <input type="text" id="fToTitle" placeholder="e.g., The Registrar / Branch Manager">
             </div>
             <div class="field">
               <label for="fToOrg" id="lblToOrg">Office / Organization / Place</label>
@@ -505,13 +499,13 @@
               <input type="text" id="fFromName" placeholder="e.g., Rajesh Kumar Das">
             </div>
             <div class="field">
-              <label for="fFromRole">Your Designation / Class / Account No.</label>
-              <input type="text" id="fFromRole" placeholder="e.g., Junior Assistant / Student / A/c No.">
+              <label for="fFromRole">Your Designation / Class / A/c No.</label>
+              <input type="text" id="fFromRole" placeholder="e.g., Accounts Assistant / Student">
             </div>
           </div>
 
-          <!-- LEAVE-SPECIFIC FIELDS -->
-          <div class="input-grid-2" id="leaveFieldsWrap" style="margin-top:11px;">
+          <!-- LEAVE DATES -->
+          <div class="input-grid-2" id="leaveFieldsWrap" style="margin-top:12px;">
             <div class="field">
               <label for="fFromDate">Leave From Date</label>
               <input type="date" id="fFromDate">
@@ -522,43 +516,42 @@
             </div>
           </div>
 
-          <!-- ADVANCE / OFFICIAL EXTRA FIELD -->
-          <div class="input-grid-2 hidden" id="amountFieldWrap" style="margin-top:11px;">
+          <!-- OFFICIAL EXTRA FIELDS -->
+          <div class="input-grid-2 hidden" id="amountFieldWrap" style="margin-top:12px;">
             <div class="field">
               <label for="fAmount">Estimated Amount / Ref. No. (Optional)</label>
-              <input type="text" id="fAmount" placeholder="e.g., ₹5,000 or Ref No. 123">
+              <input type="text" id="fAmount" placeholder="e.g., Rs. 5,000/- or Ref No. 123">
             </div>
             <div class="field">
               <label for="fThrough">Through Proper Channel (Optional)</label>
-              <input type="text" id="fThrough" placeholder="e.g., Head of Department / Accounts Officer">
+              <input type="text" id="fThrough" placeholder="e.g., Head of Department / CoF">
             </div>
           </div>
 
-          <div class="field" style="margin-top:11px;">
+          <div class="field" style="margin-top:12px;">
             <label for="fContact">Mobile Number / Email (Optional)</label>
             <input type="text" id="fContact" placeholder="e.g., +91 98765 43210">
           </div>
 
-          <div class="field" style="margin-top:11px;">
+          <div class="field" style="margin-top:12px;">
             <label for="fReason">Reason / Key Points / Custom Instructions</label>
-            <textarea id="fReason" placeholder="Write the exact reason or key points you want included (e.g., urgent family work at home, fever &amp; doctor advised 3 days rest, or purchase of office items)..."></textarea>
-            <span class="hint-small">Instant Draft uses these points directly. Click <strong>Polish with AI</strong> to rewrite naturally in polished English or Odia.</span>
+            <textarea id="fReason" placeholder="Enter your exact reason or key points to include in the letter or email..."></textarea>
+            <span class="hint-small">Draft updates instantly offline. Click <strong>Polish with AI</strong> for natural, refined wording in English or Odia.</span>
           </div>
 
-          <div class="actions" style="margin-top:14px;">
-            <button type="button" class="btn" id="genInstantBtn">Generate Instant Draft</button>
+          <div class="actions" style="margin-top:16px;">
+            <button type="button" class="btn" id="genInstantBtn">Refresh Instant Draft</button>
             <button type="button" class="btn btn-ai" id="aiPolishBtn">Polish / Rewrite with AI</button>
           </div>
         </div>
 
-        <!-- ==================== RIGHT: LIVE EDITABLE DOCUMENT ==================== -->
+        <!-- RIGHT: EDITABLE DRAFT OUTPUT -->
         <div class="output-card">
           <div class="section-heading">
             <span>2. Ready-to-Use Draft (Editable)</span>
-            <span class="ai-badge" id="draftModeBadge">Instant Offline Draft</span>
+            <span class="mode-badge" id="draftModeBadge">Instant Offline Draft</span>
           </div>
 
-          <!-- EMAIL SUBJECT STRIP -->
           <div class="subject-bar" id="subjectBar">
             <label for="emailSubject">Subject:</label>
             <input type="text" id="emailSubject" placeholder="Email subject line...">
@@ -569,7 +562,7 @@
 
           <div class="output-meta">
             <span id="draftStats">0 words &bull; 0 characters</span>
-            <span>You can edit any word directly above before copying or downloading</span>
+            <span>Edit any line directly before copying or exporting</span>
           </div>
 
           <div class="actions" style="margin-top:0;">
@@ -584,25 +577,24 @@
     </section>
 
     <section class="info-section">
-      <h2>Tips for Clean Official Applications &amp; Emails</h2>
+      <h2>How to Get Clean, Print-Ready Applications</h2>
       <ul>
-        <li><strong>Instant Offline Mode vs. AI Polish:</strong> The <strong>Generate Instant Draft</strong> button creates a structured, ready-to-print English or Odia letter locally inside your browser without needing any API key. If you have connected your Cloudflare Worker, <strong>Polish / Rewrite with AI</strong> refines wording for complex or custom situations.</li>
-        <li><strong>Printing Official Letters on A4:</strong> Click <strong>Print / Save PDF</strong> to print only the formatted letter on a clean A4 page without website menus or footers, or click <strong>Download Word (.DOC)</strong> to add your office letterhead or logo in Microsoft Word.</li>
-        <li><strong>Need to Convert Your Odia Letter to Akruti Font for DTP?</strong> Copy the Odia Unicode draft from above and paste it into our <a href="odia-unicode-akruti.html" style="color:var(--primary); font-weight:700;">Odia Unicode &harr; Akruti Converter</a>.</li>
+        <li><strong>Instant Offline + AI Polish:</strong> Structured English and Odia drafts generate immediately inside your browser without waiting. Click <strong>Polish / Rewrite with AI</strong> whenever you need custom phrasing for unique situations.</li>
+        <li><strong>Clean A4 Print or Word Editing:</strong> Use <strong>Print / Save PDF</strong> to print only the formatted application cleanly on A4 paper, or click <strong>Download Word (.DOC)</strong> to add an institutional letterhead or signature in Microsoft Word.</li>
+        <li><strong>Need Legacy Odia Akruti Font for DTP?</strong> Paste your finished Odia Unicode letter into our <a href="odia-unicode-akruti.html" style="font-weight:700;">Odia Unicode &harr; Akruti Converter</a>.</li>
       </ul>
 
       <div class="note-box">
-        <strong>Review &amp; Privacy Note:</strong> Always verify names, dates, reference numbers, and official rules before submitting any formal letter or email. Instant drafts remain entirely inside your browser; when using the optional AI Polish button, only the fields you enter are sent to your configured Worker / Gemini endpoint. Avoid entering sensitive passwords, PINs, or confidential ID numbers.
+        <strong>Review &amp; Privacy Note:</strong> Always double-check names, dates, amounts, and institutional procedures before submitting official letters. Avoid entering passwords, OTPs, or sensitive account PINs when using AI polish.
       </div>
     </section>
   </main>
 
-  <!-- CLEAN A4 PRINT LAYER -->
   <div id="printSheet"></div>
 
   <footer>
     <div class="container footer-wrap">
-      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <p>&copy; <span id="footerYear">2027</span> DailyFixBox. All rights reserved.</p>
       <div class="footer-links">
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
@@ -613,23 +605,14 @@
   </footer>
 
   <script>
-    const CFG_KEY = "dailyfixbox_ai_config_v1";
-    const SESSION_API_KEY = "dailyfixbox_temp_gemini_key";
-    const DEFAULT_WORKER_URL = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat
-";
+    // ==================== CLOUDFLARE WORKER ENDPOINT ====================
+    // ଯଦି ଆପଣଙ୍କ AI Worker ର URL ଅଲଗା ହୋଇଥାଏ, କେବଳ ଏହି ଗୋଟିଏ ଲାଇନ୍ ବଦଳାଇବେ:
+    const WORKER_ENDPOINT = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat";
 
-    // DOM Elements
     const catBtns = document.querySelectorAll(".tab-bar .tab-btn");
     const langEnBtn = document.getElementById("langEnBtn");
     const langOrBtn = document.getElementById("langOrBtn");
     const toneSelect = document.getElementById("toneSelect");
-    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
-    const configDrawer = document.getElementById("configDrawer");
-    const workerUrlInput = document.getElementById("workerUrlInput");
-    const directKeyInput = document.getElementById("directKeyInput");
-    const saveConfigBtn = document.getElementById("saveConfigBtn");
-    const closeConfigBtn = document.getElementById("closeConfigBtn");
-
     const presetGroup = document.getElementById("presetGroup");
     const errBox = document.getElementById("errBox");
     const loadSampleBtn = document.getElementById("loadSampleBtn");
@@ -666,9 +649,8 @@
     const statusNote = document.getElementById("statusNote");
     const printSheet = document.getElementById("printSheet");
 
-    let activeCat = "leave"; // "leave" | "official" | "email"
-    let activeLang = "en";   // "en" | "or"
-    let workerUrl = DEFAULT_WORKER_URL;
+    let activeCat = "leave";
+    let activeLang = "en";
     let isBusy = false;
 
     const SUBTYPES = {
@@ -682,13 +664,13 @@
         { id: "advance", en: "Advance / Purchase Sanction Request", or: "ଅଗ୍ରିମ ଟଙ୍କା / କ୍ରୟ ଅନୁମତି ଦରଖାସ୍ତ" },
         { id: "noc", en: "Experience Certificate / NOC Request", or: "ଅଭିଜ୍ଞତା ପ୍ରମାଣପତ୍ର / NOC ଆବେଦନ" },
         { id: "bank", en: "Bank KYC / Mobile Number Update", or: "ବ୍ୟାଙ୍କ୍ KYC / ମୋବାଇଲ୍ ନମ୍ବର୍ ଅପଡେଟ୍" },
-        { id: "grievance", en: "Public Grievance / General Official Request", or: "ସାଧାରଣ ଅଭିଯୋଗ / ସରକାରୀ ଆବେଦନ" }
+        { id: "grievance", en: "Public Grievance / General Request", or: "ସାଧାରଣ ଅଭିଯୋଗ / ସରକାରୀ ଆବେଦନ" }
       ],
       email: [
-        { id: "leave_email", en: "Leave Request Email to Manager/Office", or: "ଛୁଟି ଅନୁରୋଧ ଇମେଲ୍" },
+        { id: "leave_email", en: "Leave Request Email", or: "ଛୁଟି ଅନୁରୋଧ ଇମେଲ୍" },
         { id: "followup", en: "Polite Status Follow-Up Email", or: "ଅନୁସନ୍ଧାନ / ଫଲୋ-ଅପ୍ ଇମେଲ୍" },
         { id: "job", en: "Job Application / Resume Email", or: "ଚାକିରି ଆବେଦନ ଇମେଲ୍" },
-        { id: "general_email", en: "Official Submission / Document Email", or: "ଡକ୍ୟୁମେଣ୍ଟ୍ ଦାଖଲ / ଅଫିସ୍ ଇମେଲ୍" }
+        { id: "general_email", en: "Official Submission Email", or: "ଡକ୍ୟୁମେଣ୍ଟ୍ ଦାଖଲ / ଅଫିସ୍ ଇମେଲ୍" }
       ]
     };
 
@@ -698,21 +680,18 @@
     }
 
     function formatDateHuman(isoDate, lang) {
-      if (!isoDate) return lang === "or" ? "___________" : "___________";
+      if (!isoDate) return "___________";
       const [y, m, d] = isoDate.split("-").map(Number);
       if (!y || !m || !d) return isoDate;
       if (lang === "or") {
         return toOdiaDigits(`${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`);
       }
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+      return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
     }
 
     function calcInclusiveDays(fromIso, toIso) {
       if (!fromIso || !toIso) return 1;
-      const a = new Date(fromIso + "T00:00:00");
-      const b = new Date(toIso + "T00:00:00");
-      const diff = Math.round((b - a) / 86400000) + 1;
+      const diff = Math.round((new Date(toIso + "T00:00:00") - new Date(fromIso + "T00:00:00")) / 86400000) + 1;
       return diff >= 1 ? diff : 1;
     }
 
@@ -760,7 +739,7 @@
           fThrough.value = sub === "advance" ? "ବିଭାଗୀୟ ମୁଖ୍ୟ / ଅର୍ଥ ଅଧିକାରୀ" : "";
           fContact.value = "୯୮୭୬୫ ୪୩୨୧୦";
           fReason.value = sub === "advance"
-            ? "କାର୍ଯ୍ୟାଳୟ ଉଦ୍ୟାନ କାର୍ଯ୍ୟ ପାଇଁ ଫୁଲ ଚାରା, ଜୈବିକ ସାର ଓ ପରିବହନ ବାବଦକୁ ଅଗ୍ରିମ ଟଙ୍କା ଆବଶ୍ୟକ ହେଉଛି।"
+            ? "କାର୍ଯ୍ୟାଳୟ ଆବଶ୍ୟକୀୟ ସାମଗ୍ରୀ କ୍ରୟ ଓ ପରିବହନ ବାବଦକୁ ଅଗ୍ରିମ ଟଙ୍କା ଆବଶ୍ୟକ ହେଉଛି।"
             : sub === "bank"
             ? "ମୋର ପୁରୁଣା ମୋବାଇଲ୍ ନମ୍ବର୍ ବନ୍ଦ ହୋଇଯାଇଥିବାରୁ ନୂଆ ମୋବାଇଲ୍ ନମ୍ବର୍ ଓ KYC ତଥ୍ୟ ଖାତାରେ ଅପଡେଟ୍ କରିବାକୁ ଅନୁରୋଧ କରୁଛି।"
             : sub === "noc"
@@ -782,7 +761,7 @@
           fFromRole.value = sub === "student" ? "Class XII, Roll No. 14" : "Accounts Assistant";
           fContact.value = "+91 98765 43210";
           fReason.value = sub === "medical"
-            ? "I am down with viral fever and my doctor has advised two days of complete bed rest."
+            ? "I am down with viral fever and my doctor has advised two days of complete rest."
             : "I have to attend an urgent personal family matter at my hometown.";
         } else if (activeCat === "official") {
           fToTitle.value = sub === "bank" ? "The Branch Manager" : "The Registrar / Competent Authority";
@@ -793,7 +772,7 @@
           fThrough.value = sub === "advance" ? "Comptroller of Finance / HOD" : "";
           fContact.value = "+91 98765 43210";
           fReason.value = sub === "advance"
-            ? "An advance amount is required for purchasing office/campus supplies and covering local transport expenses as per the attached estimate."
+            ? "An advance amount is required for purchasing office supplies and covering local transport expenses as per the attached estimate."
             : sub === "bank"
             ? "I request you to kindly update my new mobile number and KYC details linked to my savings bank account for SMS alerts and UPI access."
             : sub === "noc"
@@ -892,7 +871,6 @@
 
           body = `To,\n${toTitle},\n${toOrg}${throughBlock}\nDate: ${dateStr}\n\nSubject: ${subject}\n\n${salutation}\n\nWith reference to the subject cited above, ${mainPara}\n\n${extraOfficial} ${closingLine}\n\nThanking you.\n\n${signOff}\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nContact: ${contact}` : ""}`;
         } else {
-          // Professional Email (English)
           const subjMap = {
             leave_email: `Leave Request – ${fromName} (${dateSpanEn})`,
             followup: `Follow-Up: Status Update Request – ${fromName}`,
@@ -909,7 +887,6 @@
           body = `${emailSal}\n\nI hope you are doing well.\n\n${mainPara}\n\n${endLine}\n\n${signOff}\n${fromName}${fromRole ? `\n${fromRole}` : ""}${toOrg ? `\n${toOrg}` : ""}${contact ? `\nMobile: ${contact}` : ""}`;
         }
       } else {
-        // ==================== ODIA TEMPLATES ====================
         const salutation = "ମହାଶୟ / ମହାଶୟା,";
         const closingLine = tone === "crisp"
           ? "ଅତଏବ, ମୋର ଆବେଦନକୁ ମଞ୍ଜୁର କରିବାକୁ ବିନମ୍ର ଅନୁରୋଧ।"
@@ -948,7 +925,6 @@
 
           body = `ପ୍ରତି,\n${toTitle},\n${toOrg}${throughBlock}\nତାରିଖ: ${dateStr}\n\nବିଷୟ: ${subject}\n\n${salutation}\n\nସସମ୍ମାନ ନିବେଦନ ଏହି କି ଯେ, ${mainPara}\n\n${extraOfficialOr} ${closingLine}\n\nଧନ୍ୟବାଦ ସହ,\n\nଆପଣଙ୍କ ବିଶ୍ୱସ୍ତ,\n${fromName}${fromRole ? `\n${fromRole}` : ""}${contact ? `\nମୋବାଇଲ୍: ${contact}` : ""}`;
         } else {
-          // Professional Email (Odia)
           const subjMapOr = {
             leave_email: `ଛୁଟି ଅନୁରୋଧ – ${fromName}`,
             followup: `ବର୍ତ୍ତମାନ ସ୍ଥିତି ସମ୍ପର୍କରେ ଅନୁରୋଧ – ${fromName}`,
@@ -964,30 +940,30 @@
       emailSubject.value = subject;
       draftOutput.value = body;
       draftModeBadge.textContent = "Instant Offline Draft";
+      draftModeBadge.className = "mode-badge";
       updateDraftStats();
     }
 
-    // ==================== OPTIONAL AI POLISH / REWRITE ====================
+    // ==================== AI POLISH VIA CLOUDFLARE WORKER ====================
     async function polishWithAI() {
       if (isBusy) return;
       showError("");
       statusNote.textContent = "";
 
-      const currentDraft = draftOutput.value.trim();
-      if (!currentDraft) generateInstantDraft();
+      if (!draftOutput.value.trim()) generateInstantDraft();
 
       const langName = activeLang === "or" ? "natural, respectful formal Odia (ଓଡ଼ିଆ Unicode)" : "clear, polished Indian formal English";
       const docTypeName = docSubType.options[docSubType.selectedIndex]?.text || activeCat;
       const toneLabel = toneSelect.options[toneSelect.selectedIndex]?.text || "Formal";
 
       const systemPrompt = [
-        `You are an expert official letter and professional email writer for India and Odisha.`,
+        "You are an expert official letter and professional email writer for India and Odisha.",
         `Rewrite and polish the user's draft in ${langName} with a "${toneLabel}" tone.`,
         `Document type: ${activeCat.toUpperCase()} — ${docTypeName}.`,
-        `Keep all names, dates, amounts, and factual details accurate. Do not add placeholder notes or explanations before/after the letter.`,
+        "Keep all names, dates, amounts, and factual details accurate. Do not add introductory notes or closing commentary.",
         activeCat === "email"
-          ? `Start the first line with "Subject: <clear subject line>", followed by a blank line and the email body.`
-          : `Output ONLY the complete ready-to-print letter/application.`
+          ? 'Start the first line with "Subject: <clear subject line>", followed by a blank line and the email body.'
+          : "Output ONLY the complete ready-to-print letter or application."
       ].join("\n");
 
       const userPrompt = `Details:\n- Recipient: ${fToTitle.value}, ${fToOrg.value}\n- Sender: ${fFromName.value} (${fFromRole.value})\n- Key points/reason: ${fReason.value}\n\nCurrent Draft to Polish:\n${draftOutput.value}`;
@@ -997,44 +973,29 @@
       aiPolishBtn.textContent = "Polishing with AI...";
 
       try {
-        const tempKey = directKeyInput.value.trim();
-        let aiReply = "";
+        const res = await fetch(WORKER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemPrompt,
+            messages: [{ role: "user", text: userPrompt }]
+          })
+        });
 
-        if (tempKey) {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(tempKey)}`;
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }]
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Gemini API Error (${res.status})`);
-          aiReply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-        } else {
-          const endpoint = (workerUrl || DEFAULT_WORKER_URL).trim();
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemPrompt,
-              messages: [{ role: "user", text: userPrompt }]
-            })
-          });
-          const ct = res.headers.get("content-type") || "";
-          if (!ct.includes("application/json")) {
-            throw new Error(
-              "AI Worker is not connected yet. You can continue using 'Generate Instant Draft' offline for free, or click 'AI Worker Setup' above to add your Cloudflare Worker URL."
-            );
-          }
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error || `Worker Error (${res.status})`);
-          aiReply = data.reply || "";
+        const ct = res.headers.get("content-type") || "";
+        if (!ct.includes("application/json")) {
+          throw new Error(`AI service returned an unexpected response (HTTP ${res.status}). Instant Offline Draft remains ready to use.`);
         }
 
-        aiReply = aiReply.trim();
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 429) {
+            throw new Error("AI usage limit reached right now. Please wait a minute or use the Instant Offline Draft.");
+          }
+          throw new Error(data?.error || `AI service error (HTTP ${res.status}).`);
+        }
+
+        let aiReply = (data.reply || "").trim();
         if (!aiReply) throw new Error("Empty response returned by AI.");
 
         if (activeCat === "email") {
@@ -1047,13 +1008,11 @@
 
         draftOutput.value = aiReply;
         draftModeBadge.textContent = "AI Polished Draft";
+        draftModeBadge.className = "mode-badge ai-on";
         updateDraftStats();
         statusNote.textContent = "Draft polished with AI! Review names and dates before sending or printing.";
       } catch (err) {
-        showError(err.message || "Could not connect to AI backend. Instant Offline Draft remains ready to use.");
-        if ((err.message || "").includes("not connected")) {
-          configDrawer.classList.add("open");
-        }
+        showError(err.message || "Unable to reach AI right now. Your Instant Offline Draft is ready to use.");
       } finally {
         isBusy = false;
         aiPolishBtn.disabled = false;
@@ -1097,37 +1056,6 @@
       lblToTitle.textContent = isEmail ? "Recipient Name / Title" : "Recipient Designation / Authority";
       lblToOrg.textContent = isEmail ? "Company / Organization (Optional)" : "Office / Institution / Address";
     }
-
-    // ==================== CONFIG LOAD/SAVE ====================
-    function loadConfig() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-        if (cfg && cfg.workerUrl) workerUrl = cfg.workerUrl;
-      } catch (e) {}
-      workerUrlInput.value = workerUrl;
-      try {
-        directKeyInput.value = sessionStorage.getItem(SESSION_API_KEY) || "";
-      } catch (e) {}
-    }
-
-    saveConfigBtn.addEventListener("click", () => {
-      workerUrl = workerUrlInput.value.trim() || DEFAULT_WORKER_URL;
-      try {
-        const prev = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-        localStorage.setItem(CFG_KEY, JSON.stringify({ ...prev, workerUrl }));
-      } catch (e) {}
-      try {
-        const k = directKeyInput.value.trim();
-        if (k) sessionStorage.setItem(SESSION_API_KEY, k);
-        else sessionStorage.removeItem(SESSION_API_KEY);
-      } catch (e) {}
-      configDrawer.classList.remove("open");
-      showError("");
-      statusNote.textContent = "AI setup saved.";
-    });
-
-    toggleConfigBtn.addEventListener("click", () => configDrawer.classList.toggle("open"));
-    closeConfigBtn.addEventListener("click", () => configDrawer.classList.remove("open"));
 
     // ==================== EVENTS ====================
     catBtns.forEach(btn => {
@@ -1253,7 +1181,6 @@
     });
 
     document.getElementById("footerYear").textContent = new Date().getFullYear();
-    loadConfig();
     populateSubtypesAndPresets();
     applySampleForCurrentContext();
   </script>

@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Personal AI Assistant (With User-Approved Memory) | DailyFixBox</title>
-  <meta name="description" content="Chat with a Personal AI Assistant in English or Odia featuring transparent, user-approved local memory. Approve, edit, pause, or delete every saved memory directly in your browser.">
+  <title>Personal AI Assistant (English &amp; Odia) | DailyFixBox</title>
+  <meta name="description" content="Chat with DailyFixBox Personal AI Assistant in English or Odia featuring transparent, user-approved local memory. Approve, manage, pause, or clear memories directly in your browser.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="shortcut icon" href="favicon.svg?v=2">
   <link rel="stylesheet" href="style.css">
   <style>
     .container.ai-container {
@@ -13,17 +15,18 @@
 
     .ai-layout {
       display: grid;
-      grid-template-columns: 1.55fr 0.85fr;
-      gap: 18px;
+      grid-template-columns: 1.6fr 0.85fr;
+      gap: 20px;
       align-items: start;
     }
 
     .chat-card,
     .memory-card {
-      background: var(--bg);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
     }
 
     .panel-head {
@@ -31,33 +34,63 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 11px;
-      margin-bottom: 12px;
+      gap: 10px;
+      padding-bottom: 13px;
+      margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .panel-title {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--primary-dark);
+      letter-spacing: 0.45px;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .status-dot {
-      width: 9px;
-      height: 9px;
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #16a34a;
       display: inline-block;
     }
 
-    .status-dot.warn {
-      background: #d97706;
+    .head-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
     }
 
     .mini-btn {
@@ -65,9 +98,10 @@
       color: var(--text);
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -75,7 +109,7 @@
     .mini-btn:hover:not(:disabled) {
       border-color: var(--primary);
       color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
     }
 
     .mini-btn.danger {
@@ -105,15 +139,16 @@
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     .prompt-chip {
-      background: #ffffff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 12px;
+      font-family: inherit;
       font-size: 0.79rem;
       font-weight: 600;
       cursor: pointer;
@@ -122,57 +157,28 @@
 
     .prompt-chip:hover {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
       color: var(--primary);
-    }
-
-    /* Settings Drawer */
-    .config-drawer {
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 13px;
-      display: none;
-    }
-
-    .config-drawer.open {
-      display: block;
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-      margin-bottom: 10px;
-    }
-
-    .hint-small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.4;
     }
 
     /* Chat Window */
     .chat-window {
-      height: 440px;
+      height: 455px;
       overflow-y: auto;
-      background: #ffffff;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 14px;
+      margin-bottom: 13px;
     }
 
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 88%;
+      max-width: 86%;
     }
 
     .msg-row.user {
@@ -186,25 +192,27 @@
     }
 
     .msg-bubble {
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 12px 15px;
+      border-radius: 14px;
       font-size: 0.94rem;
-      line-height: 1.6;
+      line-height: 1.62;
       word-break: break-word;
-      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, -apple-system, sans-serif;
+      font-family: "Inter", "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
     }
 
     .msg-row.user .msg-bubble {
-      background: var(--primary);
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
       color: #ffffff;
       border-bottom-right-radius: 4px;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.2);
     }
 
     .msg-row.assistant .msg-bubble {
-      background: #f1f5f9;
+      background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+      box-shadow: var(--shadow-xs);
     }
 
     .msg-bubble p {
@@ -215,23 +223,28 @@
       margin-bottom: 0;
     }
 
-    .msg-bubble ul {
-      margin: 5px 0 8px 18px;
+    .msg-bubble ul,
+    .msg-bubble ol {
+      margin: 6px 0 8px 18px;
       padding: 0;
+    }
+
+    .msg-bubble li {
+      margin-bottom: 3px;
     }
 
     .msg-bubble pre {
       background: #0f172a;
       color: #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 9px;
       overflow-x: auto;
       font-size: 0.83rem;
-      margin: 7px 0;
+      margin: 8px 0;
     }
 
     .msg-bubble code {
-      background: rgba(15, 23, 42, 0.08);
+      background: rgba(15, 23, 42, 0.07);
       padding: 1px 5px;
       border-radius: 4px;
       font-size: 0.87em;
@@ -245,17 +258,18 @@
     .msg-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       margin-top: 4px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
+      padding: 0 2px;
     }
 
     .copy-msg-link {
       background: none;
       border: none;
       color: var(--primary);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
       padding: 0;
@@ -265,14 +279,14 @@
       text-decoration: underline;
     }
 
-    /* Pending Memory Approval Card */
+    /* Pending Memory Approval Banner */
     .approval-box {
       display: none;
-      background: #fefce8;
-      border: 1.5px solid #facc15;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 11px;
+      padding: 13px 15px;
+      margin-bottom: 13px;
     }
 
     .approval-box.show {
@@ -280,17 +294,17 @@
     }
 
     .approval-title {
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #854d0e;
-      margin-bottom: 5px;
+      letter-spacing: 0.45px;
+      color: #92400e;
+      margin-bottom: 4px;
     }
 
     .approval-text {
       font-size: 0.9rem;
-      color: #422006;
+      color: #451a03;
       font-weight: 600;
       margin-bottom: 10px;
     }
@@ -301,7 +315,7 @@
       gap: 8px;
     }
 
-    /* Chat Input Area */
+    /* Composer */
     .composer-row {
       display: flex;
       gap: 10px;
@@ -311,54 +325,55 @@
     #chatInput {
       flex: 1;
       min-height: 50px;
-      max-height: 140px;
-      padding: 11px 13px;
+      max-height: 150px;
+      padding: 12px 14px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       background: #ffffff;
       color: var(--text);
-      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
-      font-size: 0.95rem;
+      font-family: "Inter", "Noto Sans Oriya", "Nirmala UI", system-ui, sans-serif;
+      font-size: 0.94rem;
       line-height: 1.45;
       resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     #chatInput:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+      box-shadow: 0 0 0 3.5px rgba(29, 78, 216, 0.12);
     }
 
     .send-btn {
       height: 50px;
-      padding: 0 20px;
+      padding: 0 22px;
       white-space: nowrap;
     }
 
     .send-btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    /* Right Panel: Memory Manager */
+    /* Memory Manager Panel */
     .memory-toggle-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: #ffffff;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
-      margin-bottom: 11px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .memory-toggle-bar label {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       cursor: pointer;
     }
 
@@ -371,17 +386,23 @@
 
     .mem-add-row {
       display: flex;
-      gap: 7px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 13px;
     }
 
     .mem-add-row input {
       flex: 1;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.85rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.84rem;
       background: #ffffff;
+    }
+
+    .mem-add-row input:focus {
+      outline: none;
+      border-color: var(--primary);
     }
 
     .mem-list {
@@ -390,25 +411,25 @@
       gap: 8px;
       max-height: 360px;
       overflow-y: auto;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     .mem-empty {
-      background: #ffffff;
-      border: 1px dashed #cbd5e1;
-      border-radius: 9px;
-      padding: 16px 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 18px 14px;
       text-align: center;
       font-size: 0.83rem;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .mem-item {
-      background: #ffffff;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -416,15 +437,15 @@
     }
 
     .mem-item-text {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
       word-break: break-word;
     }
 
     .mem-item-date {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       margin-top: 3px;
     }
@@ -433,7 +454,7 @@
       background: none;
       border: none;
       color: #b91c1c;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       cursor: pointer;
       padding: 0 4px;
@@ -445,39 +466,39 @@
     }
 
     .privacy-badge {
-      background: #dcfce7;
+      background: #f0fdf4;
       color: #166534;
       border: 1px solid #bbf7d0;
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 0.79rem;
-      line-height: 1.45;
-      font-weight: 600;
+      line-height: 1.5;
+      font-weight: 500;
     }
 
     .error-msg {
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 10px 13px;
-      border-radius: 9px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 0.86rem;
-      margin-bottom: 11px;
+      font-weight: 500;
+      margin-bottom: 12px;
       display: none;
     }
 
     .typing-dots {
-      font-style: italic;
       color: var(--muted);
+      font-style: italic;
     }
 
-    @media (max-width: 900px) {
-      .ai-layout,
-      .config-grid {
+    @media (max-width: 920px) {
+      .ai-layout {
         grid-template-columns: 1fr;
       }
       .chat-window {
-        height: 380px;
+        height: 390px;
       }
     }
   </style>
@@ -486,7 +507,10 @@
 
   <header>
     <div class="container nav-wrap">
-      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <a href="index.html" class="logo">
+        <img src="favicon.svg?v=2" alt="" class="logo-mark" width="32" height="32">
+        <span>Daily<span>FixBox</span></span>
+      </a>
       <nav>
         <a href="index.html">All Tools</a>
         <a href="about.html">About</a>
@@ -497,98 +521,68 @@
 
   <main class="container ai-container">
     <div class="breadcrumb">
-      <a href="index.html">Home</a> &rsaquo; Personal AI Assistant (User-Approved Memory)
+      <a href="index.html">Home</a> &rsaquo; Personal AI Assistant
     </div>
 
-    <div class="hero" style="text-align:left; margin: 0 0 18px; max-width: 100%;">
-      <h1>Personal AI Assistant (With User-Approved Memory)</h1>
-      <p style="margin-bottom:0;">Ask questions, study, draft emails, or chat in English &amp; Odia—with transparent memory that saves preferences only when you explicitly approve them, stored locally in your browser.</p>
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
+      <h1>Personal AI Assistant</h1>
+      <p style="margin-bottom:0;">Get fast, practical answers in English or Odia—with transparent browser memory that remembers preferences only when you explicitly approve them.</p>
     </div>
 
-    <section class="tool-box">
+    <section class="tool-box" style="padding: 20px;">
       <div class="ai-layout">
-        <!-- ==================== LEFT: CHAT WORKSPACE ==================== -->
+        <!-- LEFT: CHAT PANEL -->
         <div class="chat-card">
           <div class="panel-head">
             <div class="panel-title">
-              <span class="status-dot" id="connDot"></span>
-              <span id="connLabel">AI Assistant</span>
+              <span>Assistant Chat</span>
+              <span class="live-badge"><span class="live-dot"></span>Ready</span>
             </div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <button type="button" class="mini-btn" id="toggleConfigBtn">API / Worker Setup</button>
-              <button type="button" class="mini-btn" id="exportChatBtn">Export Chat</button>
+            <div class="head-controls">
+              <select id="replyLangSelect" class="lang-select" aria-label="Preferred reply language">
+                <option value="auto" selected>Language: Auto (EN / Odia)</option>
+                <option value="odia">Prefer Odia (ଓଡ଼ିଆ)</option>
+                <option value="english">Prefer Simple English</option>
+              </select>
+              <button type="button" class="mini-btn" id="exportChatBtn">Export</button>
               <button type="button" class="mini-btn danger" id="clearChatBtn">New Chat</button>
             </div>
           </div>
 
-          <!-- CONNECTION SETUP DRAWER -->
-          <div class="config-drawer" id="configDrawer">
-            <div class="config-grid">
-              <div class="field">
-                <label for="workerUrlInput">Cloudflare Worker Endpoint (Recommended)</label>
-                <input type="url" id="workerUrlInput" placeholder="https://dailyfixbox-ai.yourname.workers.dev/api/ai-chat">
-                <span class="hint-small">Default <code>/api/ai-chat</code> works automatically when deployed on the same Cloudflare domain.</span>
-              </div>
-              <div class="field">
-                <label for="replyLangSelect">Preferred Reply Style</label>
-                <select id="replyLangSelect">
-                  <option value="auto" selected>Match My Language (English / Odia)</option>
-                  <option value="odia">Prefer Odia (ଓଡ଼ିଆ)</option>
-                  <option value="english">Prefer Clear Simple English</option>
-                </select>
-                <span class="hint-small">Sent as a helpful style instruction with each message.</span>
-              </div>
-            </div>
-
-            <div class="field" style="margin-bottom:10px;">
-              <label for="directKeyInput">Optional: Local Test Gemini API Key (For Your Own Browser Testing Only)</label>
-              <input type="password" id="directKeyInput" placeholder="Leave blank on live site (use Cloudflare Worker instead)">
-              <span class="hint-small">Never hardcode an API key in public HTML. Use this box only for private testing on your own PC (stored only in this browser tab's session).</span>
-            </div>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="mini-btn primary-mini" id="saveConfigBtn">Save Setup</button>
-              <button type="button" class="mini-btn" id="closeConfigBtn">Close</button>
-            </div>
-          </div>
-
-          <!-- QUICK PROMPT SUGGESTIONS -->
           <div class="prompt-chips" id="promptChips">
             <button type="button" class="prompt-chip" data-prompt="Remember that I prefer short, practical answers in simple English and Odia.">Test Memory Approval</button>
             <button type="button" class="prompt-chip" data-prompt="Explain compound interest with a simple ₹10,000 example in Odia.">Explain in Odia</button>
-            <button type="button" class="prompt-chip" data-prompt="Give me a clean 5-point daily study and productivity checklist.">Daily Study Plan</button>
-            <button type="button" class="prompt-chip" data-prompt="Help me write a polite leave request email to my manager for 2 days.">Draft Leave Email</button>
+            <button type="button" class="prompt-chip" data-prompt="Give me a clean 5-point daily productivity checklist for office work.">Office Checklist</button>
+            <button type="button" class="prompt-chip" data-prompt="Help me write a polite leave request email for 2 days.">Draft Leave Email</button>
           </div>
 
           <div id="errBox" class="error-msg"></div>
 
-          <!-- CHAT MESSAGES -->
           <div class="chat-window" id="chatWindow" aria-live="polite"></div>
 
-          <!-- USER-APPROVED MEMORY PROPOSAL BANNER -->
+          <!-- USER-APPROVED MEMORY BANNER -->
           <div class="approval-box" id="approvalBox">
             <div class="approval-title">Memory Approval Request</div>
             <div class="approval-text" id="approvalText"></div>
             <div class="approval-actions">
-              <button type="button" class="mini-btn primary-mini" id="approveMemBtn">Approve &amp; Save Memory</button>
-              <button type="button" class="mini-btn" id="editApproveBtn">Edit Before Saving</button>
+              <button type="button" class="mini-btn primary-mini" id="approveMemBtn">Approve &amp; Save</button>
+              <button type="button" class="mini-btn" id="editApproveBtn">Edit First</button>
               <button type="button" class="mini-btn danger" id="dismissMemBtn">Dismiss</button>
             </div>
           </div>
 
-          <!-- COMPOSER -->
           <div class="composer-row">
-            <textarea id="chatInput" placeholder="Ask anything in English or Odia... (Press Enter to send, Shift+Enter for new line)"></textarea>
+            <textarea id="chatInput" placeholder="Ask anything in English or Odia... (Enter to send, Shift+Enter for new line)"></textarea>
             <button type="button" class="btn send-btn" id="sendBtn">Send</button>
           </div>
         </div>
 
-        <!-- ==================== RIGHT: USER-APPROVED MEMORY MANAGER ==================== -->
+        <!-- RIGHT: MEMORY MANAGER -->
         <aside class="memory-card">
           <div class="panel-head">
             <div class="panel-title">
               <span>Approved Memory</span>
-              <span id="memCountBadge" style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:999px; font-size:0.74rem;">0</span>
+              <span id="memCountBadge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-size:0.74rem;">0</span>
             </div>
             <button type="button" class="mini-btn danger" id="clearMemBtn">Clear All</button>
           </div>
@@ -601,36 +595,36 @@
           </div>
 
           <div class="mem-add-row">
-            <input type="text" id="manualMemInput" maxlength="180" placeholder="Add a preference manually (e.g., I work in Accounts)...">
+            <input type="text" id="manualMemInput" maxlength="180" placeholder="Add preference (e.g., I work in Accounts)...">
             <button type="button" class="mini-btn primary-mini" id="addManualMemBtn">+ Add</button>
           </div>
 
           <div class="mem-list" id="memList"></div>
 
           <div class="privacy-badge">
-            <strong>Your Memory Stays With You:</strong> Nothing is memorized silently. Approved facts are stored only inside your browser's local storage and are included in prompts only while <em>Use Saved Memory</em> is checked. Avoid saving passwords, bank/PIN numbers, or sensitive IDs.
+            <strong>Transparent Local Memory:</strong> Nothing is saved silently. Approved notes stay inside your own browser's local storage and can be paused or deleted anytime. Never save passwords, OTPs, or financial PINs.
           </div>
         </aside>
       </div>
     </section>
 
     <section class="info-section">
-      <h2>How User-Approved AI Memory Works</h2>
+      <h2>How User-Approved Memory Works</h2>
       <ul>
-        <li><strong>Explicit Consent First:</strong> Whenever you mention a helpful preference (like your preferred language, learning goal, or writing style), the assistant asks for your approval in a yellow confirmation box before saving it.</li>
-        <li><strong>Full Visibility &amp; Control:</strong> Every saved item appears in the <strong>Approved Memory</strong> list on the right. You can add items manually, pause memory anytime, or delete any item with one click.</li>
-        <li><strong>Safe Production Setup:</strong> For live websites, connecting this page to a <strong>Cloudflare Worker</strong> proxy keeps your Gemini API key securely hidden on Cloudflare's servers instead of exposing it in public HTML.</li>
+        <li><strong>You Decide What Is Remembered:</strong> When you share an ongoing preference (such as your preferred language or role), the assistant asks your confirmation before storing it locally.</li>
+        <li><strong>Bilingual Support (English &amp; Odia):</strong> Ask questions naturally in English, Odia, or mixed phrasing—use the language selector above anytime to switch reply preference.</li>
+        <li><strong>Full Control:</strong> Add preferences manually, temporarily pause memory with one checkbox, or clear everything instantly.</li>
       </ul>
 
       <div class="note-box">
-        <strong>AI Accuracy &amp; Privacy Notice:</strong> AI responses are generated automatically and can occasionally contain mistakes—always double-check important legal, tax, financial, or medical details. Never share passwords, OTPs, Aadhaar/PAN numbers, or confidential account credentials in chat or memory.
+        <strong>AI Disclaimer:</strong> Responses are generated automatically by AI and may occasionally contain errors. Always verify important financial, tax, legal, or medical details independently, and never share sensitive personal credentials in chat.
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container footer-wrap">
-      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <p>&copy; <span id="footerYear">2027</span> DailyFixBox. All rights reserved.</p>
       <div class="footer-links">
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
@@ -641,33 +635,22 @@
   </footer>
 
   <script>
-    const MEM_KEY = "dailyfixbox_ai_approved_memory_v1";
-    const CHAT_KEY = "dailyfixbox_ai_chat_history_v1";
-    const CFG_KEY = "dailyfixbox_ai_config_v1";
-    const SESSION_API_KEY = "dailyfixbox_temp_gemini_key";
+    // ==================== CLOUDFLARE WORKER ENDPOINT ====================
+    // ଯଦି ଆପଣଙ୍କ AI Worker ର URL ଅଲଗା ହୋଇଥାଏ, କେବଳ ଏହି ଗୋଟିଏ ଲାଇନ୍ ବଦଳାଇବେ:
+    const WORKER_ENDPOINT = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat";
 
-    // Default Cloudflare Worker endpoint (replace after deploying worker.js if hosted on a separate workers.dev URL)
-    const DEFAULT_WORKER_URL = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat
-";
+    const MEM_KEY = "dailyfixbox_ai_approved_memory_v2";
+    const CHAT_KEY = "dailyfixbox_ai_chat_history_v2";
+    const PREF_KEY = "dailyfixbox_ai_prefs_v2";
 
-    // DOM Elements
-    const connDot = document.getElementById("connDot");
-    const connLabel = document.getElementById("connLabel");
-    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
-    const configDrawer = document.getElementById("configDrawer");
-    const workerUrlInput = document.getElementById("workerUrlInput");
     const replyLangSelect = document.getElementById("replyLangSelect");
-    const directKeyInput = document.getElementById("directKeyInput");
-    const saveConfigBtn = document.getElementById("saveConfigBtn");
-    const closeConfigBtn = document.getElementById("closeConfigBtn");
-
+    const exportChatBtn = document.getElementById("exportChatBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
     const promptChips = document.querySelectorAll("#promptChips .prompt-chip");
     const errBox = document.getElementById("errBox");
     const chatWindow = document.getElementById("chatWindow");
     const chatInput = document.getElementById("chatInput");
     const sendBtn = document.getElementById("sendBtn");
-    const exportChatBtn = document.getElementById("exportChatBtn");
-    const clearChatBtn = document.getElementById("clearChatBtn");
 
     const approvalBox = document.getElementById("approvalBox");
     const approvalText = document.getElementById("approvalText");
@@ -682,9 +665,9 @@
     const memList = document.getElementById("memList");
     const clearMemBtn = document.getElementById("clearMemBtn");
 
-    let memories = []; // { id, text, createdAt }
-    let chatHistory = []; // { role: "user"|"assistant", text, time }
-    let config = { workerUrl: DEFAULT_WORKER_URL, replyLang: "auto", useMemory: true };
+    let memories = [];
+    let chatHistory = [];
+    let prefs = { replyLang: "auto", useMemory: true };
     let pendingSuggestion = "";
     let isSending = false;
 
@@ -702,23 +685,19 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Safe lightweight Markdown formatter (escapes HTML first to prevent XSS)
     function formatMessageHtml(raw) {
       const codeBlocks = [];
       let safe = escapeHtml(raw);
 
-      // Extract fenced code blocks first
       safe = safe.replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, (_, code) => {
         const idx = codeBlocks.length;
         codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
         return `@@CODEBLOCK_${idx}@@`;
       });
 
-      // Inline code & bold
       safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
       safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
 
-      // Convert bullet lists & paragraphs
       const lines = safe.split(/\r?\n/);
       let html = "";
       let inList = false;
@@ -746,8 +725,8 @@
       return html || "<p></p>";
     }
 
-    // ==================== PERSISTENCE ====================
-    function loadAllState() {
+    // ==================== LOCAL PERSISTENCE ====================
+    function loadState() {
       try {
         const m = JSON.parse(localStorage.getItem(MEM_KEY) || "[]");
         if (Array.isArray(m)) memories = m;
@@ -759,20 +738,12 @@
       } catch (e) {}
 
       try {
-        const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-        if (cfg && typeof cfg === "object") config = { ...config, ...cfg };
+        const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+        if (p && typeof p === "object") prefs = { ...prefs, ...p };
       } catch (e) {}
 
-      workerUrlInput.value = config.workerUrl || DEFAULT_WORKER_URL;
-      replyLangSelect.value = config.replyLang || "auto";
-      useMemoryCheck.checked = config.useMemory !== false;
-
-      try {
-        const tempKey = sessionStorage.getItem(SESSION_API_KEY) || "";
-        directKeyInput.value = tempKey;
-      } catch (e) {}
-
-      updateConnectionStatus();
+      replyLangSelect.value = prefs.replyLang || "auto";
+      useMemoryCheck.checked = prefs.useMemory !== false;
     }
 
     function saveMemories() {
@@ -784,35 +755,13 @@
       try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory.slice(-40))); } catch (e) {}
     }
 
-    function saveConfig() {
-      config.workerUrl = workerUrlInput.value.trim() || DEFAULT_WORKER_URL;
-      config.replyLang = replyLangSelect.value;
-      config.useMemory = useMemoryCheck.checked;
-      try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
-      try {
-        const keyVal = directKeyInput.value.trim();
-        if (keyVal) sessionStorage.setItem(SESSION_API_KEY, keyVal);
-        else sessionStorage.removeItem(SESSION_API_KEY);
-      } catch (e) {}
-      updateConnectionStatus();
+    function savePrefs() {
+      prefs.replyLang = replyLangSelect.value;
+      prefs.useMemory = useMemoryCheck.checked;
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     }
 
-    function updateConnectionStatus() {
-      const hasTempKey = Boolean(directKeyInput.value.trim());
-      const url = (config.workerUrl || "").trim();
-      if (hasTempKey) {
-        connDot.className = "status-dot";
-        connLabel.textContent = "AI Assistant (Local Test Key)";
-      } else if (url) {
-        connDot.className = "status-dot";
-        connLabel.textContent = "AI Assistant (Cloudflare Worker)";
-      } else {
-        connDot.className = "status-dot warn";
-        connLabel.textContent = "AI Assistant (Setup Needed)";
-      }
-    }
-
-    // ==================== RENDER MEMORY & CHAT ====================
+    // ==================== RENDER UI ====================
     function renderMemories() {
       memCountBadge.textContent = String(memories.length);
       memList.innerHTML = "";
@@ -821,7 +770,7 @@
         memList.innerHTML = `
           <div class="mem-empty">
             No saved memories yet.<br>
-            Add a preference above or tell the assistant what you want it to remember (e.g., <em>"Remember I prefer Odia explanations"</em>).
+            Add a preference above or tell the assistant what to remember (e.g., <em>"Remember I prefer Odia explanations"</em>).
           </div>
         `;
         return;
@@ -854,7 +803,7 @@
         welcome.innerHTML = `
           <div class="msg-bubble">
             <p><strong>Namaskar!</strong> I'm your DailyFixBox Personal AI Assistant.</p>
-            <p>Ask me anything in <strong>English</strong> or <strong>Odia (ଓଡ଼ିଆ)</strong>. If you share a preference you'd like me to remember for future chats, I will always ask your approval before saving it locally.</p>
+            <p>Ask me anything in <strong>English</strong> or <strong>Odia (ଓଡ଼ିଆ)</strong>. If you share a preference you'd like me to remember for future chats, I will ask your approval before saving it locally.</p>
           </div>
         `;
         chatWindow.appendChild(welcome);
@@ -900,8 +849,7 @@
     function addApprovedMemory(text) {
       const clean = text.trim();
       if (!clean) return;
-      const duplicate = memories.some(m => m.text.toLowerCase() === clean.toLowerCase());
-      if (duplicate) return;
+      if (memories.some(m => m.text.toLowerCase() === clean.toLowerCase())) return;
 
       memories.unshift({
         id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
@@ -925,11 +873,11 @@
       approvalBox.classList.remove("show");
     }
 
-    // ==================== SYSTEM PROMPT & API CALL ====================
+    // ==================== AI CALL ====================
     function buildSystemPrompt() {
-      const langRule = config.replyLang === "odia"
+      const langRule = prefs.replyLang === "odia"
         ? "Reply primarily in natural, clear Odia (ଓଡ଼ିଆ) unless the user specifically asks for English."
-        : config.replyLang === "english"
+        : prefs.replyLang === "english"
         ? "Reply in clear, concise, easy-to-understand English."
         : "Match the user's language naturally (reply in Odia if they write in Odia, or English if they write in English).";
 
@@ -942,9 +890,9 @@
         langRule,
         "User-Approved Saved Memories (use naturally when relevant without repeating them mechanically):",
         memLines,
-        "MEMORY PROPOSAL RULE: If the user explicitly asks you to remember something OR shares a genuinely useful ongoing preference (like their role, language preference, or learning goal) that is NOT already listed above, append ONE single line at the very end of your response in this exact format:",
+        "MEMORY PROPOSAL RULE: If the user explicitly asks you to remember something OR shares a genuinely useful ongoing preference that is NOT already listed above, append ONE line at the very end in this exact format:",
         "[[SAVE_MEMORY: concise 1-sentence preference here]]",
-        "Never propose saving passwords, OTPs, financial account numbers, or sensitive IDs. Only output the tag when appropriate."
+        "Never propose saving passwords, OTPs, financial account numbers, or sensitive IDs."
       ].join("\n\n");
     }
 
@@ -952,42 +900,14 @@
       const regex = /\[\[SAVE_MEMORY:\s*([^\]]+)\]\]/i;
       const match = replyText.match(regex);
       if (!match) return { cleanText: replyText.trim(), suggestedMemory: "" };
-      const cleanText = replyText.replace(regex, "").trim();
-      return { cleanText, suggestedMemory: match[1].trim() };
+      return {
+        cleanText: replyText.replace(regex, "").trim(),
+        suggestedMemory: match[1].trim()
+      };
     }
 
-    async function callAssistantBackend(recentMessages, systemPrompt) {
-      const tempKey = directKeyInput.value.trim();
-
-      // Mode A: Direct local testing with temporary Gemini API Key (user's own browser only)
-      if (tempKey) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(tempKey)}`;
-        const contents = recentMessages.map(m => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.text }]
-        }));
-
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `Gemini API Error (${res.status})`);
-        }
-        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-        if (!reply) throw new Error("Empty response from AI model.");
-        return reply;
-      }
-
-      // Mode B: Secure Cloudflare Worker Endpoint (Recommended for live site)
-      const workerUrl = (config.workerUrl || DEFAULT_WORKER_URL).trim();
-      const res = await fetch(workerUrl, {
+    async function callWorker(recentMessages, systemPrompt) {
+      const res = await fetch(WORKER_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -996,18 +916,20 @@
         })
       });
 
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.includes("application/json")) {
-        throw new Error(
-          "Backend Worker is not connected yet. Click 'API / Worker Setup' above to enter your Cloudflare Worker URL (or a temporary Gemini API key for local testing)."
-        );
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("application/json")) {
+        throw new Error(`AI service returned an unexpected response (HTTP ${res.status}). Please verify the Worker deployment.`);
       }
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data?.error || `Worker Error (${res.status})`);
+        if (res.status === 429) {
+          throw new Error("AI usage limit reached right now. Please wait a minute and try again.");
+        }
+        throw new Error(data?.error || `AI service error (HTTP ${res.status}).`);
       }
-      if (!data.reply) throw new Error("No reply returned by Worker.");
+
+      if (!data.reply) throw new Error("AI returned an empty response. Please try again.");
       return data.reply;
     }
 
@@ -1024,7 +946,6 @@
       saveChat();
       renderChat();
 
-      // Add typing indicator
       const typingRow = document.createElement("div");
       typingRow.className = "msg-row assistant";
       typingRow.id = "typingIndicator";
@@ -1037,8 +958,7 @@
 
       try {
         const recent = chatHistory.slice(-12);
-        const sysPrompt = buildSystemPrompt();
-        const rawReply = await callAssistantBackend(recent, sysPrompt);
+        const rawReply = await callWorker(recent, buildSystemPrompt());
         const { cleanText, suggestedMemory } = parseMemoryTag(rawReply);
 
         const replyTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -1052,11 +972,7 @@
       } catch (err) {
         const ind = document.getElementById("typingIndicator");
         if (ind) ind.remove();
-        showError(err.message || "Could not reach the AI assistant. Please check your Worker URL or internet connection.");
-        // Open setup drawer automatically if worker isn't configured yet
-        if ((err.message || "").includes("not connected")) {
-          configDrawer.classList.add("open");
-        }
+        showError(err.message || "Unable to reach the AI service right now. Please check your internet connection and try again.");
       } finally {
         isSending = false;
         sendBtn.disabled = false;
@@ -1064,7 +980,7 @@
       }
     }
 
-    // ==================== EVENT LISTENERS ====================
+    // ==================== EVENTS ====================
     sendBtn.addEventListener("click", handleSend);
     chatInput.addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -1080,15 +996,8 @@
       });
     });
 
-    toggleConfigBtn.addEventListener("click", () => configDrawer.classList.toggle("open"));
-    closeConfigBtn.addEventListener("click", () => configDrawer.classList.remove("open"));
-    saveConfigBtn.addEventListener("click", () => {
-      saveConfig();
-      configDrawer.classList.remove("open");
-      showError("");
-    });
-
-    useMemoryCheck.addEventListener("change", saveConfig);
+    replyLangSelect.addEventListener("change", savePrefs);
+    useMemoryCheck.addEventListener("change", savePrefs);
 
     addManualMemBtn.addEventListener("click", () => {
       const val = manualMemInput.value.trim();
@@ -1112,9 +1021,7 @@
     editApproveBtn.addEventListener("click", () => {
       if (!pendingSuggestion) return;
       const edited = prompt("Edit memory before saving:", pendingSuggestion);
-      if (edited && edited.trim()) {
-        addApprovedMemory(edited.trim());
-      }
+      if (edited && edited.trim()) addApprovedMemory(edited.trim());
       hideMemoryProposal();
     });
 
@@ -1150,7 +1057,7 @@
     });
 
     document.getElementById("footerYear").textContent = new Date().getFullYear();
-    loadAllState();
+    loadState();
     renderMemories();
     renderChat();
   </script>

@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Text Summarizer &amp; English Grammar Improver | DailyFixBox</title>
-  <meta name="description" content="Summarize long articles into bullet points, short paragraphs, or Odia summaries, and fix English grammar, spelling, and clarity—works offline with instant mode plus optional AI polish via Cloudflare Worker.">
+  <meta name="description" content="Summarize long articles into bullet points, short paragraphs, or Odia summaries, and fix English grammar, spelling, and clarity—supports instant offline mode and deep AI rewriting.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="shortcut icon" href="favicon.svg?v=2">
   <link rel="stylesheet" href="style.css">
   <style>
     .container.tool-wide {
@@ -18,15 +20,16 @@
       margin-bottom: 16px;
       background: var(--bg);
       padding: 6px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
 
     .tab-btn {
       padding: 11px 12px;
       border: none;
-      border-radius: 8px;
-      font-size: 0.93rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.91rem;
       font-weight: 700;
       cursor: pointer;
       background: transparent;
@@ -36,13 +39,13 @@
 
     .tab-btn:hover {
       color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
     }
 
     .tab-btn.active {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
     }
 
     .top-strip {
@@ -50,10 +53,10 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 11px 14px;
       margin-bottom: 14px;
     }
@@ -66,113 +69,73 @@
     }
 
     .controls-inline label {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
     }
 
     .controls-inline select {
       width: auto;
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .mini-btn {
-      background: #ffffff;
-      color: var(--text);
+      padding: 7px 11px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mini-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .mini-btn.primary-mini {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .mini-btn.primary-mini:hover {
-      background: var(--primary-dark);
-      border-color: var(--primary-dark);
-      color: #ffffff;
-    }
-
-    .config-drawer {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
       background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 14px;
-      display: none;
-    }
-
-    .config-drawer.open {
-      display: block;
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .hint-small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.4;
+      cursor: pointer;
     }
 
     .preset-group {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 15px;
     }
 
     .preset-btn {
-      background: #f1f5f9;
-      color: var(--text);
+      background: #ffffff;
+      color: var(--muted);
       border: 1.5px solid var(--border);
       padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .preset-btn:hover {
-      background: #eff6ff;
+      background: var(--primary-soft);
       border-color: var(--primary);
       color: var(--primary);
+    }
+
+    .preset-btn.danger-preset {
+      color: #b91c1c;
+    }
+
+    .preset-btn.danger-preset:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
     }
 
     .workspace-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 18px;
       align-items: start;
     }
 
     .pane-card {
-      background: var(--bg);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
     }
 
     .pane-head {
@@ -181,51 +144,54 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .pane-title {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--primary-dark);
+      letter-spacing: 0.45px;
+      color: var(--text);
     }
 
     .mode-badge {
-      background: #eff6ff;
+      background: var(--primary-soft);
       color: var(--primary-dark);
       border: 1px solid #bfdbfe;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
     }
 
     .mode-badge.ai-on {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border-color: #d8b4fe;
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
     }
 
     .text-area-box {
       width: 100%;
-      min-height: 310px;
-      padding: 14px;
+      min-height: 325px;
+      padding: 14px 15px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       background: #ffffff;
       color: var(--text);
-      font-family: "Noto Sans Oriya", "Nirmala UI", system-ui, -apple-system, sans-serif;
-      font-size: 0.96rem;
-      line-height: 1.65;
+      font-family: "Inter", "Noto Sans Oriya", "Nirmala UI", system-ui, -apple-system, sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.66;
       resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .text-area-box:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3.5px rgba(29, 78, 216, 0.12);
     }
 
     .stats-bar {
@@ -234,30 +200,30 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 8px;
-      font-size: 0.8rem;
+      margin-top: 9px;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--muted);
     }
 
     .savings-pill {
       display: none;
-      background: #dcfce7;
-      color: #166534;
+      background: #f0fdf4;
+      color: #15803d;
       border: 1px solid #bbf7d0;
-      padding: 2px 9px;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
 
     .changes-box {
       display: none;
-      margin-top: 12px;
-      background: #ffffff;
+      margin-top: 13px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 11px;
+      padding: 13px 15px;
     }
 
     .changes-box.show {
@@ -265,10 +231,10 @@
     }
 
     .changes-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
       color: var(--primary-dark);
       margin-bottom: 6px;
     }
@@ -276,9 +242,9 @@
     .changes-list {
       margin: 0 0 0 18px;
       padding: 0;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
     }
 
     .changes-list li {
@@ -286,11 +252,12 @@
     }
 
     .btn-ai {
-      background: #7c3aed;
+      background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%);
     }
 
     .btn-ai:hover:not(:disabled) {
-      background: #6d28d9;
+      background: linear-gradient(135deg, #5b21b6 0%, #4338ca 100%);
+      box-shadow: 0 6px 14px -3px rgba(109, 40, 217, 0.35);
     }
 
     .btn-success {
@@ -298,30 +265,32 @@
     }
 
     .btn-success:hover:not(:disabled) {
-      background: #15803d;
+      background: #166534;
     }
 
     .btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .error-msg {
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
       color: #991b1b;
-      padding: 10px 13px;
-      border-radius: 9px;
-      font-size: 0.87rem;
-      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 13px;
       display: none;
     }
 
     .status-note {
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: #166534;
+      color: #15803d;
       min-height: 18px;
     }
 
@@ -329,13 +298,12 @@
       display: none !important;
     }
 
-    @media (max-width: 860px) {
-      .workspace-grid,
-      .config-grid {
+    @media (max-width: 880px) {
+      .workspace-grid {
         grid-template-columns: 1fr;
       }
       .text-area-box {
-        min-height: 240px;
+        min-height: 245px;
       }
     }
 
@@ -350,7 +318,10 @@
 
   <header>
     <div class="container nav-wrap">
-      <a href="index.html" class="logo">Daily<span>FixBox</span></a>
+      <a href="index.html" class="logo">
+        <img src="favicon.svg?v=2" alt="" class="logo-mark" width="32" height="32">
+        <span>Daily<span>FixBox</span></span>
+      </a>
       <nav>
         <a href="index.html">All Tools</a>
         <a href="about.html">About</a>
@@ -364,23 +335,22 @@
       <a href="index.html">Home</a> &rsaquo; AI Text Summarizer &amp; Grammar Improver
     </div>
 
-    <div class="hero" style="text-align:left; margin: 0 0 18px; max-width: 100%;">
+    <div class="hero" style="text-align:left; margin: 0 0 20px; max-width: 100%;">
       <h1>AI Text Summarizer &amp; Grammar Improver</h1>
-      <p style="margin-bottom:0;">Shorten long articles and study notes into crisp bullet points or Odia summaries, or fix English grammar, spelling, and sentence clarity—supports both instant offline mode and deep AI processing.</p>
+      <p style="margin-bottom:0;">Condense long articles and study notes into clear bullet points or Odia summaries, or fix English grammar, spelling, and sentence clarity—with instant offline mode and deep AI rewriting.</p>
     </div>
 
-    <section class="tool-box">
+    <section class="tool-box" style="padding: 20px;">
       <!-- MODE TABS -->
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" id="tabSummarize">Text Summarizer</button>
         <button type="button" class="tab-btn" id="tabGrammar">English Grammar &amp; Style Improver</button>
       </div>
 
-      <!-- DYNAMIC OPTIONS BAR -->
+      <!-- OPTIONS STRIP -->
       <div class="top-strip">
-        <!-- Summarizer Options -->
         <div class="controls-inline" id="sumOptions">
-          <label for="sumFormat">Format:</label>
+          <label for="sumFormat">Summary Format:</label>
           <select id="sumFormat">
             <option value="bullets" selected>Key Bullet Points</option>
             <option value="paragraph">Short Paragraph</option>
@@ -396,92 +366,70 @@
           </select>
         </div>
 
-        <!-- Grammar Options -->
         <div class="controls-inline hidden" id="gramOptions">
-          <label for="gramGoal">Improvement Mode:</label>
+          <label for="gramGoal">Improvement Goal:</label>
           <select id="gramGoal">
             <option value="fix" selected>Fix Grammar &amp; Spelling Only</option>
             <option value="professional">Professional / Office English</option>
-            <option value="simple">Simple &amp; Clear English</option>
+            <option value="simple">Simple &amp; Natural English</option>
             <option value="explain">Fix + Explain Every Mistake (Learner Mode)</option>
           </select>
         </div>
 
-        <button type="button" class="mini-btn" id="toggleConfigBtn">AI Worker Setup (Optional)</button>
+        <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">Instant Offline + Deep AI Ready</span>
       </div>
 
-      <!-- OPTIONAL CLOUDFLARE WORKER SETUP -->
-      <div class="config-drawer" id="configDrawer">
-        <div class="config-grid">
-          <div class="field">
-            <label for="workerUrlInput">Cloudflare Worker URL (Shared Across AI Tools)</label>
-            <input type="url" id="workerUrlInput" placeholder="https://dailyfixbox-ai.yourname.workers.dev/api/ai-chat">
-            <span class="hint-small">Instant Offline mode works with zero setup. Connect your Worker for full Gemini AI rewriting, Odia summaries, and detailed grammar explanations.</span>
-          </div>
-          <div class="field">
-            <label for="directKeyInput">Optional: Local Test Gemini API Key (Browser Session Only)</label>
-            <input type="password" id="directKeyInput" placeholder="Leave blank on live site">
-            <span class="hint-small">For private testing on your own PC only; never hardcode API keys in public HTML.</span>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="mini-btn primary-mini" id="saveConfigBtn">Save Setup</button>
-          <button type="button" class="mini-btn" id="closeConfigBtn">Close</button>
-        </div>
-      </div>
-
-      <!-- SAMPLE BUTTONS -->
+      <!-- QUICK SAMPLE & CLIPBOARD ACTIONS -->
       <div class="preset-group">
-        <button type="button" class="preset-btn" id="sampleArticleBtn">Load Sample Article (For Summary)</button>
-        <button type="button" class="preset-btn" id="sampleGrammarBtn">Load Sample English with Mistakes</button>
-        <button type="button" class="preset-btn" id="pasteBtn">Paste from Clipboard</button>
-        <button type="button" class="preset-btn" id="clearBtn" style="color:#b91c1c;">Clear</button>
+        <button type="button" class="preset-btn" id="sampleArticleBtn">Load Sample Article</button>
+        <button type="button" class="preset-btn" id="sampleGrammarBtn">Load Sample English with Errors</button>
+        <button type="button" class="preset-btn" id="pasteBtn">Paste Clipboard</button>
+        <button type="button" class="preset-btn danger-preset" id="clearBtn">Clear</button>
       </div>
 
       <div id="errBox" class="error-msg"></div>
 
       <!-- TWO-COLUMN WORKSPACE -->
       <div class="workspace-grid">
-        <!-- INPUT PANE -->
+        <!-- LEFT: INPUT -->
         <div class="pane-card">
           <div class="pane-head">
-            <span class="pane-title" id="inputPaneTitle">1. Original Text / Article</span>
-            <span style="font-size:0.78rem; color:var(--muted);">Max recommended: ~2,500 words</span>
+            <span class="pane-title" id="inputPaneTitle">1. Original Article / Long Text</span>
+            <span style="font-size:0.76rem; color:var(--muted); font-weight:600;">Up to ~2,500 words</span>
           </div>
           <textarea id="inputText" class="text-area-box" placeholder="Paste your article, study notes, email, or English paragraph here..."></textarea>
           <div class="stats-bar">
             <span id="inputStats">0 words &bull; 0 sentences &bull; ~0 min read</span>
           </div>
 
-          <div class="actions" style="margin-top:12px;">
+          <div class="actions" style="margin-top:14px;">
             <button type="button" class="btn" id="runOfflineBtn">Instant Offline Summary</button>
             <button type="button" class="btn btn-ai" id="runAiBtn">Run with AI (Deep)</button>
           </div>
         </div>
 
-        <!-- OUTPUT PANE -->
+        <!-- RIGHT: OUTPUT -->
         <div class="pane-card">
           <div class="pane-head">
-            <span class="pane-title" id="outputPaneTitle">2. Result (Editable)</span>
+            <span class="pane-title" id="outputPaneTitle">2. Summary Output (Editable)</span>
             <span class="mode-badge" id="resultBadge">Ready</span>
           </div>
-          <textarea id="outputText" class="text-area-box" placeholder="Your summary or corrected English will appear here..."></textarea>
+          <textarea id="outputText" class="text-area-box" placeholder="Your summary or improved English will appear here..."></textarea>
           <div class="stats-bar">
             <span id="outputStats">0 words &bull; 0 characters</span>
-            <span class="savings-pill" id="savingsPill">Reduced by 0%</span>
+            <span class="savings-pill" id="savingsPill">Shortened by 0%</span>
           </div>
 
-          <!-- NOTES / EXPLANATIONS BOX -->
           <div class="changes-box" id="changesBox">
-            <div class="changes-title" id="changesTitle">Corrections &amp; Notes</div>
+            <div class="changes-title" id="changesTitle">Notes &amp; Corrections</div>
             <ul class="changes-list" id="changesList"></ul>
           </div>
 
-          <div class="actions" style="margin-top:12px;">
+          <div class="actions" style="margin-top:14px;">
             <button type="button" class="btn btn-success" id="copyBtn">Copy Result</button>
             <button type="button" class="btn btn-secondary" id="downloadTxtBtn">Download .TXT</button>
             <button type="button" class="btn btn-secondary" id="downloadDocBtn">Download .DOC</button>
-            <button type="button" class="btn btn-secondary" id="useAsInputBtn" title="Move result back to left box for another pass">Move to Input</button>
+            <button type="button" class="btn btn-secondary" id="useAsInputBtn" title="Move output back to input box for another pass">Move to Input</button>
           </div>
           <div id="statusNote" class="status-note"></div>
         </div>
@@ -491,34 +439,20 @@
     <section class="info-section">
       <h2>Instant Offline Mode vs. Deep AI Mode</h2>
       <ul>
-        <li><strong>Instant Offline Summarizer (No API Required):</strong> Scores each sentence by important keywords and topic relevance inside your browser to extract the most informative sentences immediately—ideal for quick study notes and offline use.</li>
-        <li><strong>Instant Offline Grammar Cleanup:</strong> Fixes capitalization, extra spaces, repeated words, punctuation spacing, and common everyday spelling/contraction mistakes locally without sending text over the internet.</li>
-        <li><strong>Deep AI Mode (Cloudflare Worker + Gemini):</strong> Uses your connected Cloudflare Worker to produce natural paraphrased summaries, translate English articles into concise <strong>Odia summaries</strong>, rewrite awkward English into fluent office prose, and explain grammar corrections step by step.</li>
+        <li><strong>Instant Offline Summarizer:</strong> Ranks sentences locally inside your browser by keyword importance to pull out key points immediately without waiting or using AI quota.</li>
+        <li><strong>Quick Offline Cleanup:</strong> Fixes capitalization, extra spaces, repeated words, punctuation spacing, and common spelling/contraction typos directly in your browser.</li>
+        <li><strong>Deep AI Mode:</strong> Generates smooth paraphrased summaries, translates English articles directly into <strong>Odia bullet summaries</strong>, rewrites office English professionally, and explains grammar fixes in Learner Mode.</li>
       </ul>
 
       <div class="note-box">
-        <strong>Privacy &amp; Verification Note:</strong> In Offline Mode, your text never leaves your browser. When you click <strong>Run with AI</strong>, only the text in the input box is sent to your configured Worker / Gemini endpoint. Avoid pasting confidential personal IDs, passwords, or private financial records, and always review AI-edited text before publishing or submitting.
+        <strong>Privacy &amp; Accuracy Note:</strong> Offline Mode never sends your text outside your device. When you click <strong>Run with AI (Deep)</strong>, only the text in the left box is processed to generate your result. Avoid pasting passwords, OTPs, or confidential ID numbers, and review AI-edited drafts before sharing.
       </div>
-
-      <h3>Frequently Asked Questions</h3>
-      <details>
-        <summary>Can I summarize an English article directly into Odia?</summary>
-        <p>Yes! Select <strong>Odia Summary (ଓଡ଼ିଆ ସାରାଂଶ — AI)</strong> from the Format dropdown and click <strong>Run with AI</strong> (requires your Cloudflare Worker connection).</p>
-      </details>
-      <details>
-        <summary>How does "Learner Mode" help improve English grammar?</summary>
-        <p>In the <strong>English Grammar &amp; Style Improver</strong> tab, choosing <strong>Fix + Explain Every Mistake</strong> returns both the corrected paragraph and a clear bullet list explaining why each tense, preposition, article, or phrasing change was made.</p>
-      </details>
-      <details>
-        <summary>Does this use the same Cloudflare Worker as the Personal AI Assistant?</summary>
-        <p>Yes! Once you save your Worker URL in any DailyFixBox AI tool, all DailyFixBox AI pages share the saved endpoint automatically in your browser.</p>
-      </details>
     </section>
   </main>
 
   <footer>
     <div class="container footer-wrap">
-      <p>&copy; <span id="footerYear">2026</span> DailyFixBox. All rights reserved.</p>
+      <p>&copy; <span id="footerYear">2027</span> DailyFixBox. All rights reserved.</p>
       <div class="footer-links">
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
@@ -529,12 +463,10 @@
   </footer>
 
   <script>
-    const CFG_KEY = "dailyfixbox_ai_config_v1";
-    const SESSION_API_KEY = "dailyfixbox_temp_gemini_key";
-    const DEFAULT_WORKER_URL = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat
-";
+    // ==================== CLOUDFLARE WORKER ENDPOINT ====================
+    // ଯଦି ଆପଣଙ୍କ AI Worker ର URL ଅଲଗା ହୋଇଥାଏ, କେବଳ ଏହି ଗୋଟିଏ ଲାଇନ୍ ବଦଳାଇବେ:
+    const WORKER_ENDPOINT = "https://dailyfixbox-ai.dailyfixbox.workers.dev/api/ai-chat";
 
-    // DOM Elements
     const tabSummarize = document.getElementById("tabSummarize");
     const tabGrammar = document.getElementById("tabGrammar");
     const sumOptions = document.getElementById("sumOptions");
@@ -542,13 +474,6 @@
     const sumFormat = document.getElementById("sumFormat");
     const sumLength = document.getElementById("sumLength");
     const gramGoal = document.getElementById("gramGoal");
-
-    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
-    const configDrawer = document.getElementById("configDrawer");
-    const workerUrlInput = document.getElementById("workerUrlInput");
-    const directKeyInput = document.getElementById("directKeyInput");
-    const saveConfigBtn = document.getElementById("saveConfigBtn");
-    const closeConfigBtn = document.getElementById("closeConfigBtn");
 
     const sampleArticleBtn = document.getElementById("sampleArticleBtn");
     const sampleGrammarBtn = document.getElementById("sampleGrammarBtn");
@@ -577,8 +502,7 @@
     const useAsInputBtn = document.getElementById("useAsInputBtn");
     const statusNote = document.getElementById("statusNote");
 
-    let activeTab = "summarize"; // "summarize" | "grammar"
-    let workerUrl = DEFAULT_WORKER_URL;
+    let activeTab = "summarize";
     let isBusy = false;
 
     const STOP_WORDS = new Set([
@@ -601,9 +525,10 @@
       refered: "referred", sucess: "success", sucessful: "successful", tomorow: "tomorrow",
       untill: "until", wierd: "weird", alot: "a lot", cant: "can't", dont: "don't", wont: "won't",
       didnt: "didn't", doesnt: "doesn't", isnt: "isn't", arent: "aren't", wasnt: "wasn't",
-      werent: "weren't", havent: "haven't", hasnt: "hasn't", im: "I'm", ive: "I've", id: "I'd",
-      ill: "I'll", theyre: "they're", youre: "you're", weve: "we've", thats: "that's", whats: "what's"
+      werent: "weren't", havent: "haven't", hasnt: "hasnt", im: "I'm", ive: "I've", id: "I'd",
+      theyre: "they're", youre: "you're", weve: "we've", thats: "that's", whats: "what's"
     };
+    COMMON_TYPOS.hasnt = "hasn't";
 
     function showError(msg) {
       errBox.textContent = msg;
@@ -669,7 +594,7 @@
       }
 
       if (sumFormat.value === "odia") {
-        showError("Odia translation & summary requires AI Mode. Click 'Run with AI (Deep)' after setting up your Cloudflare Worker, or pick Bullet Points / Short Paragraph for Offline Mode.");
+        showError("Odia summary requires Deep AI Mode. Click 'Run with AI (Deep)', or select Bullet Points / Short Paragraph for Offline Mode.");
         return;
       }
 
@@ -678,12 +603,11 @@
         outputText.value = raw;
         resultBadge.textContent = "Offline Mode";
         resultBadge.className = "mode-badge";
-        renderChangesNotes("Summary Note", ["Your input is already very short (1–2 sentences). Paste a longer paragraph or article to summarize."]);
+        renderChangesNotes("Summary Note", ["Your input is already very short (1–2 sentences). Paste a longer article to summarize."]);
         updateStats();
         return;
       }
 
-      // Build word frequency map
       const freq = Object.create(null);
       sentences.forEach(s => {
         const tokens = s.toLowerCase().match(/[a-z0-9\u0B00-\u0B7F]+/g) || [];
@@ -697,7 +621,6 @@
       const maxFreq = Math.max(...Object.values(freq), 1);
       for (const k in freq) freq[k] = freq[k] / maxFreq;
 
-      // Score each sentence by keyword density + gentle lead-sentence boost
       const scored = sentences.map((s, idx) => {
         const tokens = s.toLowerCase().match(/[a-z0-9\u0B00-\u0B7F]+/g) || [];
         let score = 0;
@@ -727,17 +650,15 @@
         .slice(0, targetCount)
         .sort((a, b) => a.idx - b.idx);
 
-      if (sumFormat.value === "bullets") {
-        outputText.value = top.map(item => `• ${item.text}`).join("\n");
-      } else {
-        outputText.value = top.map(item => item.text).join(" ");
-      }
+      outputText.value = sumFormat.value === "bullets"
+        ? top.map(item => `• ${item.text}`).join("\n")
+        : top.map(item => item.text).join(" ");
 
       resultBadge.textContent = "Instant Offline Summary";
       resultBadge.className = "mode-badge";
       renderChangesNotes("Summary Details", [
-        `Selected ${top.length} highest-value sentences out of ${sentences.length} total sentences using local keyword scoring.`,
-        "For paraphrased summaries or Odia translation, click 'Run with AI (Deep)'."
+        `Selected ${top.length} high-value sentences out of ${sentences.length} sentences locally.`,
+        "For paraphrased summaries or Odia summaries, click 'Run with AI (Deep)'."
       ]);
       updateStats();
     }
@@ -763,17 +684,14 @@
       let text = raw;
       const notes = [];
 
-      // 1. Collapse multiple spaces/tabs (preserving paragraph breaks)
       const beforeSpace = text;
       text = text.replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n");
-      if (text !== beforeSpace) notes.push("Cleaned extra spaces and uneven line spacing.");
+      if (text !== beforeSpace) notes.push("Cleaned extra spaces and uneven line breaks.");
 
-      // 2. Fix punctuation spacing
       const beforePunct = text;
       text = text.replace(/\s+([,.;:!?])/g, "$1").replace(/([,.;:!?])([A-Za-z])/g, "$1 $2");
       if (text !== beforePunct) notes.push("Fixed spacing around punctuation marks.");
 
-      // 3. Remove immediate duplicate words (e.g., "the the")
       let dupCount = 0;
       text = text.replace(/\b([A-Za-z]+)\s+\1\b/gi, (_, w) => {
         dupCount++;
@@ -781,18 +699,14 @@
       });
       if (dupCount > 0) notes.push(`Removed ${dupCount} accidentally repeated word${dupCount > 1 ? "s" : ""}.`);
 
-      // 4. Capitalize standalone 'i' -> 'I'
       const beforeI = text;
       text = text.replace(/\bi\b/g, "I");
       if (text !== beforeI) notes.push("Capitalized standalone pronoun 'I'.");
 
-      // 5. Fix common spelling mistakes & contractions
-      let typoFixes = [];
+      const typoFixes = [];
       text = text.replace(/\b([A-Za-z]+)\b/g, word => {
         const lower = word.toLowerCase();
         if (COMMON_TYPOS[lower]) {
-          // Avoid altering "ill" when used as sick (e.g. "is ill", "fell ill")
-          if (lower === "ill") return word;
           const fixed = matchCase(word, COMMON_TYPOS[lower]);
           if (fixed !== word) {
             typoFixes.push(`"${word}" → "${fixed}"`);
@@ -805,21 +719,17 @@
         notes.push(`Fixed common typos/contractions: ${typoFixes.slice(0, 8).join(", ")}${typoFixes.length > 8 ? "…" : ""}.`);
       }
 
-      // 6. Capitalize first letter of sentences & paragraphs
       const beforeCap = text;
       text = text.replace(/(^\s*|[.!?]\s+|\n\s*)([a-z])/g, (_, pre, ch) => pre + ch.toUpperCase());
       if (text !== beforeCap) notes.push("Capitalized sentence beginnings.");
 
-      // 7. Basic a/an correction before clear vowel starts
       const beforeArt = text;
       text = text.replace(/\b(a)\s+([aeiou][a-z]{2,})\b/gi, (m, art, next) => {
         if (/^(uni|use|user|euro|one|once)/i.test(next)) return m;
-        const rep = art === "A" ? "An" : "an";
-        return `${rep} ${next}`;
+        return `${art === "A" ? "An" : "an"} ${next}`;
       });
       if (text !== beforeArt) notes.push("Adjusted 'a' to 'an' before vowel-sound words.");
 
-      // 8. Ensure ending punctuation
       if (!/[.!?]$/.test(text)) {
         text += ".";
         notes.push("Added missing period at the end of the text.");
@@ -830,15 +740,15 @@
       resultBadge.className = "mode-badge";
 
       if (!notes.length) {
-        notes.push("No basic spelling, spacing, or capitalization errors detected offline. Click 'Run with AI (Deep)' for advanced tense, preposition, and phrasing fixes.");
+        notes.push("No basic spacing, capitalization, or spelling errors detected offline. Click 'Run with AI (Deep)' for advanced tense, phrasing, and tone improvements.");
       } else {
-        notes.push("Tip: Click 'Run with AI (Deep)' for full verb-tense, phrasing, and professional tone improvements.");
+        notes.push("Tip: Click 'Run with AI (Deep)' for full verb-tense, preposition, and professional tone improvements.");
       }
       renderChangesNotes("Offline Cleanup Notes", notes);
       updateStats();
     }
 
-    // ==================== DEEP AI MODE (CLOUDFLARE WORKER / GEMINI) ====================
+    // ==================== DEEP AI MODE VIA CLOUDFLARE WORKER ====================
     async function runWithAI() {
       if (isBusy) return;
       showError("");
@@ -880,9 +790,9 @@
       } else {
         const goal = gramGoal.value;
         const goalGuide = goal === "professional"
-          ? "Correct all grammar/spelling errors and rewrite into polished, polite professional English suitable for office emails or reports."
+          ? "Correct all grammar and spelling errors and rewrite into polished, polite professional English suitable for office emails or reports."
           : goal === "simple"
-          ? "Correct all grammar/spelling errors and make the English clear, natural, and easy to read."
+          ? "Correct all grammar and spelling errors and make the English clear, natural, and easy to read."
           : goal === "explain"
           ? "Correct all grammar, tense, preposition, article, and spelling errors while keeping the original meaning."
           : "Fix grammar, tense, spelling, and punctuation errors with minimal changes to the writer's voice and meaning.";
@@ -891,7 +801,7 @@
           "You are an expert English grammar editor and coach.",
           goalGuide,
           goal === "explain"
-            ? "Format your response in TWO sections separated by the exact marker '---EXPLANATIONS---': first the corrected text ONLY, then after '---EXPLANATIONS---' give 3 to 8 concise bullet points (starting with '- ') explaining the key grammar fixes."
+            ? "Format your response in TWO sections separated by the exact marker '---EXPLANATIONS---': first output the corrected text ONLY, then after '---EXPLANATIONS---' give 3 to 8 concise bullet points (starting with '- ') explaining the key grammar fixes."
             : "Output ONLY the corrected text with no introductory or closing commentary."
         ].join("\n");
         userPrompt = `Improve this English text:\n\n${raw}`;
@@ -902,45 +812,30 @@
       runAiBtn.textContent = "Processing with AI...";
 
       try {
-        const tempKey = directKeyInput.value.trim();
-        let aiReply = "";
+        const res = await fetch(WORKER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemPrompt,
+            messages: [{ role: "user", text: userPrompt }]
+          })
+        });
 
-        if (tempKey) {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(tempKey)}`;
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }]
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Gemini API Error (${res.status})`);
-          aiReply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-        } else {
-          const endpoint = (workerUrl || DEFAULT_WORKER_URL).trim();
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemPrompt,
-              messages: [{ role: "user", text: userPrompt }]
-            })
-          });
-          const ct = res.headers.get("content-type") || "";
-          if (!ct.includes("application/json")) {
-            throw new Error(
-              "AI Worker is not connected yet. You can use the Instant Offline button right now, or click 'AI Worker Setup' above to connect your Cloudflare Worker URL."
-            );
-          }
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error || `Worker Error (${res.status})`);
-          aiReply = data.reply || "";
+        const ct = res.headers.get("content-type") || "";
+        if (!ct.includes("application/json")) {
+          throw new Error(`AI service returned an unexpected response (HTTP ${res.status}). Instant Offline Mode remains ready to use.`);
         }
 
-        aiReply = aiReply.trim();
-        if (!aiReply) throw new Error("Empty response from AI.");
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 429) {
+            throw new Error("AI usage limit reached right now. Please wait a minute or use Instant Offline Mode.");
+          }
+          throw new Error(data?.error || `AI service error (HTTP ${res.status}).`);
+        }
+
+        const aiReply = (data.reply || "").trim();
+        if (!aiReply) throw new Error("Empty response returned by AI.");
 
         if (activeTab === "grammar" && gramGoal.value === "explain" && aiReply.includes("---EXPLANATIONS---")) {
           const [fixedPart, expPart] = aiReply.split("---EXPLANATIONS---");
@@ -960,10 +855,7 @@
         updateStats();
         statusNote.textContent = "Completed with AI!";
       } catch (err) {
-        showError(err.message || "Could not reach the AI Worker. Instant Offline Mode remains available.");
-        if ((err.message || "").includes("not connected")) {
-          configDrawer.classList.add("open");
-        }
+        showError(err.message || "Unable to reach AI right now. Instant Offline Mode remains available.");
       } finally {
         isBusy = false;
         runAiBtn.disabled = false;
@@ -971,7 +863,7 @@
       }
     }
 
-    // ==================== TAB SWITCHING & CONFIG ====================
+    // ==================== EVENTS ====================
     function switchTab(tab) {
       activeTab = tab;
       const isSum = tab === "summarize";
@@ -987,37 +879,6 @@
       updateStats();
     }
 
-    function loadConfig() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-        if (cfg && cfg.workerUrl) workerUrl = cfg.workerUrl;
-      } catch (e) {}
-      workerUrlInput.value = workerUrl;
-      try {
-        directKeyInput.value = sessionStorage.getItem(SESSION_API_KEY) || "";
-      } catch (e) {}
-    }
-
-    saveConfigBtn.addEventListener("click", () => {
-      workerUrl = workerUrlInput.value.trim() || DEFAULT_WORKER_URL;
-      try {
-        const prev = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-        localStorage.setItem(CFG_KEY, JSON.stringify({ ...prev, workerUrl }));
-      } catch (e) {}
-      try {
-        const k = directKeyInput.value.trim();
-        if (k) sessionStorage.setItem(SESSION_API_KEY, k);
-        else sessionStorage.removeItem(SESSION_API_KEY);
-      } catch (e) {}
-      configDrawer.classList.remove("open");
-      showError("");
-      statusNote.textContent = "AI Worker setup saved.";
-    });
-
-    toggleConfigBtn.addEventListener("click", () => configDrawer.classList.toggle("open"));
-    closeConfigBtn.addEventListener("click", () => configDrawer.classList.remove("open"));
-
-    // ==================== SAMPLES & BUTTON EVENTS ====================
     tabSummarize.addEventListener("click", () => switchTab("summarize"));
     tabGrammar.addEventListener("click", () => switchTab("grammar"));
 
@@ -1046,7 +907,7 @@
           statusNote.textContent = "Pasted text from clipboard.";
         }
       } catch (err) {
-        showError("Clipboard paste requires browser permission—press Ctrl + V directly inside the box.");
+        showError("Clipboard paste needs browser permission — press Ctrl + V directly inside the input box.");
       }
     });
 
@@ -1127,7 +988,6 @@
     });
 
     document.getElementById("footerYear").textContent = new Date().getFullYear();
-    loadConfig();
     updateStats();
   </script>
 

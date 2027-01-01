@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="dfbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2563eb" />
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#1d4ed8" />
       <stop offset="100%" stop-color="#4f46e5" />
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dfbGrad)" />
-  <path d="M16 20h12c7.2 0 12 4.6 12 12s-4.8 12-12 12H16V20zm6.2 5.2v13.6h5.4c3.9 0 6.2-2.5 6.2-6.8s-2.3-6.8-6.2-6.8h-5.4z" fill="#ffffff" />
-  <path d="M44 20h5.5v7.5H44V20zm0 11h5.5v13H44V31z" fill="#93c5fd" />
-  <circle cx="46.75" cy="23.75" r="3.4" fill="#38bdf8" />
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <path d="M15 16h16c10.5 0 18 6.8 18 16s-7.5 16-18 16H15V16zm8.5 7.5v17H30c5.8 0 9.6-3.3 9.6-8.5S35.8 23.5 30 23.5h-6.5z" fill="#ffffff" />
+  <rect x="44" y="14" width="9" height="9" rx="2.5" fill="#38bdf8" />
 </svg>
